@@ -42,18 +42,20 @@ test('terrain edges mark the boundary with open ground across camera positions',
     const edges = [];
     const c = {
       save() {}, restore() {}, translate() {}, beginPath() {}, rect() {}, clip() {},
-      fillRect() {}, ellipse() {}, fill() {}, stroke() {},
-      moveTo(x, y) { this.from = [x, y]; },
-      lineTo(x, y) { edges.push([...this.from, x, y]); },
+      fillRect() {}, ellipse() {}, fill() {}, moveTo() {}, lineTo() {}, closePath() {},
+      createLinearGradient(...gradient) {
+        edges.push(gradient);
+        return { addColorStop() {} };
+      },
     };
     paintMazeWalls(c, maze, { x: 110, y: 130 }, null, ROAM_SCENES[id]);
-    // Two floor tiles joined east to west. They have six exposed edges
-    // between them, with no stroke across the open join at x = 640.
+    // The ground shadows start at the true collision edge, fall into the
+    // road, and leave its open join at x = 640 free of a crossing shadow.
+    const width = ROAM_SCENES[id].mazeStyle.wallPanel ? 20 : 26;
     assert.deepEqual(edges, [
-      [640, 320, 320, 320], [960, 320, 640, 320],
-      [320, 320, 320, 640], [960, 640, 960, 320],
-      [320, 640, 640, 640], [640, 640, 960, 640],
+      [640, 320, 640, 320 + width], [960, 320, 960, 320 + width],
+      [320, 320, 320 + width, 320], [960, 640, 960 - width, 640],
+      [320, 640, 320, 640 - width], [640, 640, 640, 640 - width],
     ], id);
-    assert.equal(c.strokeStyle, ROAM_SCENES[id].mazeStyle.edgeLight, id);
   }
 });

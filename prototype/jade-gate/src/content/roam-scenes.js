@@ -8,7 +8,8 @@ export const ROAM_SCENES = {
     mazeStyle: {
       groundCrop: [.363, .414, .197, .108], groundSize: [340, 112],
       floor: '#877255', tint: 'rgba(142, 122, 88, .4)',
-      wall: '#25392a', edgeShadow: '#342e20', edgeLight: '#80704a',
+      wall: '#25392a', edgeShadow: '#292717', edgeLight: '#948055',
+      propScale: 1.63,
     },
   },
   "bamboo-crossing": {
@@ -19,7 +20,7 @@ export const ROAM_SCENES = {
       groundCrop: [.32, .314, .37, .174], groundSize: [430, 140],
       floor: '#536777', tint: 'rgba(92, 115, 130, .39)',
       wall: '#15251f', edgeShadow: '#122027', edgeLight: '#74939b',
-      propScale: 1.43,
+      propScale: 1.68,
     },
   },
   "mount-canglan": {
@@ -29,7 +30,7 @@ export const ROAM_SCENES = {
       groundCrop: [.327, .225, .286, .414], groundSize: [398, 320],
       floor: '#84848a', tint: 'rgba(138, 143, 151, .23)',
       wall: '#3d3e38', edgeShadow: '#303637', edgeLight: '#a6a29a',
-      propScale: 1.53,
+      propScale: 1.85,
     },
   },
   "meridian-citadel": {
