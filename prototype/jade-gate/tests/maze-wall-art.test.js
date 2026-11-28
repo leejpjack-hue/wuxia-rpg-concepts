@@ -9,7 +9,7 @@ test('maze walls render whole props at tile scale, with biome lighting and stabl
     const calls=[];
     const c={save(){},restore(){},translate:(...v)=>calls.push(['translate',...v]),scale(){},beginPath(){},ellipse(){},fill(){},
       drawImage:(...v)=>calls.push(['image',...v])};
-    paintMazeWalls(c,maze,cam,image,'brightness(.52)');
+    paintMazeWalls(c,maze,cam,image,{ blockerFilter: 'brightness(.52)' });
     assert.equal(c.filter,'brightness(.52)');
     return calls;
   };
@@ -30,4 +30,30 @@ test('stone acts use reviewed granite details, and night bamboo lighting differs
   assert.equal(scene.blocker,'granite-pine-blocker');
   assert.equal(scene.blockerCrop,undefined,'the supplied prop renders whole, without a ground-plate crop');
  }
+});
+
+test('terrain edges mark the boundary with open ground across camera positions', async () => {
+  const { ROAM_SCENES } = await import('../src/content/roam-scenes.js');
+  const maze = {
+    tile: 320, tw: 4, th: 3, ox: 0, oy: 0,
+    isWallTile: (i, j) => j !== 1 || i < 1 || i > 2,
+  };
+  for (const id of ['jade-gate', 'bamboo-crossing', 'mount-canglan', 'meridian-citadel']) {
+    const edges = [];
+    const c = {
+      save() {}, restore() {}, translate() {}, beginPath() {}, rect() {}, clip() {},
+      fillRect() {}, ellipse() {}, fill() {}, stroke() {},
+      moveTo(x, y) { this.from = [x, y]; },
+      lineTo(x, y) { edges.push([...this.from, x, y]); },
+    };
+    paintMazeWalls(c, maze, { x: 110, y: 130 }, null, ROAM_SCENES[id]);
+    // Two floor tiles joined east to west. They have six exposed edges
+    // between them, with no stroke across the open join at x = 640.
+    assert.deepEqual(edges, [
+      [640, 320, 320, 320], [960, 320, 640, 320],
+      [320, 320, 320, 640], [960, 640, 960, 320],
+      [320, 640, 640, 640], [640, 640, 960, 640],
+    ], id);
+    assert.equal(c.strokeStyle, ROAM_SCENES[id].mazeStyle.edgeLight, id);
+  }
 });
