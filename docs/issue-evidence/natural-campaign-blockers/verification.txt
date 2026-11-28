@@ -1,0 +1,4 @@
+PASS Act 2 Campaign (Whispering Bamboo & the River Crossing). Entered through the arrival scene, stopped at the west wall, slid south, then turned east and panned over open floor with the map closed.
+PASS Act 3 Campaign (The Clouds of Mount Canglan). Entered through the arrival scene, stopped at the west wall, slid south, then turned east and panned over open floor with the map closed.
+PASS Act 4 Campaign (The Imperial Meridian Citadel). Entered through the arrival scene, stopped at the west wall, slid south, then turned east and panned over open floor with the map closed.
+PASS Act IV on a 667 × 375 touch viewport. The pad moved the hero, and the debug layer drew the active walls.

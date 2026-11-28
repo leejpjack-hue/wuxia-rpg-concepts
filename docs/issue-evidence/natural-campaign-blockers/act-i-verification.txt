@@ -1,0 +1,4 @@
+PASS Campaign selection, west-wall stop, diagonal slide, reverse and route map
+PASS second Campaign layout, touch hold/release, stage visibility and active debug walls
+PASS Quick Play opening, key 5, and Assist unavailable/ready/used
+PASS Japanese progression, duel instructions and Assist
