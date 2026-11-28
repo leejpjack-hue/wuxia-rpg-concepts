@@ -51,3 +51,29 @@ export function paintRouteMap(context, model, width, height) {
   context.fillStyle = "#fff3cf";
   context.beginPath(); context.arc(x(model.player.x), y(model.player.y), 4, 0, Math.PI * 2); context.fill();
 }
+
+
+export function routeMapLocation(g, t) {
+  const { p, roam } = g;
+  const east = Math.min(2, Math.floor(3 * p.x / WORLD.width));
+  const south = Math.min(2, Math.floor(3 * p.y / WORLD.height));
+  const regions = [
+    ['northwest', 'north', 'northeast'],
+    ['west', 'center', 'east'],
+    ['southwest', 'south', 'southeast'],
+  ];
+  const location = t(`You are in the ${regions[south][east]} of the pass.`);
+  let nearest = null, distance = Infinity;
+  for (const landmark of [...(roam.shrines || []), ...roam.field]) {
+    const gap = Math.hypot(landmark.x - p.x, landmark.y - p.y);
+    if (gap < distance) { nearest = landmark; distance = gap; }
+  }
+  if (!nearest) return location;
+  const name = nearest.name || 'Wayside shrine';
+  const dx = nearest.x - p.x, dy = nearest.y - p.y;
+  const direction = Math.abs(dx) >= Math.abs(dy)
+    ? (dx < 0 ? 'west' : 'east')
+    : (dy < 0 ? 'north' : 'south');
+  const landmark = distance <= 64 ? t(`You are near ${name}.`) : t(`Nearest landmark is ${name} to the ${direction}.`);
+  return `${location} ${landmark}`;
+}

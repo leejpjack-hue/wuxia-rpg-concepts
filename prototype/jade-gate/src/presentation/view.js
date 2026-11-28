@@ -1,5 +1,5 @@
 import { translate, localizeDocument } from "../locales/i18n.js";
-import { campaignHeroUnlocked } from "../domain/unlocks.js";
+import { campaignActUnlocked, campaignHeroUnlocked } from "../domain/unlocks.js";
 import { HEROES } from "../content/heroes.js";
 import { UPGRADES } from "../content/disciplines.js";
 import { ACTS, CULTIVATIONS, actById } from "../content/campaign.js";
@@ -274,10 +274,14 @@ export class GameView {
         ? `${this.t("Jianghu Wander")} · ${this.t("Best: stage {n}").replace("{n}", profile.wander?.bestStage || 0)}`
         : this.t("Reclaim Act III to unlock the endless wander.");
     }
-    this.$("campaign-route").innerHTML = ACTS.map(
-      (act) =>
-        `<span class="route-act ${profile.completedActs.includes(act.id) ? "complete" : ""}"><b>0${act.number}</b> ${this.t(act.name)}<small>${this.t(profile.completedActs.includes(act.id) ? "Reclaimed" : act.available ? "Playable" : "In development")}</small></span>`,
-    ).join("");
+    const actCount = this.$("campaign-act-count");
+    if (actCount) actCount.textContent = this.t(`${ACTS.filter(act => act.available).length} acts`);
+    this.$("campaign-route").innerHTML = ACTS.map((act) => {
+      const complete = profile.completedActs.includes(act.id);
+      const unlocked = this.runMode === "quickplay" || campaignActUnlocked(profile, act.id);
+      const status = complete ? "Reclaimed" : !act.available ? "In development" : unlocked ? "Playable" : "Locked";
+      return `<span class="route-act ${complete ? "complete" : ""}"><b>0${act.number}</b> ${this.t(act.name)}<small>${this.t(status)}</small></span>`;
+    }).join("");
   }
   setReady(value) {
     this.ready = value;

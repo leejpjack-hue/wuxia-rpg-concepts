@@ -1599,6 +1599,8 @@
       "assets/zhao-yun-walk-03.png",
       "assets/zhao-yun-walk-04.png"
     ],
+    "stillFeet": [52, 95.8],
+    "frameFeet": [[51.5, 96.9], [53, 96.2], [54, 96.8], [55, 95.9]],
     "anims": {
       "walk": {
         "frames": [

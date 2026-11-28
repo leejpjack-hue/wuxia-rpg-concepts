@@ -212,6 +212,15 @@ export class DuelView {
     // Hero signature: the fifth action, shown only when the hero carries one.
     const signature = signatureById(p.id);
     const signatureButton = this.$("card-signature");
+    const signatureHint = this.$("tutor-signature-shortcut");
+    if (signatureHint) {
+      signatureHint.hidden = !signature;
+      if (signature) signatureHint.textContent = this.t(`5 uses ${signature.name}, your signature action.`);
+    }
+    const keyHint = this.$("duel-key-hint");
+    if (keyHint) keyHint.textContent = signature
+      ? this.t(`Keys 1–4 choose a basic action. 5 uses ${signature.name}. Esc pauses.`)
+      : this.t("Keys 1–4 choose an action · Esc pauses · Only your action advances the duel.");
     if (signatureButton) {
       signatureButton.hidden = !signature;
       if (signature) {
@@ -263,22 +272,24 @@ export class DuelView {
       return;
     }
     btn.hidden = false;
-    const ready = !!d.assistReady && (d.assistUses || 0) < (d.assistLimit || 1);
+    const used = (d.assistUses || 0) >= (d.assistLimit || 1);
+    const ready = !!d.assistReady && !used;
     btn.disabled = this.busy || mode !== "playing" || !ready;
+    const oath = oathFor([this.session.g.p.id, ...followers]);
     const oathIcon = this.$("assist-oath-icon");
     if (oathIcon) {
-      const oath = oathFor([this.session.g.p.id, ...followers]);
       oathIcon.hidden = !oath || !expansionArtAvailable(`oath-${oath.id}`);
       if (!oathIcon.hidden) oathIcon.src = `assets/oath-${oath.id}.png`;
     }
+    const name = HEROES.find(hero => hero.id === followers[0])?.name;
+    const assistName = this.$("assist-name");
+    if (assistName) assistName.textContent = name ? this.t(`Assist · ${name}`) : this.t("Assist");
     const detail = this.$("assist-detail");
     if (detail) {
-      if ((d.assistUses || 0) >= (d.assistLimit || 1)) detail.textContent = this.t("Assist used");
-      else {
-        const name = HEROES.find((h) => h.id === followers[0])?.name || "";
-        const base = this.t(`Assist · ${ASSIST_DAMAGE} damage · free once`);
-        detail.textContent = name ? `${base} · ${this.t(name)}` : base;
-      }
+      const damage = Math.round(ASSIST_DAMAGE * (oath?.assistMultiplier || 1));
+      detail.textContent = this.t(used ? "Assist used"
+        : ready ? `${damage} damage · free once`
+        : "Available after your lead deals damage.");
     }
   }
   dispose() {

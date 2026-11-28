@@ -413,6 +413,27 @@ test("lead and cosmetic followers route through the gap past the barrier", () =>
 });
 
 
+test("pushing into a Campaign wall settles the walk cycle while sliding keeps it moving", () => {
+  const g = game();
+  g.start("zhao-yun", "campaign");
+  g.advanceDialogue(true);
+  const { p } = g.g;
+  for (let i = 0; i < 60; i++) g.step(1 / 60, { dx: -1 });
+  const wallX = p.x, wallY = p.y;
+  assert(wallX < 640);
+  g.step(1 / 60, { dx: -1 });
+  assert.equal(p.x, wallX);
+  assert.equal(p.moving, false);
+
+  g.step(1 / 60, { dx: -1, dy: 1 });
+  assert.equal(p.x, wallX);
+  assert(p.y > wallY);
+  assert.equal(p.moving, true);
+  g.step(1 / 60, { dx: 1 });
+  assert(p.x > wallX);
+  assert.equal(p.dx, 1);
+});
+
 test("hero stays in the first courtyard while spawn markers cover the maze path", () => {
   const g = game();
   g.start("zhao-yun", "quickplay", "jade-gate", quickParty("zhao-yun"));

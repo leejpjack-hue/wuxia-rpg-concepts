@@ -1,5 +1,5 @@
 import { StateMachine } from "../engine/state-machine.js";
-import { campaignHeroUnlocked } from "./unlocks.js";
+import { campaignActUnlocked, campaignHeroUnlocked } from "./unlocks.js";
 import { EventBus } from "../engine/events.js";
 import { HEROES } from "../content/heroes.js";
 import { UPGRADES, applyUpgrade } from "../content/disciplines.js";
@@ -184,12 +184,7 @@ export class GameSession {
       throw new Error(
         "This hero is a Story rival. Use Quick Play to play them.",
       );
-    const previous = ACTS.find((item) => item.next === actId);
-    if (
-      runMode === "campaign" &&
-      previous &&
-      !this.profile.completedActs.includes(previous.id)
-    )
+    if (runMode === "campaign" && !campaignActUnlocked(this.profile, actId))
       throw new Error("Complete the preceding act first.");
     const resolvedParty =
       runMode === "quickplay" ? this.normalizeParty(heroId, party) : { lead: heroId, followers: [] };
