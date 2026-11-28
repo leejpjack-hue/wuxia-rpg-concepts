@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { BLOCKERS, resolveBlockers } from "../src/domain/ground.js";
+import { createRoam } from "../src/domain/roam.js";
 import { ACTS } from "../src/content/campaign.js";
 import {
   DUEL_ROSTERS,
@@ -39,6 +41,20 @@ test("quick play fields the horde: every encounter at twenty times its roster, n
   assert.equal(gate.length < 10, true, "campaign stays at story scale");
 });
 
+test("horde reinforcements have distinct starting positions clear of blockers", () => {
+  for (const act of ACTS) {
+    for (const encounter of act.encounters) {
+      const g = { p: {}, runMode: "quickplay", encounterIndex: 0 };
+      const { field } = createRoam(g, {}, { encounter });
+      const starts = new Set(field.map(({ x, y }) => `${x},${y}`));
+      assert.equal(starts.size, field.length, encounter.id);
+      for (const { x, y } of field) {
+        assert.deepEqual(resolveBlockers(x, y, 36, { x, y }, BLOCKERS), { x, y }, encounter.id);
+      }
+    }
+  }
+});
+
 test("the hidden legends play in quick play; campaign keeps its story gate", () => {
   const game = session(memoryStorage());
   game.start("zhao-min", "quickplay", "jade-gate", quickParty("zhao-min"));
@@ -61,7 +77,7 @@ test("a strike into the bunched horde builds Flow once per action, not once per 
   game.prepareEncounter();
   const archers = game.g.roam.field.filter((enemy) => enemy.ranged);
   assert.ok(archers.length > 1, "the horde fields many watchers at once");
-  // The horde shares spawn markers, so watchers bunch; stand inside the knot.
+  // Put the watchers in range of the same strike to check the Flow award.
   Object.assign(game.g.p, { x: 640, y: 500 });
   for (const archer of archers) Object.assign(archer, { x: 640, y: 500 });
   game.g.p.flow = 0;

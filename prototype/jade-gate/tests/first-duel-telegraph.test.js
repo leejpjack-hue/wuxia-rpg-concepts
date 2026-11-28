@@ -13,7 +13,9 @@ test("the first-duel readout is the existing telegraph, placed on the choice", (
   const rival = html.slice(html.indexOf('id="enemy-card"'), html.indexOf('class="turn-panel"'));
   const choice = html.slice(html.indexOf('id="tutor-duel"'), html.indexOf('class="duel-actions"'));
   assert.equal(rival.includes('id="enemy-intent"'), false);
-  assert.equal(rival.includes('id="card-assist"'), true);
+  assert.equal(rival.includes('id="card-assist"'), false);
+  const actions = html.slice(html.indexOf('class="duel-actions"'), html.indexOf('id="technique-help"'));
+  assert.match(actions, /id="card-assist"/);
   assert.match(choice, /id="intent-badge"/);
   assert.match(choice, /id="enemy-intent"/);
   assert.match(choice, /id="intent-detail"/);

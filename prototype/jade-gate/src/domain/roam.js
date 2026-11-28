@@ -24,6 +24,27 @@ function openFieldPoint(anchor, index) {
   return groundPoint(anchor.x + Math.cos(angle) * radius, anchor.y + Math.sin(angle) * radius);
 }
 
+const PASS_SPAWN = { x: 640, y: 500 };
+const RIVAL_SPACING = 106;
+
+function spreadRival(marker, occupied, walls) {
+  // Keep the marker's lead rival in place. Search outward for its reinforcements,
+  // with enough room around the hero and on the same side of the wall.
+  for (let ring = 1; ring <= 12; ring++) {
+    const slots = ring * 6;
+    for (let slot = 0; slot < slots; slot++) {
+      const angle = (slot + (ring % 2 ? 0 : 0.5)) * 2 * Math.PI / slots;
+      const x = marker.x + Math.cos(angle) * ring * RIVAL_SPACING;
+      const y = marker.y + Math.sin(angle) * ring * RIVAL_SPACING;
+      if (Math.hypot(x - PASS_SPAWN.x, y - PASS_SPAWN.y) < 185 ||
+          occupied.some(point => Math.hypot(x - point.x, y - point.y) < RIVAL_SPACING - 1)) continue;
+      const point = resolveBlockers(x, y, 36, marker, walls);
+      if (point.x === x && point.y === y) return point;
+    }
+  }
+  return null;
+}
+
 /** Grounded exploration. Melee contact opens duels; archers fight in real time.
  *  Open-field mode (roster + areas + anchors + maze) deploys every pass rival
  *  of an act at once on one persistent maze map, tagged by the area they hold. */
@@ -45,6 +66,10 @@ export function createRoam(g, bus, { encounter, roster: explicitRoster, areas, a
     if (encounter?.id === 'warden') return SPAWN_MARKERS.find(m => m.id === 'far-clearing');
     const far = SPAWN_MARKERS.filter(m => m.id !== 'far-clearing' && (m.x > VIEWPORT.width || m.y > VIEWPORT.height));
     const near = SPAWN_MARKERS.filter(m => m.x <= VIEWPORT.width && m.y <= VIEWPORT.height);
+    if (count > SPAWN_MARKERS.length) {
+      const posts = [...near, ...far];
+      return posts[index % posts.length];
+    }
     if (far.length && (count === 1 || index === count - 1)) {
       return far[index % far.length];
     }
@@ -54,6 +79,9 @@ export function createRoam(g, bus, { encounter, roster: explicitRoster, areas, a
   // Escorts skip the marker ladder: they deploy around their ward after the
   // field is built, so the named legend keeps its usual post.
   const base = roster.filter(kind => !isEscortKind(kind));
+  const markers = openField ? [] : base.map((_, index) => spawnMarkerFor(index, base.length));
+  const occupied = [...new Set(markers)];
+  const usedMarkers = new Set();
   let baseIndex = 0;
   const field = roster.map((kind, index) => {
     const def = DUEL_ENEMIES[kind];
@@ -62,11 +90,19 @@ export function createRoam(g, bus, { encounter, roster: explicitRoster, areas, a
     // The story-deployed core holds the camp; extra grunts are the ranks.
     const core = openField ? index < coreCount : true;
     // Open-field groups spawn around their area anchor; classic passes use markers.
-    const marker = !openField && !escort ? spawnMarkerFor(baseIndex++, base.length) : null;
+    const marker = !openField && !escort ? markers[baseIndex++] : null;
     const anchor = openField ? anchors?.[area] : null;
-    const position = marker ? groundPoint(marker.x, marker.y)
-      : anchor ? openFieldPoint(anchor, index)
-      : groundPoint(640, 500);
+    let position = anchor ? openFieldPoint(anchor, index) : PASS_SPAWN;
+    if (marker) {
+      position = { x: marker.x, y: marker.y };
+      if (usedMarkers.has(marker)) {
+        // The south pocket has fewer open slots than the near courtyard.
+        position = spreadRival(marker, occupied, walls) ||
+          spreadRival(markers[0], occupied, walls) || position;
+        occupied.push(position);
+      }
+      usedMarkers.add(marker);
+    }
     // Elite encounters (and wander stages) field hardened rivals.
     const eliteScale = encounter.scale ?? (encounter.elite ? 1.35 : 1);
     const damageScale = encounter.damageScale ?? (encounter.elite ? 1.15 : 1);
@@ -116,8 +152,8 @@ export function createRoam(g, bus, { encounter, roster: explicitRoster, areas, a
     const ward = field.filter(enemy => isNamedRivalKind(enemy.kind) || DUEL_ENEMIES[enemy.kind]?.boss).at(-1);
     if (ward) ringEscorts(ward, field.filter(enemy => isEscortKind(enemy.kind)));
   }
-  const spawn = maze ? maze.start : { x: 640, y: 500 };
-  Object.assign(g.p, spawn);
+  const spawn = maze ? maze.start : PASS_SPAWN;
+  Object.assign(g.p, spawn, { moving: false });
   const partyFollowers = (g.party?.followers || []).map((id, index) => {
     const point = groundPoint(g.p.x - 48 * (index + 1), g.p.y + 12 * (index + 1));
     return { id, x: point.x, y: point.y, dx: g.p.dx || 1 };
@@ -299,6 +335,7 @@ export function createRoam(g, bus, { encounter, roster: explicitRoster, areas, a
     for (const item of roam.effects) item.life -= dt;
     roam.effects = roam.effects.filter(e => e.life>0);
     Object.assign(g.p, slide(g.p, g.p.x, g.p.y));
+    const { x: lastX, y: lastY } = g.p;
     const {dx=0,dy=0} = input || {}, len = Math.hypot(dx,dy);
     if (len) { roam.facingX=dx/len; roam.facingY=dy/len; }
     if (len || roam.dash>0) {
@@ -307,11 +344,11 @@ export function createRoam(g, bus, { encounter, roster: explicitRoster, areas, a
         ? (g.weather?.shallowsFactor ?? SHALLOWS_ROAM_SPEED_FACTOR) : 1;
       const speed = roam.dash>0 ? 720 : PLAYER_SPEED*sneakFactor*shallowsFactor;
       Object.assign(g.p, slide(g.p, g.p.x+(roam.facingX*speed+roam.windX)*dt, g.p.y+roam.facingY*speed*dt));
-      if (roam.facingX) g.p.dx=roam.facingX>0?1:-1;
+      if (g.p.x !== lastX) g.p.dx = g.p.x > lastX ? 1 : -1;
     }
     if (!len && roam.dash <= 0 && roam.windX)
       Object.assign(g.p, slide(g.p, g.p.x + roam.windX * dt, g.p.y));
-    g.p.moving = !!len;
+    g.p.moving = (len > 0 || roam.dash > 0) && (g.p.x !== lastX || g.p.y !== lastY);
     // WU-PARTY-04: denser trail + larger lag so followers ease along the path
     // instead of stacking on the lead or snapping across the courtyard.
     const TRAIL_SAMPLE = 10;

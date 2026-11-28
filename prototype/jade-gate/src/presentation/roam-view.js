@@ -4,9 +4,9 @@ import { curioById, techniqueCost } from "../content/curios.js";
 import { WEATHERS, oathFor } from "../content/expansion.js";
 import { SPAWN_MARKERS, VIEWPORT, WORLD, smoothCamera, worldToScreen } from "../domain/ground.js";
 import { roamScene } from "../content/roam-scenes.js";
-import { paintMazeWalls } from "./maze-wall-art.js";
+import { jadeGateRoadPattern, paintMazeWalls } from "./maze-wall-art.js";
 import { BLOCKER_ART } from "./blocker-art.js";
-import { routeMapModel, paintRouteMap } from "./route-map.js";
+import { routeMapModel, paintRouteMap, routeMapLocation } from "./route-map.js";
 import { isCollisionDebugOn, paintCollisionDebug } from "./collision-debug.js";
 import { expansionArtAvailable } from "../content/expansion-art.js";
 import assetManifest from "../../docs/asset-manifest.json" with { type: "json" };
@@ -39,10 +39,11 @@ export class RoamView {
     this.onGesture = onGesture;
     this.keys = new Set();
     this.actions = [];
+    this.terrain = this.$("roam-terrain")?.getContext("2d");
     this.context = this.$("roam-effects")?.getContext("2d");
     this.sprites = new Map();
     this.followers = new Map();
-    this.wallImages = new Map();
+    this.roamImages = new Map();
     this.blockerArt = BLOCKER_ART.map(prop => {
       const node = document.createElement("div");
       node.className = "roam-thicket";
@@ -147,9 +148,9 @@ export class RoamView {
     this.last = now;
     this.dt = dt;
     this.animTime += dt;
-    if (this.session.mode === "exploring" && !this.document.hidden)
-      this.session.step(dt, this.axes());
-    this.draw();
+    if (this.session.mode !== "exploring" || this.document.hidden) return;
+    this.session.step(dt, this.axes());
+    if (this.session.mode === "exploring") this.draw();
   }
   place(node, x, y, cam = { x: 0, y: 0 }) {
     const screen = worldToScreen(x, y, cam);
@@ -421,9 +422,11 @@ export class RoamView {
       node.style.height = `${prop.size / VIEWPORT.height * 100}%`;
     });
     const routeCanvas = this.$("roam-route-map");
-    if (routeCanvas) {
+    if (this.$("roam-menu")?.open && routeCanvas?.closest("details")?.open) {
       paintRouteMap(routeCanvas.getContext("2d"), routeMapModel(g, cam), routeCanvas.width, routeCanvas.height);
-      routeCanvas.setAttribute("aria-label", this.t("Route map") + ": " + this.t(`${g.roam.field.length} ${g.roam.field.length === 1 ? "RIVAL" : "RIVALS"} ON THE PASS`));
+      const description = this.$("roam-map-location");
+      const location = routeMapLocation(g, this.t);
+      if (description.textContent !== location) description.textContent = location;
     }
     this.drawPartyHud(g);
     const sneak = this.$("roam-sneak");
@@ -437,7 +440,7 @@ export class RoamView {
     this.place(heroNode, g.p.x, g.p.y, cam);
     if (!this.heroToken) {
       this.$("roam-hero").style.setProperty("--face", g.p.dx < 0 ? "-1" : "1");
-      // Lead: walk while axes drive movement (g.p.moving); else idle or still.
+      // Lead: animate the movement that survived collision.
       this.applyActorSheet(this.$("roam-hero"), g.p.id, !!g.p.moving);
     }
     for (const follower of g.roam.followers || []) {
@@ -466,11 +469,31 @@ export class RoamView {
     const c = this.context; if (!c) return;
     const to = (x, y) => worldToScreen(x, y, cam);
     c.clearRect(0, 0, VIEWPORT.width, VIEWPORT.height);
-    if (g.roam.maze) this.drawMazeWalls(c, g.roam.maze, cam);
-    this.drawShrines(c, g, to);
-    for (const actor of [g.p, ...(g.roam.followers || []), ...g.roam.field]) {
-      const p = to(actor.x, actor.y);
-      c.fillStyle = '#06141088'; c.beginPath(); c.ellipse(p.x, p.y, 32, 9, 0, 0, Math.PI*2); c.fill();
+    const terrain = this.terrain;
+    if (terrain) {
+      terrain.clearRect(0, 0, VIEWPORT.width, VIEWPORT.height);
+      const maze = g.roam.maze;
+      if (maze) {
+        const jadeGate = this.session.act.id === "jade-gate";
+        if (jadeGate) {
+          const art = this.roamImageFor(roamScene("jade-gate").art);
+          if (art && !this.roadPattern) this.roadPattern = jadeGateRoadPattern(this.document, terrain, art);
+          terrain.save();
+          terrain.translate(-cam.x, -cam.y);
+          terrain.fillStyle = this.roadPattern || '#877255';
+          terrain.fillRect(cam.x, cam.y, VIEWPORT.width, VIEWPORT.height);
+          terrain.restore();
+        }
+        this.drawMazeWalls(terrain, maze, cam, jadeGate);
+      }
+      this.drawShrines(terrain, g, to);
+      for (const actor of [g.p, ...(g.roam.followers || []), ...g.roam.field]) {
+        const p = to(actor.x, actor.y);
+        terrain.fillStyle = '#06141088';
+        terrain.beginPath();
+        terrain.ellipse(p.x, p.y, 32, 9, 0, 0, Math.PI * 2);
+        terrain.fill();
+      }
     }
     for (const e of g.roam.field) if (e.ranged) {
       const p = to(e.x, e.y);
@@ -502,24 +525,24 @@ export class RoamView {
       if (e.text) { c.fillStyle=e.kind==='hurt'?'#ffafa4':'#fff2c5';c.font='bold 30px Georgia';c.textAlign='center';c.fillText(this.t(e.text), p.x, p.y-115-(.55-e.life)*70); }
       c.restore();
     }
-    if (this.debugCollision) paintCollisionDebug(c, cam);
+    if (this.debugCollision) paintCollisionDebug(c, cam, { blockers: g.roam.maze?.rects });
   }
   /** Stamp whole cutouts at world scale. Upright props are not repeating floor textures. */
-  drawMazeWalls(c, maze, cam) {
+  drawMazeWalls(c, maze, cam, showFootprint) {
     const scene = roamScene(this.session?.act?.id);
-    const image = this.wallImageFor(scene.blocker);
-    paintMazeWalls(c, maze, cam, image, scene.blockerFilter, scene.blockerCrop);
+    const image = this.roamImageFor(scene.blocker);
+    paintMazeWalls(c, maze, cam, image, scene.blockerFilter, scene.blockerCrop, showFootprint);
   }
-  wallImageFor(blocker) {
-    if (!this.wallImages) this.wallImages = new Map();
-    if (!this.wallImages.has(blocker)) {
+  roamImageFor(blocker) {
+    if (!this.roamImages) this.roamImages = new Map();
+    if (!this.roamImages.has(blocker)) {
       const image = this.document.createElement("img");
       const entry = { image: null };
-      this.wallImages.set(blocker, entry);
+      this.roamImages.set(blocker, entry);
       image.onload = () => { entry.image = image; };
       image.src = `assets/${blocker}.png`;
     }
-    return this.wallImages.get(blocker).image;
+    return this.roamImages.get(blocker).image;
   }
   /** Wayside shrines: a stone lantern whose light dies once the rest is used. */
   drawShrines(c, g, to) {
@@ -565,15 +588,17 @@ export class RoamView {
   applyActorSheet(node, heroId, moving) {
     if (!node) return;
     const sheet = this.sheetFor(heroId);
-    node.classList?.toggle?.("original-walk", !sheet && ["zhao-yun", "hu-sanniang"].includes(heroId) && moving);
+    node.classList?.toggle?.("original-walk", !sheet && heroId === "hu-sanniang" && moving);
+    const cell = moving && sheet?.anims.walk ? sampleAnim(sheet.anims.walk, this.animTime) : null;
+    const feet = (cell && sheet?.frameFeet?.[cell.row * 2 + cell.col]) || sheet?.stillFeet || [50, 96];
+    node.style.setProperty?.("--foot-x", `${feet[0]}%`);
+    node.style.setProperty?.("--foot-y", `${feet[1]}%`);
     if (!sheet?.anims) {
       clearSheetFrame(node);
       return;
     }
-    if (moving && sheet.anims.walk) {
-      const cell = sampleAnim(sheet.anims.walk, this.animTime);
-      if (cell) applySheetFrame(node, sheet, cell);
-      else clearSheetFrame(node);
+    if (cell) {
+      applySheetFrame(node, sheet, cell);
       return;
     }
     // Standing: frozen still — first idle cell or [0,0]; never advance idle loop.
