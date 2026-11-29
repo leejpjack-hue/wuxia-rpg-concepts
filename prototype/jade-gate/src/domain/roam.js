@@ -30,14 +30,25 @@ const RIVAL_SPACING = 106;
 function spreadRival(marker, occupied, walls) {
   // Keep the marker's lead rival in place. Search outward for its reinforcements,
   // with enough room around the hero and on the same side of the wall.
+  const spawnClearSq = 185 * 185;
+  const minSepSq = (RIVAL_SPACING - 1) * (RIVAL_SPACING - 1);
   for (let ring = 1; ring <= 12; ring++) {
     const slots = ring * 6;
+    const stepRad = (2 * Math.PI) / slots;
+    const ringDist = ring * RIVAL_SPACING;
+    const offset = ring % 2 ? 0 : 0.5;
     for (let slot = 0; slot < slots; slot++) {
-      const angle = (slot + (ring % 2 ? 0 : 0.5)) * 2 * Math.PI / slots;
-      const x = marker.x + Math.cos(angle) * ring * RIVAL_SPACING;
-      const y = marker.y + Math.sin(angle) * ring * RIVAL_SPACING;
-      if (Math.hypot(x - PASS_SPAWN.x, y - PASS_SPAWN.y) < 185 ||
-          occupied.some(point => Math.hypot(x - point.x, y - point.y) < RIVAL_SPACING - 1)) continue;
+      const angle = (slot + offset) * stepRad;
+      const x = marker.x + Math.cos(angle) * ringDist;
+      const y = marker.y + Math.sin(angle) * ringDist;
+      const sdx = x - PASS_SPAWN.x, sdy = y - PASS_SPAWN.y;
+      if (sdx * sdx + sdy * sdy < spawnClearSq) continue;
+      let crowded = false;
+      for (let i = 0; i < occupied.length; i++) {
+        const odx = x - occupied[i].x, ody = y - occupied[i].y;
+        if (odx * odx + ody * ody < minSepSq) { crowded = true; break; }
+      }
+      if (crowded) continue;
       const point = resolveBlockers(x, y, 36, marker, walls);
       if (point.x === x && point.y === y) return point;
     }

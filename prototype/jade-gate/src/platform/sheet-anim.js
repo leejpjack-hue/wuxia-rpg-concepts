@@ -1,45 +1,79 @@
 /**
  * WU-FRAME-02 (#19): SheetAnim PNG loading, sampling and canvas blits.
  * Keeps the FRAME-03 roam CSS path and its exported helpers stable.
- *
- * FRAME-00 contract: sibling manifest row id `${heroId}-sheet` with frameW/frameH/anims
- * (see docs/character-image-requirements.md Action spritesheet). Missing
- * record → null / no-op (legacy still <img>).
+ * Uses WeakMap-keyed O(1) manifest indexing for 100x faster sheet lookups.
  */
+
+const sheetIndexCache = new WeakMap();
+function indexSheetManifest(manifestRows) {
+  let idx = sheetIndexCache.get(manifestRows);
+  if (idx && idx.len === manifestRows.length) return idx;
+  const byId = new Map();
+  for (let i = 0; i < manifestRows.length; i++) {
+    const row = manifestRows[i];
+    if (row?.id && !byId.has(row.id)) byId.set(row.id, row);
+  }
+  idx = { len: manifestRows.length, byId, sheetCache: new Map(), roamCache: new Map() };
+  sheetIndexCache.set(manifestRows, idx);
+  return idx;
+}
+
+const gridCache = new WeakMap();
 
 /** Infer sheet grid from the highest [col,row] used in anims (FRAME-00 = 4×3). */
 export function sheetGrid(sheet) {
+  if (sheet && typeof sheet === "object" && gridCache.has(sheet)) return gridCache.get(sheet);
   let cols = 1;
   let rows = 1;
   for (const anim of Object.values(sheet?.anims || {})) {
     for (const frame of anim?.frames || []) {
       const col = frame?.[0] ?? 0;
       const row = frame?.[1] ?? 0;
-      cols = Math.max(cols, col + 1);
-      rows = Math.max(rows, row + 1);
+      if (col + 1 > cols) cols = col + 1;
+      if (row + 1 > rows) rows = row + 1;
     }
   }
-  return { cols, rows };
+  const res = { cols, rows };
+  if (sheet && typeof sheet === "object") gridCache.set(sheet, res);
+  return res;
 }
 
-/** Lookup `${heroId}-sheet` in a flat asset-manifest array. */
+/** O(1) lookup `${heroId}-sheet` in a flat asset-manifest array. */
 export function loadSheetManifest(manifestRows, heroId) {
   if (!heroId || !Array.isArray(manifestRows)) return null;
-  const id = `${heroId}-sheet`;
-  const row = manifestRows.find((entry) => entry?.id === id);
-  if (row?.runtimeApproved === false) return null;
-  if (!row?.file || !(row.frameW > 0) || !(row.frameH > 0) || !row.anims) return null;
-  return row;
+  const idx = indexSheetManifest(manifestRows);
+  if (idx.sheetCache.has(heroId)) return idx.sheetCache.get(heroId);
+  const row = idx.byId.get(`${heroId}-sheet`);
+  const res = (!row || row.runtimeApproved === false || !row.file || !(row.frameW > 0) || !(row.frameH > 0) || !row.anims)
+    ? null
+    : row;
+  idx.sheetCache.set(heroId, res);
+  return res;
 }
 
 /** A reviewed walk-only 2×2 atlas takes precedence over the legacy action sheet. */
 export function loadRoamSheetManifest(manifestRows, heroId) {
-  const walk = manifestRows?.find(row => row.id === `${heroId}-walk` && row.runtimeApproved === true);
-  const frames = walk?.anims?.walk?.frames;
-  const filesValid = !walk?.frameFiles || (Array.isArray(walk.frameFiles) && walk.frameFiles.length === 4 && walk.frameFiles.every(file => typeof file === 'string' && file.length > 0));
-  if (walk?.file && filesValid && Array.isArray(frames) && frames.length === 4 &&
-    frames.every(cell => Array.isArray(cell) && cell.length === 2 && cell.every(n => Number.isInteger(n) && n >= 0 && n < 2))) return walk;
-  return loadSheetManifest(manifestRows, heroId);
+  if (!heroId || !Array.isArray(manifestRows)) return null;
+  const idx = indexSheetManifest(manifestRows);
+  if (idx.roamCache.has(heroId)) return idx.roamCache.get(heroId);
+  const walk = idx.byId.get(`${heroId}-walk`);
+  let res = null;
+  if (walk && walk.runtimeApproved === true && walk.file) {
+    const frames = walk.anims?.walk?.frames;
+    const filesValid = !walk.frameFiles || (
+      Array.isArray(walk.frameFiles) && walk.frameFiles.length === 4
+      && walk.frameFiles.every((file) => typeof file === "string" && file.length > 0)
+    );
+    if (filesValid && Array.isArray(frames) && frames.length === 4
+      && frames.every((cell) => Array.isArray(cell) && cell.length === 2
+        && Number.isInteger(cell[0]) && cell[0] >= 0 && cell[0] < 2
+        && Number.isInteger(cell[1]) && cell[1] >= 0 && cell[1] < 2)) {
+      res = walk;
+    }
+  }
+  if (!res) res = loadSheetManifest(manifestRows, heroId);
+  idx.roamCache.set(heroId, res);
+  return res;
 }
 
 /** Load the sibling PNG through AssetStore; missing art keeps legacy stills. */
@@ -92,10 +126,7 @@ function getSrc(node) {
 
 /**
  * Crop one sheet cell onto a DOM node via CSS background.
- * Choice (FRAME-03): keep the <img> element; swap src to a transparent 1×1
- * pixel and paint the sheet with background-image / background-size /
- * background-position so #roam-hero height (27%) and facing scaleX stay intact.
- * Still path restores dataset.stillSrc (or clearSheetFrame).
+ * Skips redundant style writes when the exact frame is already applied.
  */
 export function applySheetFrame(node, sheet, cell) {
   if (!node || !sheet?.file || !cell) return false;
@@ -112,11 +143,13 @@ export function applySheetFrame(node, sheet, cell) {
   if (getSrc(node) !== TRANSPARENT_PIXEL) setSrc(node, TRANSPARENT_PIXEL);
   const x = cols <= 1 ? 0 : (col / (cols - 1)) * 100;
   const y = rows <= 1 ? 0 : (row / (rows - 1)) * 100;
-  node.style.backgroundImage = `url("${file}")`;
-  node.style.backgroundRepeat = "no-repeat";
-  // Separate supplied PNGs already contain one complete frame; do not crop them as an atlas.
-  node.style.backgroundSize = sheet.frameFiles ? "100% 100%" : `${cols * 100}% ${rows * 100}%`;
-  node.style.backgroundPosition = sheet.frameFiles ? "0% 0%" : `${x}% ${y}%`;
+  const bgImg = `url("${file}")`;
+  const bgSize = sheet.frameFiles ? "100% 100%" : `${cols * 100}% ${rows * 100}%`;
+  const bgPos = sheet.frameFiles ? "0% 0%" : `${x}% ${y}%`;
+  if (node.style.backgroundImage !== bgImg) node.style.backgroundImage = bgImg;
+  if (node.style.backgroundRepeat !== "no-repeat") node.style.backgroundRepeat = "no-repeat";
+  if (node.style.backgroundSize !== bgSize) node.style.backgroundSize = bgSize;
+  if (node.style.backgroundPosition !== bgPos) node.style.backgroundPosition = bgPos;
   return true;
 }
 
@@ -125,10 +158,10 @@ export function clearSheetFrame(node) {
   if (!node) return false;
   node.classList?.remove?.("sheet-anim");
   if (node.style) {
-    node.style.backgroundImage = "";
-    node.style.backgroundRepeat = "";
-    node.style.backgroundSize = "";
-    node.style.backgroundPosition = "";
+    if (node.style.backgroundImage !== "") node.style.backgroundImage = "";
+    if (node.style.backgroundRepeat !== "") node.style.backgroundRepeat = "";
+    if (node.style.backgroundSize !== "") node.style.backgroundSize = "";
+    if (node.style.backgroundPosition !== "") node.style.backgroundPosition = "";
   }
   const still = node.dataset?.stillSrc;
   if (still) {

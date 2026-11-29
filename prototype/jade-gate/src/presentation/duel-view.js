@@ -2,24 +2,46 @@ import { translate } from "../locales/i18n.js";
 import { DuelCinematic } from "./duel-cinematic.js";
 import { HERO_TECHNIQUES } from "../content/duels.js";
 import { ASSIST_DAMAGE } from "../domain/card-combat.js";
-import { HEROES } from "../content/heroes.js";
+import { heroById } from "../content/heroes.js";
 import { curioById, techniqueCost } from "../content/curios.js";
 import { signatureById, oathFor } from "../content/expansion.js";
 import { signatureArtFor, specialArtFor, expansionArtAvailable } from "../content/expansion-art.js";
+import { specialArtsFor, stanceById } from "../content/special-arts.js";
 import { characterArt } from "./character-art.js";
+
+const ACTION_HOTKEYS = Object.freeze({
+  "1": "attack", "2": "guard", "3": "technique", "4": "tea",
+  "5": "signature", "6": "burst", "7": "parry", "8": "ultimate",
+});
 
 export class DuelView {
   constructor(session, document, onGesture = () => {}) {
     this.session = session;
-    this.t = text => translate(text, session.profile.settings.language);
+    this.t = (text) => translate(text, session.profile.settings.language);
     this.language = session.profile.settings.language;
     this.document = document;
-    this.$ = (id) => document.getElementById(id);
+    this._domCache = new Map();
+    this.$ = (id) => {
+      if (this._domCache.has(id)) return this._domCache.get(id);
+      const el = document.getElementById(id);
+      if (el) this._domCache.set(id, el);
+      return el;
+    };
     this.onGesture = onGesture;
     this.busy = false;
-    this.cinematic = new DuelCinematic(document, this.$("duel-table"), cue => session.bus.emit("audio:sfx", cue), text => this.t(text));
-    for (const button of document.querySelectorAll("[data-action]"))
+    this._lastTrackKey = "";
+    this._lastLogKey = "";
+    this.cinematic = new DuelCinematic(document, this.$("duel-table"), (cue) => session.bus.emit("audio:sfx", cue), (text) => this.t(text));
+    this.actionButtons = [...document.querySelectorAll("[data-action]")];
+    for (const button of this.actionButtons)
       button.onclick = () => this.act(button.dataset.action);
+    this.stanceButtons = [...document.querySelectorAll("[data-stance]")];
+    for (const button of this.stanceButtons)
+      button.onclick = () => {
+        if (this.busy || this.session.mode !== "playing") return;
+        this.onGesture();
+        this.session.combat?.setStance?.(button.dataset.stance);
+      };
     const assistBtn = this.$("card-assist");
     if (assistBtn) assistBtn.onclick = () => this.assist();
     for (const id of ["hero-image", "enemy-image"])
@@ -31,15 +53,17 @@ export class DuelView {
         event.preventDefault();
         session.pause();
       } else if (session.mode === "playing") {
-        const action = { "1": "attack", "2": "guard", "3": "technique", "4": "tea", "5": "signature" }[event.key];
+        const action = ACTION_HOTKEYS[event.key];
         if (action) { event.preventDefault(); this.act(action); }
       }
     };
     document.addEventListener("keydown", this.keydown);
     this.off = [
-      session.bus.on("settings:changed", settings => {
+      session.bus.on("settings:changed", (settings) => {
         if (this.language !== settings.language) {
           this.language = settings.language;
+          this._lastTrackKey = "";
+          this._lastLogKey = "";
           this.cinematic.cancel(); this.busy = false;
           this.render();
         }
@@ -56,6 +80,7 @@ export class DuelView {
     ];
     this.render();
   }
+
   act(action) {
     if (this.busy || this.session.mode !== "playing") return;
     this.onGesture();
@@ -87,7 +112,7 @@ export class DuelView {
     const followers = g?.party?.followers;
     if (!d || !enemy || !Array.isArray(followers) || !followers.length) return;
     if (!d.assistReady || d.assistUses >= (d.assistLimit || 1) || this.session.g?.encounterDone) return;
-    const follower = HEROES.find((h) => h.id === followers[0]);
+    const follower = heroById(followers[0]);
     if (!follower) return;
     const oath = oathFor([g.p.id, ...followers]);
     const damage = Math.round(ASSIST_DAMAGE * (oath ? oath.assistMultiplier : 1));
@@ -113,28 +138,31 @@ export class DuelView {
     img.style.objectFit = art.fit;
     img.dataset.artFit = art.fit;
   }
+
   meter(id, value, max) {
-    this.$(`${id}-bar`).style.width = `${Math.max(0, Math.min(100, value / max * 100))}%`;
+    this.$(`${id}-bar`).style.width = `${Math.max(0, Math.min(100, (value / max) * 100))}%`;
     const meter = this.$(`${id}-meter`);
     meter.setAttribute("aria-valuenow", Math.ceil(value));
     meter.setAttribute("aria-valuemin", 0);
     meter.setAttribute("aria-valuemax", max);
   }
+
   /** Carried curios shown as glyph chips with a name/effect tooltip. */
   renderCurios(elementId, ids) {
     const node = this.$(elementId);
     if (!node) return;
-    const html = (ids || []).map((id) => {
-      const curio = curioById(id);
-      return curio
-        ? `<span class="curio-chip" title="${curio.name}: ${curio.description}">${curio.icon}</span>`
-        : "";
-    }).join("");
-    if (node.dataset.curios !== (ids || []).join(",")) {
-      node.dataset.curios = (ids || []).join(",");
-      node.innerHTML = html;
+    const key = (ids || []).join(",");
+    if (node.dataset.curios !== key) {
+      node.dataset.curios = key;
+      node.innerHTML = (ids || []).map((id) => {
+        const curio = curioById(id);
+        return curio
+          ? `<span class="curio-chip" title="${curio.name}: ${curio.description}">${curio.icon}</span>`
+          : "";
+      }).join("");
     }
   }
+
   /** Active bleed/poison/stun shown as compact status chips. */
   renderStatus(elementId, status) {
     const node = this.$(elementId);
@@ -143,8 +171,10 @@ export class DuelView {
     if (status?.bleed) chips.push(`Bleed ${status.bleed.amount}×${status.bleed.turns}`);
     if (status?.poison) chips.push(`Poison ${status.poison.amount}×${status.poison.turns}`);
     if (status?.stunned) chips.push("Stunned");
-    node.textContent = this.t(chips.join(" · "));
+    const text = this.t(chips.join(" · "));
+    if (node.textContent !== text) node.textContent = text;
   }
+
   render() {
     const { g, mode } = this.session;
     // Paint only. The words and the number still come from combat.intent().
@@ -159,24 +189,46 @@ export class DuelView {
     this.$("chapter").textContent = this.t(`ACT ${this.session.act.number} · ${this.session.act.name.toUpperCase()}`);
     this.$("objective").textContent = this.t(this.session.encounter.title);
     this.$("score").textContent = this.t(g.score);
-    this.$("encounter-track").replaceChildren(...this.session.act.encounters.map((encounter, index) => {
-      const step = this.document.createElement("span");
-      step.textContent = `${index < g.encounterIndex ? "✓" : "0" + (index + 1)} · ${this.t(encounter.title)}`;
-      step.className = index === g.encounterIndex ? "current" : index < g.encounterIndex ? "complete" : "";
-      if (index === g.encounterIndex) step.setAttribute("aria-current", "step");
-      return step;
-    }));
+
+    const trackKey = `${this.session.act.id}:${g.encounterIndex}:${this.language}`;
+    if (this._lastTrackKey !== trackKey) {
+      this._lastTrackKey = trackKey;
+      this.$("encounter-track").replaceChildren(...this.session.act.encounters.map((encounter, index) => {
+        const step = this.document.createElement("span");
+        step.textContent = `${index < g.encounterIndex ? "✓" : "0" + (index + 1)} · ${this.t(encounter.title)}`;
+        step.className = index === g.encounterIndex ? "current" : index < g.encounterIndex ? "complete" : "";
+        if (index === g.encounterIndex) step.setAttribute("aria-current", "step");
+        return step;
+      }));
+    }
+
+    const heroMeta = heroById(p.id) || p;
     this.$("hero-name").textContent = this.t(p.name);
     this.$("hero-symbol").textContent = this.t(p.cn);
     this.$("hero-title").textContent = this.t(p.title);
-    this.$("hero-card").style.setProperty("--fighter-color", p.color);
-    this.image("hero-image", characterArt(p, "duel"), p.name);
+    const badgeEl = this.$("hero-isekai-badge");
+    if (badgeEl && heroMeta?.isekai) {
+      badgeEl.textContent = this.language === "ja" ? heroMeta.isekai.badgeJa : heroMeta.isekai.badge;
+    }
+    const heroCard = this.$("hero-card");
+    heroCard.style.setProperty("--fighter-color", heroMeta?.isekai?.auraColor || p.color);
+    this.image("hero-image", characterArt(heroMeta, "duel"), p.name);
     this.$("hero-health").textContent = this.t(`${Math.ceil(p.hp)} / ${p.maxHp}`);
     this.$("hero-flow").textContent = this.t(`${Math.floor(p.flow)} / 100`);
     this.meter("hero-health", p.hp, p.maxHp);
     this.meter("hero-flow", p.flow, 100);
     this.$("round-number").textContent = this.t(`TURN ${d.round}`);
     this.$("duel-number").textContent = this.t(`DUEL ${Math.min(d.defeated + 1, d.total)} / ${d.total}`);
+
+    const stance = stanceById(d.stance || p.stance || "jade");
+    const stanceDesc = this.$("stance-desc");
+    if (stanceDesc) stanceDesc.textContent = this.t(stance.description);
+    for (const btn of this.stanceButtons || this.document.querySelectorAll("[data-stance]")) {
+      const on = btn.dataset.stance === stance.id;
+      btn.setAttribute("aria-pressed", String(on));
+      btn.disabled = this.busy || mode !== "playing";
+    }
+
     if (enemy) {
       this.$("enemy-name").textContent = this.t(enemy.name);
       this.$("enemy-title").textContent = this.t(enemy.title);
@@ -200,15 +252,17 @@ export class DuelView {
       this.$("intent-next").textContent = after
         ? this.t(`Then: ${after.name}${after.damage ? ` · ${after.damage} damage` : ""}`) : "";
       this.$("enemy-card").dataset.intent = intent.kind;
-      this.$("attack-detail").textContent = this.t(`${Math.round(p.damage * p.power * (intent.kind === "guard" ? 0.5 : 1))} damage · +${12 + p.flowBonus} Flow`);
+      this.$("attack-detail").textContent = this.t(`${Math.round(p.damage * p.power * stance.damageMult * (intent.kind === "guard" ? 0.5 : 1))} damage · +${12 + p.flowBonus + stance.flowBonus} Flow`);
       this.renderStatus("enemy-status", d.status?.enemy);
     }
+
     const technique = HERO_TECHNIQUES[p.id];
     const cost = techniqueCost(p, g.curios);
     this.$("technique-name").textContent = this.t(p.skill);
-    this.$("technique-detail").textContent = this.t(`${Math.round(p.damage * p.power * technique.multiplier)} damage · ${cost} Flow`);
+    this.$("technique-detail").textContent = this.t(`${Math.round(p.damage * p.power * stance.damageMult * technique.multiplier)} damage · ${cost} Flow`);
     this.$("technique-help").textContent = `${this.t(p.skill)}: ${this.t(technique.description)} ${this.t("All techniques pierce guard.")}`;
     this.$("tea-detail").textContent = this.t(`Recover ${30 + (g.curios?.includes("river-charm") ? 15 : 0)} health, clear bleed and poison · ${d.tea} left this encounter`);
+
     // Hero signature: the fifth action, shown only when the hero carries one.
     const signature = signatureById(p.id);
     const signatureButton = this.$("card-signature");
@@ -219,8 +273,8 @@ export class DuelView {
     }
     const keyHint = this.$("duel-key-hint");
     if (keyHint) keyHint.textContent = signature
-      ? this.t(`Keys 1–4 choose a basic action. 5 uses ${signature.name}. Esc pauses.`)
-      : this.t("Keys 1–4 choose an action · Esc pauses · Only your action advances the duel.");
+      ? this.t(`Keys 1–4 choose a basic action. 5 uses ${signature.name}. 6–8 unleash special arts. Esc pauses.`)
+      : this.t("Keys 1–4 choose an action · 6–8 special arts · Esc pauses · Only your action advances the duel.");
     if (signatureButton) {
       signatureButton.hidden = !signature;
       if (signature) {
@@ -234,6 +288,17 @@ export class DuelView {
         this.$("signature-detail").textContent = this.t(signature.description);
       }
     }
+
+    // Expanded main-character special motions: keys 6 (Burst), 7 (Parry), 8 (Ultimate).
+    const arts = specialArtsFor(p.id);
+    for (const key of ["burst", "parry", "ultimate"]) {
+      const spec = arts[key];
+      const nameEl = this.$(`${key}-name`);
+      const detailEl = this.$(`${key}-detail`);
+      if (nameEl) nameEl.textContent = this.t(spec.name);
+      if (detailEl) detailEl.textContent = this.t(`${spec.flow} Flow · ${spec.description}`);
+    }
+
     // Rival focus: the gathering gauge under the intent badge.
     const focus = this.$("enemy-focus");
     if (focus && enemy) {
@@ -245,18 +310,28 @@ export class DuelView {
     }
     this.renderStatus("hero-status", d.status?.hero);
     this.renderCurios("curio-icons", g.curios);
-    for (const button of this.document.querySelectorAll("[data-action]")) {
+
+    const buttons = this.actionButtons || this.document.querySelectorAll("[data-action]");
+    for (const button of buttons) {
+      const act = button.dataset.action;
       button.disabled = this.busy || mode !== "playing" ||
-        (button.dataset.action === "technique" && p.flow < cost) ||
-        (button.dataset.action === "signature" && (!signature || p.flow < signature.flow)) ||
-        (button.dataset.action === "tea" && (d.tea < 1 || p.hp >= p.maxHp));
+        (act === "technique" && p.flow < cost) ||
+        (act === "signature" && (!signature || p.flow < signature.flow)) ||
+        (act === "burst" && p.flow < arts.burst.flow) ||
+        (act === "parry" && p.flow < arts.parry.flow) ||
+        (act === "ultimate" && p.flow < arts.ultimate.flow) ||
+        (act === "tea" && (d.tea < 1 || p.hp >= p.maxHp));
     }
     this.renderAssist(mode, d, enemy);
     this.$("turn-status").textContent = this.t(this.busy ? "Blades meet…" : d.log[0] || "Your turn. Take your time.");
     this.$("journal-count").textContent = this.t(`${g.turns} turns taken`);
-    this.$("battle-log").replaceChildren(...d.log.map((text) => {
-      const li = this.document.createElement("li"); li.textContent = this.t(text); return li;
-    }));
+    const logKey = `${g.turns}:${d.log.join("|")}:${this.language}`;
+    if (this._lastLogKey !== logKey) {
+      this._lastLogKey = logKey;
+      this.$("battle-log").replaceChildren(...d.log.map((text) => {
+        const li = this.document.createElement("li"); li.textContent = this.t(text); return li;
+      }));
+    }
   }
 
   /** Assist stays on the rival card. Enable it after the lead has dealt damage. */
@@ -281,7 +356,7 @@ export class DuelView {
       oathIcon.hidden = !oath || !expansionArtAvailable(`oath-${oath.id}`);
       if (!oathIcon.hidden) oathIcon.src = `assets/oath-${oath.id}.png`;
     }
-    const name = HEROES.find(hero => hero.id === followers[0])?.name;
+    const name = heroById(followers[0])?.name;
     const assistName = this.$("assist-name");
     if (assistName) assistName.textContent = name ? this.t(`Assist · ${name}`) : this.t("Assist");
     const detail = this.$("assist-detail");
@@ -292,6 +367,7 @@ export class DuelView {
         : "Available after your lead deals damage.");
     }
   }
+
   dispose() {
     this.cinematic.cancel();
     this.off.forEach((off) => off());

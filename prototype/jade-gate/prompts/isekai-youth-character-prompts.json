@@ -1,0 +1,370 @@
+{
+  "style": "isekai-anime-17-18",
+  "ageRange": [
+    17,
+    18
+  ],
+  "count": 36,
+  "characters": [
+    {
+      "id": "zhao-yun",
+      "name": "Zhao Yun",
+      "cn": "趙雲",
+      "age": 17,
+      "style": "isekai-anime",
+      "isekaiClass": "Silver-Dragon Lancer",
+      "auraColor": "#7cf5e2",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Zhao Yun (趙雲), redesigned as a 17-year-old anime Silver-Dragon Lancer. Youthful 17-year-old expressive anime face and eyes, sleek heroic teen silhouette, windswept jet-black high ponytail with glowing celadon ribbons. Costume: ivory-and-silver isekai knight coat, dragon pauldrons, emerald waist sash. Weapon: pale-jade spirit spear-lance (Qinggang Jian). Motif: Celadon Gale · Starlight Spear. Clean dark slate (#10191b) backdrop with subtle #7cf5e2 rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "lu-zhishen",
+      "name": "Lu Zhishen",
+      "cn": "魯智深",
+      "age": 18,
+      "style": "isekai-anime",
+      "isekaiClass": "Golden-Lotus Brawler",
+      "auraColor": "#ffd26a",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Lu Zhishen (魯智深), redesigned as a 18-year-old anime Golden-Lotus Brawler. Youthful 18-year-old expressive anime face and eyes, sleek heroic teen silhouette, spiky dark hair with golden lotus headband. Costume: sleeveless charcoal-saffron warrior-monk vest with luminous golden prayer beads. Weapon: gilded iron crescent staff radiating solar shockwaves (Iron monk spade). Motif: Saffron Bell · Radiant Qi. Clean dark slate (#10191b) backdrop with subtle #ffd26a rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "hu-sanniang",
+      "name": "Hu Sanniang",
+      "cn": "扈三娘",
+      "age": 17,
+      "style": "isekai-anime",
+      "isekaiClass": "Crimson-Petal Duelist",
+      "auraColor": "#ff7e97",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Hu Sanniang (扈三娘), redesigned as a 17-year-old anime Crimson-Petal Duelist. Youthful 17-year-old expressive anime face and eyes, sleek heroic teen silhouette, long flowing black ponytail with twin fluttering scarlet silk ribbons. Costume: crimson-and-obsidian isekai battle jacket with gold filigree and pleated combat skirt. Weapon: twin curved sabers trailing rose-gold petals (Paired sabers). Motif: Scarlet Ribbon · Twin Sakura. Clean dark slate (#10191b) backdrop with subtle #ff7e97 rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "lu-bu",
+      "name": "Lü Bu",
+      "cn": "呂布",
+      "age": 18,
+      "style": "isekai-anime",
+      "isekaiClass": "Abyssal Sky-Halberdier",
+      "auraColor": "#c88cff",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Lü Bu (呂布), redesigned as a 18-year-old anime Abyssal Sky-Halberdier. Youthful 18-year-old expressive anime face and eyes, sleek heroic teen silhouette, sharp flowing black hair crowned by twin luminous crimson-gold plumes. Costume: violet-obsidian dragon-scale fantasy coat with billowing royal cape. Weapon: giant crescent sky-halberd crackling with violet lightning (Crescent halberd). Motif: Amethyst Lightning · Pheasant Plumes. Clean dark slate (#10191b) backdrop with subtle #c88cff rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "guan-yu",
+      "name": "Guan Yu",
+      "cn": "關羽",
+      "age": 18,
+      "style": "isekai-anime",
+      "isekaiClass": "Emerald-Vow Blade Saint",
+      "auraColor": "#6ee89d",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Guan Yu (關羽), redesigned as a 18-year-old anime Emerald-Vow Blade Saint. Youthful 18-year-old expressive anime face and eyes, sleek heroic teen silhouette, sleek dark hair tied back with an emerald war cord. Costume: forest-jade and gold isekai general coat over dark combat vest. Weapon: luminous jade-edge crescent glaive (Crescent blade). Motif: Jade Crescent · Spring-Autumn Aura. Clean dark slate (#10191b) backdrop with subtle #6ee89d rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "wu-song",
+      "name": "Wu Song",
+      "cn": "武松",
+      "age": 18,
+      "style": "isekai-anime",
+      "isekaiClass": "Tiger-Fang Striker",
+      "auraColor": "#ffb04f",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Wu Song (武松), redesigned as a 18-year-old anime Tiger-Fang Striker. Youthful 18-year-old expressive anime face and eyes, sleek heroic teen silhouette, wild tousled black hair with amber band. Costume: open-collar obsidian-and-amber martial hoodie-coat with wrapped gauntlets. Weapon: flame-etched iron hunting staff (Tiger-hunting staff). Motif: Amber Roar · Ridge Flame. Clean dark slate (#10191b) backdrop with subtle #ffb04f rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "mu-guiying",
+      "name": "Mu Guiying",
+      "cn": "穆桂英",
+      "age": 17,
+      "style": "isekai-anime",
+      "isekaiClass": "Pear-Blossom Valkyrie",
+      "auraColor": "#ff9ec7",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Mu Guiying (穆桂英), redesigned as a 17-year-old anime Pear-Blossom Valkyrie. Youthful 17-year-old expressive anime face and eyes, sleek heroic teen silhouette, high braided ponytail with silver-pink blossom hairpins. Costume: rose-silver isekai commander mantle with pleated armor skirt. Weapon: pear-blossom crystal spear (Pear-blossom spear). Motif: Blossom Banner · Starlight Thrust. Clean dark slate (#10191b) backdrop with subtle #ff9ec7 rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "liang-hongyu",
+      "name": "Liang Hongyu",
+      "cn": "梁紅玉",
+      "age": 18,
+      "style": "isekai-anime",
+      "isekaiClass": "Tempest-Drum Tactician",
+      "auraColor": "#7ab4ff",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Liang Hongyu (梁紅玉), redesigned as a 18-year-old anime Tempest-Drum Tactician. Youthful 18-year-old expressive anime face and eyes, sleek heroic teen silhouette, shoulder-length navy-black hair with gold drum-cord ribbon. Costume: cobalt-and-white naval isekai officer coat with shoulder capelet. Weapon: paired azure resonance dao (Paired dao). Motif: Azure Beat · Wave Saber. Clean dark slate (#10191b) backdrop with subtle #7ab4ff rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "nie-yinniang",
+      "name": "Nie Yinniang",
+      "cn": "聶隱娘",
+      "age": 17,
+      "style": "isekai-anime",
+      "isekaiClass": "Phantom-Mist Assassin",
+      "auraColor": "#b59eff",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Nie Yinniang (聶隱娘), redesigned as a 17-year-old anime Phantom-Mist Assassin. Youthful 17-year-old expressive anime face and eyes, sleek heroic teen silhouette, silky silver-violet tinted black bob with fluttering mist veil. Costume: midnight-lavender hooded isekai shinobi cloak with silver clasps. Weapon: concealed moonlight crystal short-sword (Concealed short sword). Motif: Moonlit Veil · Shadow Blink. Clean dark slate (#10191b) backdrop with subtle #b59eff rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "sun-shangxiang",
+      "name": "Sun Shangxiang",
+      "cn": "孫尚香",
+      "age": 17,
+      "style": "isekai-anime",
+      "isekaiClass": "Vermilion-Arc Princess",
+      "auraColor": "#ffba52",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Sun Shangxiang (孫尚香), redesigned as a 17-year-old anime Vermilion-Arc Princess. Youthful 17-year-old expressive anime face and eyes, sleek heroic teen silhouette, energetic high ponytail with crimson-gold ring ribbons. Costume: vermilion-and-gold agile isekai archer-princess jacket. Weapon: paired golden-edged straight jian (Twin jian). Motif: Sunburst Ribbon · Cross-Jian. Clean dark slate (#10191b) backdrop with subtle #ffba52 rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "gu-dasao",
+      "name": "Gu Dasao",
+      "cn": "顧大嫂",
+      "age": 18,
+      "style": "isekai-anime",
+      "isekaiClass": "Scarlet-Cleaver Vanguard",
+      "auraColor": "#ff6b57",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Gu Dasao (顧大嫂), redesigned as a 18-year-old anime Scarlet-Cleaver Vanguard. Youthful 18-year-old expressive anime face and eyes, sleek heroic teen silhouette, bold dark ponytail wrapped in a crimson bandana. Costume: charcoal-and-scarlet cropped isekai brawler jacket with glowing waist sash. Weapon: twin crimson-honed battle cleavers (Twin cleaver-knives). Motif: Ember Slash · Crossroads Fury. Clean dark slate (#10191b) backdrop with subtle #ff6b57 rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "qin-liangyu",
+      "name": "Qin Liangyu",
+      "cn": "秦良玉",
+      "age": 18,
+      "style": "isekai-anime",
+      "isekaiClass": "White-Lance Paladin",
+      "auraColor": "#ff8c7a",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Qin Liangyu (秦良玉), redesigned as a 18-year-old anime White-Lance Paladin. Youthful 18-year-old expressive anime face and eyes, sleek heroic teen silhouette, neat dark ponytail with crimson-gold crest clasp. Costume: ivory-and-crimson lamellar isekai knight armor with flowing red mantle. Weapon: radiant white-shaft spirit spear (White-shaft spear). Motif: Ivory Shaft · Frontier Crest. Clean dark slate (#10191b) backdrop with subtle #ff8c7a rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "bao-sanniang",
+      "name": "Bao Sanniang",
+      "cn": "鮑三娘",
+      "age": 17,
+      "style": "isekai-anime",
+      "isekaiClass": "Emerald-Wind Lancer",
+      "auraColor": "#6be6a8",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Bao Sanniang (鮑三娘), redesigned as a 17-year-old anime Emerald-Wind Lancer. Youthful 17-year-old expressive anime face and eyes, sleek heroic teen silhouette, lively twin-ribboned dark ponytail. Costume: jade-green and charcoal wrap-armor tunic with scarlet wind sash. Weapon: emerald gale long spear (Long spear). Motif: Jade Zephyr · Twin-Moon Sweep. Clean dark slate (#10191b) backdrop with subtle #6be6a8 rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "dian-wei",
+      "name": "Dian Wei",
+      "cn": "典韋",
+      "age": 18,
+      "style": "isekai-anime",
+      "isekaiClass": "Iron-Bastion Berserker",
+      "auraColor": "#e6a76c",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Dian Wei (典韋), redesigned as a 18-year-old anime Iron-Bastion Berserker. Youthful 18-year-old expressive anime face and eyes, sleek heroic teen silhouette, short spiked dark hair with bronze battle circlet. Costume: charcoal-bronze layered isekai vanguard vest with armored gauntlets. Weapon: matched heavy twin iron halberds (Dual Chinese halberds). Motif: Bronze Shockwave · Twin Halberds. Clean dark slate (#10191b) backdrop with subtle #e6a76c rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "yang-zhi",
+      "name": "Yang Zhi",
+      "cn": "楊志",
+      "age": 17,
+      "style": "isekai-anime",
+      "isekaiClass": "Azure-Crest Blademaster",
+      "auraColor": "#6ec4ff",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Yang Zhi (楊志), redesigned as a 17-year-old anime Azure-Crest Blademaster. Youthful 17-year-old expressive anime face and eyes, sleek heroic teen silhouette, sleek windswept black hair with subtle glowing azure cheek mark. Costume: indigo-and-silver isekai duelist trench coat with brass fastenings. Weapon: azure-aura heirloom sabre (Chinese sabre). Motif: Cobalt Flash · Garrison Cut. Clean dark slate (#10191b) backdrop with subtle #6ec4ff rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "jia-zheng",
+      "name": "Jia Zheng",
+      "cn": "贾政",
+      "age": 17,
+      "style": "isekai-anime",
+      "isekaiClass": "Aegis Sword-Mage",
+      "auraColor": "#c7b089",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Jia Zheng (贾政), redesigned as a 17-year-old anime Aegis Sword-Mage. Youthful 17-year-old expressive anime face and eyes, sleek heroic teen silhouette, sleek windswept anime hair with luminous ribbon ornament. Costume: stylish youthful isekai fantasy coat accented in #c7b089 with gold trim. Weapon: glowing isekai-forged Court tablet (Court tablet). Motif: Ledger Guard · Court tablet. Clean dark slate (#10191b) backdrop with subtle #c7b089 rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "jia-yucun",
+      "name": "Jia Yucun",
+      "cn": "贾雨村",
+      "age": 17,
+      "style": "isekai-anime",
+      "isekaiClass": "Flash-Blade Prodigy",
+      "auraColor": "#8aa0b5",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Jia Yucun (贾雨村), redesigned as a 17-year-old anime Flash-Blade Prodigy. Youthful 17-year-old expressive anime face and eyes, sleek heroic teen silhouette, sleek windswept anime hair with luminous ribbon ornament. Costume: stylish youthful isekai fantasy coat accented in #8aa0b5 with gold trim. Weapon: glowing isekai-forged Court tablet (Court tablet). Motif: Career Cut · Court tablet. Clean dark slate (#10191b) backdrop with subtle #8aa0b5 rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "bao-zheng",
+      "name": "Bao Zheng",
+      "cn": "包拯",
+      "age": 18,
+      "style": "isekai-anime",
+      "isekaiClass": "Radiant Vanguard",
+      "auraColor": "#2f3d4a",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Bao Zheng (包拯), redesigned as a 18-year-old anime Radiant Vanguard. Youthful 18-year-old expressive anime face and eyes, sleek heroic teen silhouette, sleek windswept anime hair with luminous ribbon ornament. Costume: stylish youthful isekai fantasy coat accented in #2f3d4a with gold trim. Weapon: glowing isekai-forged Judge's blade (Judge's blade). Motif: Iron Gavel · Judge's blade. Clean dark slate (#10191b) backdrop with subtle #2f3d4a rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "di-renjie",
+      "name": "Di Renjie",
+      "cn": "狄仁杰",
+      "age": 17,
+      "style": "isekai-anime",
+      "isekaiClass": "Flash-Blade Prodigy",
+      "auraColor": "#d8c7a1",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Di Renjie (狄仁杰), redesigned as a 17-year-old anime Flash-Blade Prodigy. Youthful 17-year-old expressive anime face and eyes, sleek heroic teen silhouette, sleek windswept anime hair with luminous ribbon ornament. Costume: stylish youthful isekai fantasy coat accented in #d8c7a1 with gold trim. Weapon: glowing isekai-forged Scholar's fan (Scholar's fan). Motif: Case Unsealed · Scholar's fan. Clean dark slate (#10191b) backdrop with subtle #d8c7a1 rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "kuang-zhong",
+      "name": "Kuang Zhong",
+      "cn": "况钟",
+      "age": 18,
+      "style": "isekai-anime",
+      "isekaiClass": "Astral Halberdier",
+      "auraColor": "#6e8f7a",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Kuang Zhong (况钟), redesigned as a 18-year-old anime Astral Halberdier. Youthful 18-year-old expressive anime face and eyes, sleek heroic teen silhouette, sleek windswept anime hair with luminous ribbon ornament. Costume: stylish youthful isekai fantasy coat accented in #6e8f7a with gold trim. Weapon: glowing isekai-forged Court tablet (Court tablet). Motif: Fifteen Strings · Court tablet. Clean dark slate (#10191b) backdrop with subtle #6e8f7a rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "fan-jin",
+      "name": "Fan Jin",
+      "cn": "范进",
+      "age": 17,
+      "style": "isekai-anime",
+      "isekaiClass": "Spirit-Petal Duelist",
+      "auraColor": "#e2c56a",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Fan Jin (范进), redesigned as a 17-year-old anime Spirit-Petal Duelist. Youthful 17-year-old expressive anime face and eyes, sleek heroic teen silhouette, sleek windswept anime hair with luminous ribbon ornament. Costume: stylish youthful isekai fantasy coat accented in #e2c56a with gold trim. Weapon: glowing isekai-forged Scholar's fan (Scholar's fan). Motif: Passed at Last · Scholar's fan. Clean dark slate (#10191b) backdrop with subtle #e2c56a rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "lu-su",
+      "name": "Lu Su",
+      "cn": "鲁肃",
+      "age": 18,
+      "style": "isekai-anime",
+      "isekaiClass": "Starlight Tactician",
+      "auraColor": "#7f9a78",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Lu Su (鲁肃), redesigned as a 18-year-old anime Starlight Tactician. Youthful 18-year-old expressive anime face and eyes, sleek heroic teen silhouette, sleek windswept anime hair with luminous ribbon ornament. Costume: stylish youthful isekai fantasy coat accented in #7f9a78 with gold trim. Weapon: glowing isekai-forged Long spear (Long spear). Motif: Alliance Hold · Long spear. Clean dark slate (#10191b) backdrop with subtle #7f9a78 rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "xun-yu",
+      "name": "Xun Yu",
+      "cn": "荀彧",
+      "age": 17,
+      "style": "isekai-anime",
+      "isekaiClass": "Aegis Sword-Mage",
+      "auraColor": "#9bb0c9",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Xun Yu (荀彧), redesigned as a 17-year-old anime Aegis Sword-Mage. Youthful 17-year-old expressive anime face and eyes, sleek heroic teen silhouette, sleek windswept anime hair with luminous ribbon ornament. Costume: stylish youthful isekai fantasy coat accented in #9bb0c9 with gold trim. Weapon: glowing isekai-forged Scholar's fan (Scholar's fan). Motif: Ten Plans · Scholar's fan. Clean dark slate (#10191b) backdrop with subtle #9bb0c9 rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "song-jiang",
+      "name": "Song Jiang",
+      "cn": "宋江",
+      "age": 18,
+      "style": "isekai-anime",
+      "isekaiClass": "Starlight Tactician",
+      "auraColor": "#c45a4a",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Song Jiang (宋江), redesigned as a 18-year-old anime Starlight Tactician. Youthful 18-year-old expressive anime face and eyes, sleek heroic teen silhouette, sleek windswept anime hair with luminous ribbon ornament. Costume: stylish youthful isekai fantasy coat accented in #c45a4a with gold trim. Weapon: glowing isekai-forged Chinese sabre (Chinese sabre). Motif: Timely Rain · Chinese sabre. Clean dark slate (#10191b) backdrop with subtle #c45a4a rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "wu-yong",
+      "name": "Wu Yong",
+      "cn": "吴用",
+      "age": 17,
+      "style": "isekai-anime",
+      "isekaiClass": "Moonshadow Strider",
+      "auraColor": "#6d7c8a",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Wu Yong (吴用), redesigned as a 17-year-old anime Moonshadow Strider. Youthful 17-year-old expressive anime face and eyes, sleek heroic teen silhouette, sleek windswept anime hair with luminous ribbon ornament. Costume: stylish youthful isekai fantasy coat accented in #6d7c8a with gold trim. Weapon: glowing isekai-forged Scholar's fan (Scholar's fan). Motif: Star Plan · Scholar's fan. Clean dark slate (#10191b) backdrop with subtle #6d7c8a rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "jia-yuanchun",
+      "name": "Jia Yuanchun",
+      "cn": "贾元春",
+      "age": 17,
+      "style": "isekai-anime",
+      "isekaiClass": "Aegis Sword-Mage",
+      "auraColor": "#e7c4cf",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Jia Yuanchun (贾元春), redesigned as a 17-year-old anime Aegis Sword-Mage. Youthful 17-year-old expressive anime face and eyes, sleek heroic teen silhouette, sleek windswept anime hair with luminous ribbon ornament. Costume: stylish youthful isekai fantasy coat accented in #e7c4cf with gold trim. Weapon: glowing isekai-forged Palace fan (Palace fan). Motif: Palace Return · Palace fan. Clean dark slate (#10191b) backdrop with subtle #e7c4cf rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "xue-baochai",
+      "name": "Xue Baochai",
+      "cn": "薛宝钗",
+      "age": 17,
+      "style": "isekai-anime",
+      "isekaiClass": "Aegis Sword-Mage",
+      "auraColor": "#e6d7a8",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Xue Baochai (薛宝钗), redesigned as a 17-year-old anime Aegis Sword-Mage. Youthful 17-year-old expressive anime face and eyes, sleek heroic teen silhouette, sleek windswept anime hair with luminous ribbon ornament. Costume: stylish youthful isekai fantasy coat accented in #e6d7a8 with gold trim. Weapon: glowing isekai-forged Court tablet (Court tablet). Motif: Cold Fragrance · Court tablet. Clean dark slate (#10191b) backdrop with subtle #e6d7a8 rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "lin-daiyu",
+      "name": "Lin Daiyu",
+      "cn": "林黛玉",
+      "age": 17,
+      "style": "isekai-anime",
+      "isekaiClass": "Sakura-Verse Swordmage",
+      "auraColor": "#ff9ec4",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Lin Daiyu (林黛玉), redesigned as a 17-year-old anime Sakura-Verse Swordmage. Youthful 17-year-old expressive anime face and eyes, sleek heroic teen silhouette, long silky midnight hair with pink blossom ornaments. Costume: celadon-and-blossom flowing isekai shrine-duelist kimono coat. Weapon: flexible rose-quartz spirit sword (Soft sword). Motif: Falling Petals · Ribbon Sword. Clean dark slate (#10191b) backdrop with subtle #ff9ec4 rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "wang-xifeng",
+      "name": "Wang Xifeng",
+      "cn": "王熙凤",
+      "age": 18,
+      "style": "isekai-anime",
+      "isekaiClass": "Crimson-Phoenix Tactician",
+      "auraColor": "#ff667a",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Wang Xifeng (王熙凤), redesigned as a 18-year-old anime Crimson-Phoenix Tactician. Youthful 18-year-old expressive anime face and eyes, sleek heroic teen silhouette, regal swept-up dark hair with golden phoenix hairpin. Costume: scarlet-and-gold embroidered isekai noble battle jacket. Weapon: paired phoenix-crest curved sabers (Paired sabers). Motif: Phoenix Gold · Twin Blades. Clean dark slate (#10191b) backdrop with subtle #ff667a rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "diaochan",
+      "name": "Diaochan",
+      "cn": "貂蝉",
+      "age": 17,
+      "style": "isekai-anime",
+      "isekaiClass": "Moon-Dance Phantom",
+      "auraColor": "#ffb8dc",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Diaochan (貂蝉), redesigned as a 17-year-old anime Moon-Dance Phantom. Youthful 17-year-old expressive anime face and eyes, sleek heroic teen silhouette, flowing raven hair with luminous moon-petal ornaments. Costume: rose-lavender translucent ribbon-draped isekai dancer attire. Weapon: concealed silver crescent short blade (Concealed short sword). Motif: Silver Crescent · Ribbon Mirage. Clean dark slate (#10191b) backdrop with subtle #ffb8dc rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "yang-yuhuan",
+      "name": "Yang Yuhuan",
+      "cn": "杨玉环",
+      "age": 17,
+      "style": "isekai-anime",
+      "isekaiClass": "Spirit-Petal Duelist",
+      "auraColor": "#f0d2a0",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Yang Yuhuan (杨玉环), redesigned as a 17-year-old anime Spirit-Petal Duelist. Youthful 17-year-old expressive anime face and eyes, sleek heroic teen silhouette, sleek windswept anime hair with luminous ribbon ornament. Costume: stylish youthful isekai fantasy coat accented in #f0d2a0 with gold trim. Weapon: glowing isekai-forged Palace fan (Palace fan). Motif: Rainbow Skirt · Palace fan. Clean dark slate (#10191b) backdrop with subtle #f0d2a0 rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "zhen-huan",
+      "name": "Zhen Huan",
+      "cn": "甄嬛",
+      "age": 17,
+      "style": "isekai-anime",
+      "isekaiClass": "Moonshadow Strider",
+      "auraColor": "#b9c7d6",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Zhen Huan (甄嬛), redesigned as a 17-year-old anime Moonshadow Strider. Youthful 17-year-old expressive anime face and eyes, sleek heroic teen silhouette, sleek windswept anime hair with luminous ribbon ornament. Costume: stylish youthful isekai fantasy coat accented in #b9c7d6 with gold trim. Weapon: glowing isekai-forged Soft sword (Soft sword). Motif: Inner Court · Soft sword. Clean dark slate (#10191b) backdrop with subtle #b9c7d6 rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "empress-yixiu",
+      "name": "Empress Yixiu",
+      "cn": "宜修",
+      "age": 18,
+      "style": "isekai-anime",
+      "isekaiClass": "Iron-Crest Paladin",
+      "auraColor": "#8e3d4a",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Empress Yixiu (宜修), redesigned as a 18-year-old anime Iron-Crest Paladin. Youthful 18-year-old expressive anime face and eyes, sleek heroic teen silhouette, sleek windswept anime hair with luminous ribbon ornament. Costume: stylish youthful isekai fantasy coat accented in #8e3d4a with gold trim. Weapon: glowing isekai-forged Palace fan (Palace fan). Motif: Phoenix Seat · Palace fan. Clean dark slate (#10191b) backdrop with subtle #8e3d4a rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "hua-fei",
+      "name": "Hua Fei",
+      "cn": "华妃",
+      "age": 18,
+      "style": "isekai-anime",
+      "isekaiClass": "Crimson-Storm Striker",
+      "auraColor": "#d85a3a",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Hua Fei (华妃), redesigned as a 18-year-old anime Crimson-Storm Striker. Youthful 18-year-old expressive anime face and eyes, sleek heroic teen silhouette, sleek windswept anime hair with luminous ribbon ornament. Costume: stylish youthful isekai fantasy coat accented in #d85a3a with gold trim. Weapon: glowing isekai-forged Paired sabers (Paired sabers). Motif: Favored Storm · Paired sabers. Clean dark slate (#10191b) backdrop with subtle #d85a3a rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "zhao-min",
+      "name": "Zhao Min",
+      "cn": "赵敏",
+      "age": 17,
+      "style": "isekai-anime",
+      "isekaiClass": "Star-Steppe Sovereign",
+      "auraColor": "#ffd966",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: Zhao Min (赵敏), redesigned as a 17-year-old anime Star-Steppe Sovereign. Youthful 17-year-old expressive anime face and eyes, sleek heroic teen silhouette, flowing dark hair with ornate golden steppe hairpin. Costume: ivory-and-gold royal isekai princess riding coat with fur trim. Weapon: twin gold-inlaid starlight jian (Twin jian). Motif: Golden Fan · Twin Star-Jian. Clean dark slate (#10191b) backdrop with subtle #ffd966 rim glow. Full body 2:3 portrait, zero text or watermark."
+    },
+    {
+      "id": "venom-adept",
+      "name": "The Venom Adept",
+      "cn": "毒使い",
+      "age": 17,
+      "style": "isekai-anime",
+      "isekaiClass": "Jade-Venom Alchemist",
+      "auraColor": "#8ef07a",
+      "prompt": "High-budget Japanese isekai fantasy anime light-novel character illustration, crisp cel-shaded lineart, vibrant luminous rim lighting. Subject: The Venom Adept (毒使い), redesigned as a 17-year-old anime Jade-Venom Alchemist. Youthful 17-year-old expressive anime face and eyes, sleek heroic teen silhouette, long dark hair with neon-jade ribbon braids. Costume: emerald-and-obsidian hooded isekai alchemist mantle. Weapon: luminous jade-venom ring blades (Venom rings). Motif: Emerald Mist · Ring Chakrams. Clean dark slate (#10191b) backdrop with subtle #8ef07a rim glow. Full body 2:3 portrait, zero text or watermark."
+    }
+  ]
+}
