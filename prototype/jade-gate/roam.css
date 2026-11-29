@@ -217,3 +217,20 @@
 .roam-weather-overlay[data-weather="rain"] { opacity: .35; }
 .roam-weather-overlay[data-weather="night"] { opacity: .5; }
 .roam-weather-overlay[data-weather="fog"] { opacity: .3; }
+
+/* Transparent 17–18 isekai anime cutout sprites & stride bounce on the pass. */
+.roam-stage img.isekai-cutout {
+  object-fit: contain;
+  filter: drop-shadow(0 8px 10px #000a);
+}
+@keyframes isekai-stride {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  30% { translate: 0 -4px; rotate: 1.8deg; }
+  70% { translate: 0 -2px; rotate: -1.8deg; }
+}
+#roam-hero.isekai-stride,
+.roam-stage img.roam-follower.isekai-stride {
+  transform-origin: 50% 96%;
+  animation: isekai-stride .34s ease-in-out infinite;
+}
+.reduced-motion .isekai-stride { animation: none !important; }

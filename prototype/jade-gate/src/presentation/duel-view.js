@@ -6,12 +6,16 @@ import { heroById } from "../content/heroes.js";
 import { curioById, techniqueCost } from "../content/curios.js";
 import { signatureById, oathFor } from "../content/expansion.js";
 import { signatureArtFor, specialArtFor, expansionArtAvailable } from "../content/expansion-art.js";
-import { specialArtsFor, stanceById } from "../content/special-arts.js";
+import { specialArtsFor, stanceById, EXTRA_ACTION_KEYS } from "../content/special-arts.js";
 import { characterArt } from "./character-art.js";
+import { isekaiPortraitPath, applyIsekaiCutoutToImg } from "../platform/isekai-sprite.js";
+
+const isBrowserRuntime = () => typeof Image !== "undefined" && typeof document !== "undefined";
 
 const ACTION_HOTKEYS = Object.freeze({
   "1": "attack", "2": "guard", "3": "technique", "4": "tea",
   "5": "signature", "6": "burst", "7": "parry", "8": "ultimate",
+  "9": "aerial", "0": "awaken", q: "breaker", Q: "breaker", r: "mirage", R: "mirage",
 });
 
 export class DuelView {
@@ -163,14 +167,16 @@ export class DuelView {
     }
   }
 
-  /** Active bleed/poison/stun shown as compact status chips. */
-  renderStatus(elementId, status) {
+  /** Active bleed/poison/stun/vulnerable/charged shown as compact status chips. */
+  renderStatus(elementId, status, extraChips = []) {
     const node = this.$(elementId);
     if (!node) return;
     const chips = [];
     if (status?.bleed) chips.push(`Bleed ${status.bleed.amount}×${status.bleed.turns}`);
     if (status?.poison) chips.push(`Poison ${status.poison.amount}×${status.poison.turns}`);
+    if (status?.vulnerable) chips.push(`Vulnerable +${Math.round((status.vulnerable.bonus || 0.35) * 100)}%×${status.vulnerable.turns}`);
     if (status?.stunned) chips.push("Stunned");
+    for (const c of extraChips) if (c) chips.push(c);
     const text = this.t(chips.join(" · "));
     if (node.textContent !== text) node.textContent = text;
   }
@@ -212,13 +218,23 @@ export class DuelView {
     }
     const heroCard = this.$("hero-card");
     heroCard.style.setProperty("--fighter-color", heroMeta?.isekai?.auraColor || p.color);
-    this.image("hero-image", characterArt(heroMeta, "duel"), p.name);
+    const heroArt = characterArt(heroMeta, "duel");
+    this.image("hero-image", heroArt, p.name);
+    if (isBrowserRuntime() && heroArt.isekaiSprite) {
+      applyIsekaiCutoutToImg(this.$("hero-image"), heroArt.isekaiSprite);
+    }
     this.$("hero-health").textContent = this.t(`${Math.ceil(p.hp)} / ${p.maxHp}`);
     this.$("hero-flow").textContent = this.t(`${Math.floor(p.flow)} / 100`);
     this.meter("hero-health", p.hp, p.maxHp);
     this.meter("hero-flow", p.flow, 100);
     this.$("round-number").textContent = this.t(`TURN ${d.round}`);
     this.$("duel-number").textContent = this.t(`DUEL ${Math.min(d.defeated + 1, d.total)} / ${d.total}`);
+    const comboBadge = this.$("duel-combo-badge");
+    if (comboBadge) {
+      const showCombo = (d.combo || 0) >= 2;
+      comboBadge.hidden = !showCombo;
+      if (showCombo) comboBadge.textContent = `${this.t("COMBO")} ×${d.combo}`;
+    }
 
     const stance = stanceById(d.stance || p.stance || "jade");
     const stanceDesc = this.$("stance-desc");
@@ -234,6 +250,10 @@ export class DuelView {
       this.$("enemy-title").textContent = this.t(enemy.title);
       this.$("enemy-phase").textContent = this.t(enemy.type === "boss" ? `STANCE ${enemy.phase + 1}` : "灰旗");
       this.image("enemy-image", { src: `assets/${enemy.art}.png`, fit: "contain", position: "50% 50%" }, enemy.name);
+      if (isBrowserRuntime()) {
+        const enemyIsekai = isekaiPortraitPath(enemy);
+        if (enemyIsekai) applyIsekaiCutoutToImg(this.$("enemy-image"), enemyIsekai);
+      }
       this.$("enemy-health").textContent = this.t(`${enemy.hp} / ${enemy.maxHp}`);
       this.meter("enemy-health", enemy.hp, enemy.maxHp);
       const intent = this.session.combat.intent();
@@ -273,8 +293,8 @@ export class DuelView {
     }
     const keyHint = this.$("duel-key-hint");
     if (keyHint) keyHint.textContent = signature
-      ? this.t(`Keys 1–4 choose a basic action. 5 uses ${signature.name}. 6–8 unleash special arts. Esc pauses.`)
-      : this.t("Keys 1–4 choose an action · 6–8 special arts · Esc pauses · Only your action advances the duel.");
+      ? this.t(`Keys 1–4 choose a basic action. 5 uses ${signature.name}. 6–0, Q, R unleash special arts. Esc pauses.`)
+      : this.t("Keys 1–4 choose an action · 6–0, Q, R special arts · Esc pauses · Only your action advances the duel.");
     if (signatureButton) {
       signatureButton.hidden = !signature;
       if (signature) {
@@ -289,14 +309,14 @@ export class DuelView {
       }
     }
 
-    // Expanded main-character special motions: keys 6 (Burst), 7 (Parry), 8 (Ultimate).
+    // Expanded main-character special motions: keys 6–0, Q, R (7 rich special arts).
     const arts = specialArtsFor(p.id);
-    for (const key of ["burst", "parry", "ultimate"]) {
+    for (const key of EXTRA_ACTION_KEYS) {
       const spec = arts[key];
       const nameEl = this.$(`${key}-name`);
       const detailEl = this.$(`${key}-detail`);
       if (nameEl) nameEl.textContent = this.t(spec.name);
-      if (detailEl) detailEl.textContent = this.t(`${spec.flow} Flow · ${spec.description}`);
+      if (detailEl) detailEl.textContent = this.t(`${spec.flow ? `${spec.flow} Flow` : "0 Flow · Free"} · ${spec.description}`);
     }
 
     // Rival focus: the gathering gauge under the intent badge.
@@ -308,18 +328,18 @@ export class DuelView {
         ? this.t("SPECIAL ready")
         : this.t(`Focus ${enemy.focus || 0}/${specialAt}`);
     }
-    this.renderStatus("hero-status", d.status?.hero);
+    const heroExtras = d.charged ? [`Charged +${Math.round((d.charged - 1) * 100)}%`] : [];
+    this.renderStatus("hero-status", d.status?.hero, heroExtras);
     this.renderCurios("curio-icons", g.curios);
 
     const buttons = this.actionButtons || this.document.querySelectorAll("[data-action]");
     for (const button of buttons) {
       const act = button.dataset.action;
+      const extraCost = EXTRA_ACTION_KEYS.includes(act) ? (arts[act]?.flow ?? 0) : null;
       button.disabled = this.busy || mode !== "playing" ||
         (act === "technique" && p.flow < cost) ||
         (act === "signature" && (!signature || p.flow < signature.flow)) ||
-        (act === "burst" && p.flow < arts.burst.flow) ||
-        (act === "parry" && p.flow < arts.parry.flow) ||
-        (act === "ultimate" && p.flow < arts.ultimate.flow) ||
+        (extraCost !== null && p.flow < extraCost) ||
         (act === "tea" && (d.tea < 1 || p.hp >= p.maxHp));
     }
     this.renderAssist(mode, d, enemy);

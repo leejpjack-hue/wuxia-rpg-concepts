@@ -1,10 +1,10 @@
 {
   "mcpServer": "fight-motion-kit-mcp (leejpjack-hue/fight-motion-kit)",
-  "verifiedAt": "2026-11-29T03:05:07.763Z",
+  "verifiedAt": "2026-11-29T04:17:12.043Z",
   "heroesVerified": 36,
-  "actionsVerified": 10,
+  "actionsVerified": 14,
   "stancesVerified": 3,
-  "totalChoreographySpecsVerified": 1080,
+  "totalChoreographySpecsVerified": 1512,
   "mcpPatchOk": true,
   "mcpValidateOk": true,
   "mcpValidateErrors": [],

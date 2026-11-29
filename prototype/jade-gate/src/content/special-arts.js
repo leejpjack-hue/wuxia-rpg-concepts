@@ -1,10 +1,13 @@
 /**
- * Expanded Main Character Special Motions & Selectable Combat Stances.
- * Solves the 2-3 repetitive-action bottleneck by giving every hero:
- *  - Key 6: Quick Burst Art (15 Flow) — accessible after a single Strike/Guard
- *  - Key 7: Active Parry-Riposte Motion (10 Flow) — high-mitigation blade deflect + Flow refund
- *  - Key 8: Isekai Overdrive Ultimate (60 Flow) — multi-beat sakuga finisher
- *  - Selectable Combat Stance (`jade` Balanced / `gale` Speed / `mirror` Counter)
+ * Expanded Main Character Special Motions & Selectable Combat Stances for Card Mode.
+ * Gives every hero 7 rich special arts on top of core Strike/Guard/Technique/Tea/Signature:
+ *  - Key 6: Quick Burst Art (15 Flow)
+ *  - Key 7: Active Parry-Riposte Motion (10 Flow)
+ *  - Key 8: Isekai Overdrive Ultimate (60 Flow)
+ *  - Key 9: Aerial Sky-Step Launcher (20 Flow — 50% aerial evade + Vulnerable mark)
+ *  - Key 0: Spirit Awaken / Qi Charge (0 Flow — +35 Flow, +10 HP, +45% next strike, 40% brace)
+ *  - Key Q: Guard-Break Crusher (20 Flow — 2x vs Guarding rival + focus shatter)
+ *  - Key R: Phantom Mirage Step (25 Flow — 100% dodge + afterimage strike + Bleed)
  */
 
 export const COMBAT_STANCES = Object.freeze({
@@ -60,6 +63,26 @@ const HERO_SPECIAL_ARTS = {
       multiplier: 3.4, protect: 0.5, heal: 12, pierceGuard: true, breakFocus: 99,
       description: "Overdrive lance storm: 340% guard-piercing damage, halve reply, +12 health, shatter focus.",
     },
+    aerial: {
+      name: "Dragon Sky-Step", cn: "龍騰昇空", flow: 20,
+      multiplier: 1.65, protect: 0.5, pierceGuard: true, vulnerable: { turns: 2, bonus: 0.35 },
+      description: "Leaping lance arc: 165% damage, evade 50%, mark rival Vulnerable (+35% next hits).",
+    },
+    awaken: {
+      name: "White-Dragon Breath", cn: "白龍息吹", flow: 0,
+      protect: 0.4, heal: 10, flowGain: 35, charged: 1.45,
+      description: "0 Flow surge: +35 Flow, +10 health, +45% next Strike, brace 40%.",
+    },
+    breaker: {
+      name: "Gate-Piercing Lance", cn: "破門貫槍", flow: 20,
+      multiplier: 1.5, guardBonusMult: 2, pierceGuard: true, breakFocus: 99,
+      description: "Guard crusher: 150% damage (300% vs Guard!), shatters rival focus.",
+    },
+    mirage: {
+      name: "Silver Afterimage", cn: "銀影分身", flow: 25,
+      multiplier: 0.95, vanish: true, pierceGuard: true, bleed: { turns: 2, amount: 4 },
+      description: "100% mirage evade (0 damage taken), counter-cut 95%, Bleed (4×2).",
+    },
   },
   "lu-zhishen": {
     burst: {
@@ -76,6 +99,26 @@ const HERO_SPECIAL_ARTS = {
       name: "Heaven-Shaking Golden Bell", cn: "震天金剛鐘", flow: 60,
       multiplier: 2.9, stun: true, heal: 24, pierceGuard: true, breakFocus: 99,
       description: "Golden lotus shockwave: 290% damage, STUN rival, +24 health, shatter focus.",
+    },
+    aerial: {
+      name: "Cloud-Vault Slam", cn: "飛雲落槌", flow: 20,
+      multiplier: 1.6, protect: 0.5, pierceGuard: true, vulnerable: { turns: 2, bonus: 0.35 },
+      description: "Vaulting staff drop: 160% damage, evade 50%, mark rival Vulnerable (+35%).",
+    },
+    awaken: {
+      name: "Golden-Lotus Mantra", cn: "金蓮真言", flow: 0,
+      protect: 0.45, heal: 14, flowGain: 35, charged: 1.45,
+      description: "0 Flow chant: +35 Flow, +14 health, +45% next Strike, brace 45%.",
+    },
+    breaker: {
+      name: "Mountain-Shatter Swing", cn: "砕山鉄禅", flow: 20,
+      multiplier: 1.55, guardBonusMult: 2, pierceGuard: true, breakFocus: 99,
+      description: "Armor breaker: 155% damage (310% vs Guard!), shatters rival focus.",
+    },
+    mirage: {
+      name: "Phantom Bell Step", cn: "幻鐘歩法", flow: 25,
+      multiplier: 0.9, vanish: true, pierceGuard: true, bleed: { turns: 2, amount: 4 },
+      description: "100% mirage evade (0 damage taken), counter-slam 90%, Bleed (4×2).",
     },
   },
   "hu-sanniang": {
@@ -94,6 +137,26 @@ const HERO_SPECIAL_ARTS = {
       multiplier: 3.6, heal: 18, bleed: { turns: 3, amount: 6 }, pierceGuard: true, breakFocus: 99,
       description: "Isekai twin-blade overdrive: 360% damage, heavy Bleed (6×3), +18 health.",
     },
+    aerial: {
+      name: "Crescent Moon Rise", cn: "昇月双斬", flow: 20,
+      multiplier: 1.7, protect: 0.55, pierceGuard: true, vulnerable: { turns: 2, bonus: 0.35 },
+      description: "Twin-saber rising spin: 170% damage, evade 55%, mark Vulnerable (+35%).",
+    },
+    awaken: {
+      name: "Crimson Spirit Surge", cn: "紅月覚醒", flow: 0,
+      protect: 0.4, heal: 10, flowGain: 35, charged: 1.5,
+      description: "0 Flow surge: +35 Flow, +10 health, +50% next Strike, brace 40%.",
+    },
+    breaker: {
+      name: "Mirror-Split Cross", cn: "破鏡双閃", flow: 20,
+      multiplier: 1.5, guardBonusMult: 2, pierceGuard: true, breakFocus: 99,
+      description: "Cross-blade shatter: 150% damage (300% vs Guard!), shatters rival focus.",
+    },
+    mirage: {
+      name: "Scarlet Mirage Waltz", cn: "紅幻残像", flow: 25,
+      multiplier: 1.05, vanish: true, pierceGuard: true, bleed: { turns: 2, amount: 5 },
+      description: "100% mirage evade (0 damage taken), twin-echo cut 105%, Bleed (5×2).",
+    },
   },
   "lu-bu": {
     burst: {
@@ -110,6 +173,26 @@ const HERO_SPECIAL_ARTS = {
       name: "Demon-God Sky Shatter", cn: "魔神裂天戟", flow: 60,
       multiplier: 4.0, pierceGuard: true, breakFocus: 99,
       description: "Catastrophic amethyst halberd: 400% guard-piercing damage, shatter focus.",
+    },
+    aerial: {
+      name: "Heaven-Piercing Vault", cn: "昇天破軍", flow: 20,
+      multiplier: 1.75, protect: 0.45, pierceGuard: true, vulnerable: { turns: 2, bonus: 0.35 },
+      description: "Skyward halberd arc: 175% damage, evade 45%, mark Vulnerable (+35%).",
+    },
+    awaken: {
+      name: "War-God Resonance", cn: "戦神共鳴", flow: 0,
+      protect: 0.35, heal: 10, flowGain: 35, charged: 1.55,
+      description: "0 Flow resonance: +35 Flow, +10 health, +55% next Strike, brace 35%.",
+    },
+    breaker: {
+      name: "Fortress-Cleaver", cn: "破城一閃", flow: 20,
+      multiplier: 1.65, guardBonusMult: 2, pierceGuard: true, breakFocus: 99,
+      description: "Guard annihilator: 165% damage (330% vs Guard!), shatters rival focus.",
+    },
+    mirage: {
+      name: "Lightning Flicker", cn: "雷影瞬歩", flow: 25,
+      multiplier: 1.0, vanish: true, pierceGuard: true, bleed: { turns: 2, amount: 4 },
+      description: "100% lightning blink (0 damage taken), counter-cut 100%, Bleed (4×2).",
     },
   },
 };
@@ -130,21 +213,45 @@ const DEFAULT_ARTS = Object.freeze({
     multiplier: 3.3, protect: 0.4, heal: 14, pierceGuard: true, breakFocus: 99,
     description: "Isekai overdrive finisher: 330% guard-piercing damage, 40% guard, +14 health.",
   },
+  aerial: {
+    name: "Sky-Step Launcher", cn: "天翔連斬", flow: 20,
+    multiplier: 1.6, protect: 0.5, pierceGuard: true, vulnerable: { turns: 2, bonus: 0.35 },
+    description: "Leaping isekai slash: 160% damage, evade 50%, mark Vulnerable (+35%).",
+  },
+  awaken: {
+    name: "Spirit Qi Surge", cn: "霊気覚醒", flow: 0,
+    protect: 0.4, heal: 10, flowGain: 35, charged: 1.45,
+    description: "0 Flow surge: +35 Flow, +10 health, +45% next Strike, brace 40%.",
+  },
+  breaker: {
+    name: "Guard-Break Smash", cn: "破盾強撃", flow: 20,
+    multiplier: 1.5, guardBonusMult: 2, pierceGuard: true, breakFocus: 99,
+    description: "Crushing slam: 150% damage (300% vs Guard!), shatters rival focus.",
+  },
+  mirage: {
+    name: "Phantom Mirage Step", cn: "幻影瞬歩", flow: 25,
+    multiplier: 0.95, vanish: true, pierceGuard: true, bleed: { turns: 2, amount: 4 },
+    description: "100% mirage evade (0 damage taken), counter-cut 95%, Bleed (4×2).",
+  },
 });
 
 const artsCache = new Map();
 
-/** O(1) lookup of extra special arts (`burst`, `parry`, `ultimate`) for any hero. */
+export const EXTRA_ACTION_KEYS = Object.freeze([
+  "burst", "parry", "ultimate", "aerial", "awaken", "breaker", "mirage",
+]);
+
+/** O(1) lookup of extra special arts for any hero. */
 export function specialArtsFor(heroId) {
   if (!heroId) return DEFAULT_ARTS;
   if (artsCache.has(heroId)) return artsCache.get(heroId);
   const custom = HERO_SPECIAL_ARTS[heroId];
   const merged = custom
-    ? Object.freeze({
-        burst: Object.freeze(custom.burst),
-        parry: Object.freeze(custom.parry),
-        ultimate: Object.freeze(custom.ultimate),
-      })
+    ? Object.freeze(
+        Object.fromEntries(
+          EXTRA_ACTION_KEYS.map((k) => [k, Object.freeze(custom[k] || DEFAULT_ARTS[k])]),
+        ),
+      )
     : DEFAULT_ARTS;
   artsCache.set(heroId, merged);
   return merged;
@@ -154,5 +261,3 @@ export function specialArtByKey(heroId, action) {
   const arts = specialArtsFor(heroId);
   return arts[action] || null;
 }
-
-export const EXTRA_ACTION_KEYS = Object.freeze(["burst", "parry", "ultimate"]);
