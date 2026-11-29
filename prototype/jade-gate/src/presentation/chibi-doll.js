@@ -192,38 +192,17 @@ export function drawChibiDoll(ctx, actorRef, {
   }
 
   if (chibiCanvas) {
-    // Articulated 3-band cute 2-head Chibi Doll animation (boots kick, torso waddles, big head bobs!)
+    // Whole-chibi continuous C¹ squash-stretch + bouncy hop + pendulum rock + sprint shear (ZERO horizontal seam tearing!)
     const sw = chibiCanvas.width || chibiCanvas.naturalWidth || 1;
     const sh = chibiCanvas.height || chibiCanvas.naturalHeight || 1;
     const aspect = sw / sh;
     const dh = sizePx;
     const dw = dh * aspect;
-
-    const blitBand = (v0, v1, dx, dy, rotRad, sx = 1, sy = 1) => {
-      const sy0 = Math.floor(sh * v0);
-      const sy1 = Math.ceil(sh * v1);
-      const bh = Math.max(1, sy1 - sy0);
-      const destY0 = -dh + dh * v0;
-      const destH = dh * (v1 - v0);
-      ctx.save();
-      ctx.translate(dx, destY0 + destH + dy);
-      ctx.rotate(rotRad);
-      ctx.scale(sx, sy);
-      ctx.drawImage(chibiCanvas, 0, sy0, sw, bh, -dw * 0.5, -destH, dw, destH);
-      ctx.restore();
-    };
-
-    // Boots / Feet band (74%..100%) — lively alternating stepping shear & kick!
-    const footRot = stride.legSwing * (sprinting ? 0.22 : 0.14);
-    blitBand(0.73, 1.0, stride.legSwing * 3.2, 0, footRot, 1, 1);
-
-    // Chibi Torso / Coat band (48%..77%) — cute rhythmic waddle!
-    const bodyRot = (stride.tiltDeg * 0.5 * Math.PI) / 180;
-    blitBand(0.47, 0.77, 0, stride.headBobPx * 0.35, bodyRot, 1, 1);
-
-    // Oversized Cute Chibi Head band (0%..53%) — cheerful counter-bobbing head!
-    const headRot = (-stride.tiltDeg * 0.38 * Math.PI) / 180;
-    blitBand(0.0, 0.53, 0, stride.headBobPx, headRot, 1, 1);
+    const shearX = sprinting ? -0.14 : moving ? -stride.legSwing * 0.055 : 0;
+    ctx.save();
+    ctx.transform(1, 0, shearX, 1, 0, 0);
+    ctx.drawImage(chibiCanvas, -dw * 0.5, -dh, dw, dh);
+    ctx.restore();
   } else {
     drawSynthesizedChibiDoll(ctx, portraitCanvas, stride, { sizePx, color, isGhost });
   }

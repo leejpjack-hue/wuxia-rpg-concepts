@@ -1,4 +1,4 @@
-loadDuelPoses (manifest lookup)                1.54 ms  (4000 ops)
-loadRoamSheetManifest + loadSheetManifest      5.00 ms  (669 ops)
-roam 60Hz ticks (40-rival Quick Play)         12.71 ms  (90 ops)
-card-combat turns (500 duels)                 64.84 ms  (1250 ops)
+loadDuelPoses (manifest lookup)                1.61 ms  (4000 ops)
+loadRoamSheetManifest + loadSheetManifest      4.69 ms  (669 ops)
+roam 60Hz ticks (40-rival Quick Play)         11.42 ms  (90 ops)
+card-combat turns (500 duels)                 68.60 ms  (1250 ops)

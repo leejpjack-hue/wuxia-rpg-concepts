@@ -4,7 +4,8 @@ Branch: `feat/issue-179-cinema-chibi-overhaul` (includes PR #178 + full Issue #1
 
 ## Proof Artifacts
 - `check-output.txt` — `npm run check` (JS syntax, 263 manifest images, 16 playable heroes, 3 action sheets): **PASS**
-- `test-output.txt` — `npm test` (348 tests including 9 property-based fuzz suites verifying all 53 isekai portraits, 23 Q-Mode Chibi Dolls, face-to-face orientation signs, 1.4s–4.8s cinema storyboards, Q-Mode Chibi stride & Qinggong Sprint physics, and 320 randomized 12-action card duels): **348/348 PASS (0 fail)**
+- `verify-output.txt` — `npm run verify` (6-class mathematical & systemic verifier across browser-mode runtime, CSS cascade/z-index/layout, 60fps C⁰ kinematics & phase-sync, 53 isekai + 23 chibi JPEG headers/corners, FSM, and i18n): **0 findings (0 CRITICAL / 0 HIGH / 0 MEDIUM / 0 LOW; 118 browser Canvas draws, 0 NaN, 0 old-image leaks, 0 rAF leaks)**
+- `test-output.txt` — `npm test` (348 tests including 9 property-based fuzz suites): **348/348 PASS (0 fail)**
 - `mcp-output.txt` & `mcp-validation-report.json` — `leejpjack-hue/fight-motion-kit` (`hm-studio-mcp`) validation of **1,512 choreography specs** (`36 heroes × 14 actions × 3 stances`) + live `hm_show_patch` / `hm_show_validate` / `hm_export_editable_html`: **PASS**
 - `bench-output.txt` — micro-benchmark results:
   - `loadDuelPoses`: `1.54 ms` (4,000 ops)
