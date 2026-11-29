@@ -776,8 +776,10 @@ export function drawArticulatedFighter(ctx, sprite, pose, {
   const sh = activeSprite.height || activeSprite.naturalHeight || 1;
   if (sw < 2 || sh < 2) return;
   const aspect = sw / sh;
-  const dw = heightPx * aspect;
-  const dh = heightPx;
+  // Scale strip frames by `scaleBoost` so overhead weapons/slash arcs extend upward without shrinking the fighter's standing body!
+  const boost = hasStrip ? (stripFrames.scaleBoost || 1) : 1;
+  const dh = heightPx * boost;
+  const dw = dh * aspect;
 
   const breath = Math.sin(timeS * 2.9 + (faceSign < 0 ? 1.4 : 0));
   const sway = Math.sin(timeS * 4.2 + (faceSign < 0 ? 0.7 : 0));

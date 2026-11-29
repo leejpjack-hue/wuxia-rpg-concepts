@@ -197,15 +197,10 @@ export function combatStripPath(ref) {
   const id = isekaiAssetIdFor(ref);
   if (!id) return null;
   if (COMBAT_STRIP_SET.has(id)) return `assets/isekai-sprites/${id}-combat.jpg`;
-  const alias = {
-    "lu-bu-rival": "lu-bu",
-    bandit: "guard",
-    "gate-shield": "guard",
-    halberdier: "warden",
-    "skiff-archer": "archer",
-    "canglan-monk": "lu-zhishen",
-  }[id];
-  if (alias && COMBAT_STRIP_SET.has(alias)) return `assets/isekai-sprites/${alias}-combat.jpg`;
+  // Only alias exact same-character variant (`lu-bu-rival` -> `lu-bu`). Never swap distinct archetypes like `gate-shield`!
+  if (id === "lu-bu-rival" && COMBAT_STRIP_SET.has("lu-bu")) {
+    return "assets/isekai-sprites/lu-bu-combat.jpg";
+  }
   return null;
 }
 
@@ -259,37 +254,43 @@ export function facingSignFor(ref, desiredDir = "right", { chibi = false, strip 
 }
 
 /**
- * Ink-Barrier Edge-Connected Studio Backdrop Keyer (pure pixel math, testable in Node & browser).
+ * Watermark-Immune Ink-Barrier Edge-Connected Studio Backdrop Keyer (pure pixel math, testable in Node & browser).
  *
- * Fixes the dark-clothing/hair transparency bug:
- *  1. Strict per-channel + Euclidean studio match (`|dr|,|dg|,|db| <= maxChan`, `dist <= threshold`)
- *     so dark charcoal pants/hair/boots never match `#10191b` studio pixels.
- *  2. Black cel-shaded ink-outline barrier: when studio backdrop luminance `br+bg+bb >= 50`,
- *     darker ink-line pixels (`r+g+b <= bgLuma - 14`) are HARD-BLOCKED from BFS traversal and
- *     NEVER become transparent, sealing the entire character silhouette cleanly.
- *  3. 1-pixel rim anti-aliasing pass ONLY on immediate neighbors of removed backdrop pixels
- *     (never propagating BFS through soft pixels), preventing any leak into character interiors.
+ * Solves BOTH real-world failures:
+ *  1. Samples 12 perimeter pixels (skipping the bottom-right corner where subtle generator watermarks
+ *     can brighten pixels) and uses the PER-CHANNEL MEDIAN as `(br, bg, bb)` so a single bright corner
+ *     can NEVER poison the backdrop reference or block keying of the entire image!
+ *  2. Hard-blocks true cel-shaded black ink outlines (`r + g + b <= Math.min(48, bgLuma - 24)`) from
+ *     BFS traversal, preserving 100% solid dark hair, pants, and boots inside every character silhouette.
+ *  3. Clears tiny disconnected corner watermark specks in the bottom-right margin when isolated from
+ *     the main silhouette, plus runs a non-recursive 1-pixel rim anti-aliasing pass.
  */
-export function keyStudioBackdropRGBA(data, width, height, { threshold = 17, feather = 14, maxChan = 12 } = {}) {
+export function keyStudioBackdropRGBA(data, width, height, { threshold = 15, feather = 14, maxChan = 10 } = {}) {
   const n = width * height;
   if (!data || data.length < n * 4 || width < 4 || height < 4) return data;
 
-  const corners = [
-    0,
-    (width - 1) * 4,
-    (height - 1) * width * 4,
-    ((height - 1) * width + (width - 1)) * 4,
+  // Sample 12 border points avoiding the bottom-right corner (x=w-1, y=h-1) which may contain a faint watermark.
+  const pts = [
+    [0, 0], [1, 1], [width - 1, 0], [width - 2, 1],
+    [0, height - 1], [1, height - 2],
+    [width >> 2, 0], [width >> 1, 0], [(width * 3) >> 2, 0],
+    [0, height >> 1], [width - 1, height >> 2], [width >> 2, height - 1],
   ];
-  let br = 0, bg = 0, bb = 0;
-  for (let i = 0; i < 4; i++) {
-    const o = corners[i];
-    br += data[o]; bg += data[o + 1]; bb += data[o + 2];
+  const rs = [], gs = [], bs = [];
+  for (const [px, py] of pts) {
+    const cx = Math.max(0, Math.min(width - 1, px));
+    const cy = Math.max(0, Math.min(height - 1, py));
+    const o = (cy * width + cx) << 2;
+    rs.push(data[o]); gs.push(data[o + 1]); bs.push(data[o + 2]);
   }
-  br = (br / 4) | 0;
-  bg = (bg / 4) | 0;
-  bb = (bb / 4) | 0;
+  const median = (arr) => { arr.sort((a, b) => a - b); return arr[arr.length >> 1]; };
+  const br = median(rs);
+  const bg = median(gs);
+  const bb = median(bs);
   const bgLuma = br + bg + bb;
-  const inkBarrier = bgLuma >= 50 ? bgLuma - 14 : -1;
+  const bgIsTeal = (bb - br >= 10) && (bg - br >= 8);
+  // True cel-shaded black ink lines have r+g+b <= 48, well below studio dark teal (~70..105).
+  const inkBarrier = bgLuma >= 55 ? Math.min(48, bgLuma - 24) : -1;
 
   const hardSq = threshold * threshold;
   const softLimit = threshold + feather;
@@ -341,7 +342,66 @@ export function keyStudioBackdropRGBA(data, width, height, { threshold = 17, fea
     if (y + 1 < height && !visited[idx + width] && isBackdropCore(idx + width)) { visited[idx + width] = 1; queue[tail++] = idx + width; }
   }
 
-  // Pass 2: Safe 1-pixel rim anti-aliasing ONLY on immediate outer edge adjacent to removed backdrop.
+  // Pass 1B: Remove enclosed flat studio-teal pockets (e.g. inside an archer's bow loop or between raised arms & staff!)
+  // Strictly requires exact studio teal chroma (`b - r >= 12 && g - r >= 10`, channel delta <= 7) and pocket area >= 24px,
+  // so neutral dark charcoal trousers/hair/boots are NEVER touched!
+  if (bgIsTeal && width >= 32 && height >= 32) {
+    const holeVisited = new Uint8Array(n);
+    const holeQueue = new Int32Array(n);
+    const isExactTealStudio = (idx) => {
+      if (visited[idx]) return false;
+      const o = idx << 2;
+      const r = data[o], g = data[o + 1], b = data[o + 2];
+      if ((b - r) < 12 || (g - r) < 10) return false;
+      const dr = r - br, dg = g - bg, db = b - bb;
+      return dr >= -7 && dr <= 7 && dg >= -7 && dg <= 7 && db >= -7 && db <= 7;
+    };
+    for (let i = 0; i < n; i++) {
+      if (holeVisited[i] || !isExactTealStudio(i)) continue;
+      let hh = 0, ht = 0;
+      holeVisited[i] = 1;
+      holeQueue[ht++] = i;
+      while (hh < ht) {
+        const cur = holeQueue[hh++];
+        const x = cur % width;
+        const y = (cur / width) | 0;
+        if (x > 0 && !holeVisited[cur - 1] && isExactTealStudio(cur - 1)) { holeVisited[cur - 1] = 1; holeQueue[ht++] = cur - 1; }
+        if (x + 1 < width && !holeVisited[cur + 1] && isExactTealStudio(cur + 1)) { holeVisited[cur + 1] = 1; holeQueue[ht++] = cur + 1; }
+        if (y > 0 && !holeVisited[cur - width] && isExactTealStudio(cur - width)) { holeVisited[cur - width] = 1; holeQueue[ht++] = cur - width; }
+        if (y + 1 < height && !holeVisited[cur + width] && isExactTealStudio(cur + width)) { holeVisited[cur + width] = 1; holeQueue[ht++] = cur + width; }
+      }
+      if (ht >= 24) {
+        for (let k = 0; k < ht; k++) {
+          const idx = holeQueue[k];
+          visited[idx] = 1;
+          data[(idx << 2) + 3] = 0;
+        }
+      }
+    }
+  }
+
+  // Pass 2: Clear subtle corner watermark sparkle in bottom-right margin if it is isolated from any character body.
+  if (width >= 64 && height >= 64) {
+    const wmW = Math.min(72, Math.round(width * 0.065));
+    const wmH = Math.min(72, Math.round(height * 0.095));
+    const x0 = width - wmW;
+    const y0 = height - wmH;
+    // Only wipe if the top & left edges of the corner box are already transparent studio backdrop (i.e. isolated!)
+    let borderOpaque = 0;
+    for (let x = x0; x < width; x++) if (data[((y0 * width + x) << 2) + 3] > 24) borderOpaque++;
+    for (let y = y0; y < height; y++) if (data[((y * width + x0) << 2) + 3] > 24) borderOpaque++;
+    if (borderOpaque === 0) {
+      for (let y = y0; y < height; y++) {
+        const row = y * width;
+        for (let x = x0; x < width; x++) {
+          data[((row + x) << 2) + 3] = 0;
+          visited[row + x] = 1;
+        }
+      }
+    }
+  }
+
+  // Pass 3: Safe 1-pixel rim anti-aliasing ONLY on immediate outer edge adjacent to removed backdrop.
   // Never recurses and never touches dark ink outlines, so interior dark clothing/hair stays 100% opaque.
   for (let y = 1; y < height - 1; y++) {
     const row = y * width;
@@ -399,6 +459,69 @@ export function stripHorizontalBaselineRGBA(data, width, height) {
 }
 
 /**
+ * Clean disconnected neighbor fragments touching the left/right slice boundaries of a strip cell
+ * (e.g. a neighboring frame's ponytail tuft or overlapping spear tip crossing the vertical cut line).
+ */
+export function pruneEdgeFragmentsRGBA(data, fullW, fullH, x0, x1) {
+  const cw = Math.max(0, x1 - x0);
+  if (!data || cw < 6 || fullH < 6) return data;
+  const n = cw * fullH;
+  const labels = new Int32Array(n);
+  const queue = new Int32Array(n);
+  const areas = [0];
+  const touchesEdge = [false];
+  let nextLabel = 1;
+
+  for (let y = 0; y < fullH; y++) {
+    const row = y * fullW;
+    for (let lx = 0; lx < cw; lx++) {
+      const li = y * cw + lx;
+      if (labels[li] !== 0) continue;
+      if (data[((row + x0 + lx) << 2) + 3] <= 24) continue;
+      const lbl = nextLabel++;
+      let area = 0;
+      let edge = false;
+      let head = 0, tail = 0;
+      labels[li] = lbl;
+      queue[tail++] = li;
+      while (head < tail) {
+        const cur = queue[head++];
+        area++;
+        const cx = cur % cw;
+        const cy = (cur / cw) | 0;
+        if (cx === 0 || cx === cw - 1) edge = true;
+        const tryPush = (nx, ny) => {
+          const ni = ny * cw + nx;
+          if (labels[ni] === 0 && data[((ny * fullW + x0 + nx) << 2) + 3] > 24) {
+            labels[ni] = lbl;
+            queue[tail++] = ni;
+          }
+        };
+        if (cx > 0) tryPush(cx - 1, cy);
+        if (cx + 1 < cw) tryPush(cx + 1, cy);
+        if (cy > 0) tryPush(cx, cy - 1);
+        if (cy + 1 < fullH) tryPush(cx, cy + 1);
+      }
+      areas.push(area);
+      touchesEdge.push(edge);
+    }
+  }
+  let maxArea = 0;
+  for (let i = 1; i < areas.length; i++) if (areas[i] > maxArea) maxArea = areas[i];
+  const cutoff = maxArea * 0.22;
+  for (let y = 0; y < fullH; y++) {
+    const row = y * fullW;
+    for (let lx = 0; lx < cw; lx++) {
+      const lbl = labels[y * cw + lx];
+      if (lbl > 0 && touchesEdge[lbl] && areas[lbl] < cutoff) {
+        data[((row + x0 + lx) << 2) + 3] = 0;
+      }
+    }
+  }
+  return data;
+}
+
+/**
  * Pure valley-finding horizontal strip slicer (Node & browser testable).
  * Finds exact minimum-opacity cut columns between `count` frames so long spears or
  * crescent slash arcs never get clipped by blind equal division.
@@ -417,16 +540,27 @@ export function findStripCutColumns(data, width, height, count = 5) {
       if (data[((row + x) << 2) + 3] > 24) colCounts[x]++;
     }
   }
-  const searchRadius = Math.max(6, Math.round(width * 0.065));
+  // Prefer the cleanest vertical valley near each nominal frame boundary (`k * width / count`).
+  // On the penultimate cut (`k === count - 1`, right after the wide Frame 4 forward slash arc),
+  // search rightward from `nom - 1.5%` to `nom + 7.5%` so we cut AFTER the crescent slash arc
+  // rather than splitting the slash arc off onto Frame 5!
+  const searchRadius = Math.max(6, Math.round(width * 0.055));
   for (let k = 1; k < count; k++) {
     const nom = Math.round((k * width) / count);
-    const lo = Math.max(cuts[k - 1] + 8, nom - searchRadius);
-    const hi = Math.min(width - 8, nom + searchRadius);
+    const isPostSlashCut = count >= 5 && k === count - 1;
+    // If Frame 4's wide forward slash arc spans across the nominal cut (`colCounts[nom] > 15`),
+    // step cleanly past the slash arc (`nom + 2.5%..8%`) so the arc stays attached to Frame 4!
+    const slashSpansNom = isPostSlashCut && colCounts[nom] > Math.max(12, Math.round(height * 0.04));
+    const lo = Math.max(
+      cuts[k - 1] + 8,
+      slashSpansNom ? nom + Math.round(width * 0.03) : nom - (isPostSlashCut ? Math.round(width * 0.012) : searchRadius),
+    );
+    const hi = Math.min(width - 8, nom + (isPostSlashCut ? Math.round(width * 0.082) : searchRadius));
     let bestX = nom;
     let bestScore = Infinity;
     for (let x = lo; x <= hi; x++) {
-      // Strongly prefer empty studio columns, breaking ties closest to nominal cut
-      const score = colCounts[x] * 1000 + Math.abs(x - nom);
+      const dist = Math.abs(x - nom);
+      const score = colCounts[x] * 120 + dist * dist * 0.2;
       if (score < bestScore) {
         bestScore = score;
         bestX = x;
@@ -566,6 +700,10 @@ function buildStripFrames(src, count = 5) {
         sctx.putImageData(imgData, 0, 0);
 
         const cuts = findStripCutColumns(imgData.data, w, h, count);
+        for (let i = 0; i < count; i++) {
+          pruneEdgeFragmentsRGBA(imgData.data, w, h, cuts[i], cuts[i + 1]);
+        }
+        sctx.putImageData(imgData, 0, 0);
         const d = imgData.data;
         const boxes = [];
         let maxCellH = 1;
@@ -573,16 +711,30 @@ function buildStripFrames(src, count = 5) {
 
         for (let i = 0; i < count; i++) {
           const x0 = cuts[i], x1 = cuts[i + 1];
-          let minX = x1, maxX = x0, minY = h, maxY = 0;
+          const spanW = Math.max(1, x1 - x0);
+          const rowCounts = new Int32Array(h);
+          const colCounts = new Int32Array(spanW);
           for (let y = 0; y < h; y++) {
             const row = y * w;
             for (let x = x0; x < x1; x++) {
-              if (d[((row + x) << 2) + 3] > 24) {
-                if (x < minX) minX = x;
-                if (x > maxX) maxX = x;
-                if (y < minY) minY = y;
-                if (y > maxY) maxY = y;
+              if (d[((row + x) << 2) + 3] > 28) {
+                rowCounts[y]++;
+                colCounts[x - x0]++;
               }
+            }
+          }
+          let minX = x1, maxX = x0, minY = h, maxY = 0;
+          for (let y = 0; y < h; y++) {
+            if (rowCounts[y] >= 3) {
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+          for (let lx = 0; lx < spanW; lx++) {
+            if (colCounts[lx] >= 3) {
+              const x = x0 + lx;
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
             }
           }
           if (maxX <= minX + 4 || maxY <= minY + 4) {
@@ -596,20 +748,23 @@ function buildStripFrames(src, count = 5) {
         }
 
         // Normalize all 5 frames onto an identical foot-aligned canvas box (`normW × normH`)
-        // so swapping frames at 10 FPS keeps feet locked cleanly to the arena floor with zero scale pop!
+        // so swapping frames at 10 FPS keeps feet locked squarely on the arena floor, AND record
+        // `scaleBoost` (`normH / refStandingH`) so overhead weapons/slash arcs NEVER shrink the fighter!
         const pad = 4;
         const normW = maxCellW + pad * 2;
         const normH = maxCellH + pad * 2;
+        const refStandingH = Math.max(1, boxes[0]?.ch || maxCellH);
         const frames = boxes.map((b) => {
           const cell = document.createElement("canvas");
           cell.width = normW;
           cell.height = normH;
           const cctx = cell.getContext("2d");
           const dx = Math.round((normW - b.cw) * 0.5);
-          const dy = normH - pad - b.ch; // Bottom-align feet on exact shared baseline!
+          const dy = normH - pad - b.ch; // Bottom-align boots on exact shared ground baseline!
           cctx.drawImage(sheet, b.minX, b.minY, b.cw, b.ch, dx, dy, b.cw, b.ch);
           return cell;
         });
+        frames.scaleBoost = Math.max(1, Math.min(1.5, normH / refStandingH));
 
         stripFramesCache.set(key, frames);
         resolve(frames);
