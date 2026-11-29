@@ -601,5 +601,29 @@
   100% { transform: translateX(82%) skewX(-8deg); opacity: .95; }
 }
 
+/* Dynamic Fight-Anime Letterbox Bars & Backdrop Perspective Shifts per Camera Cut Angle */
+.strike-film[data-cam-angle="close-hero-eyes"] .film-bars::before,
+.strike-film[data-cam-angle="close-hero-eyes"] .film-bars::after,
+.strike-film[data-cam-angle="split-clash"] .film-bars::before,
+.strike-film[data-cam-angle="split-clash"] .film-bars::after {
+  height: 13.5%;
+}
+.strike-film[data-cam-angle="dutch-impact"] .film-bars::before,
+.strike-film[data-cam-angle="dutch-impact"] .film-bars::after {
+  height: 11.5%;
+}
+.strike-film[data-cam-angle="low-hero-up"] .film-backdrop {
+  transform: scale(1.22) translateY(6%) rotate(-2deg);
+  filter: brightness(0.68) contrast(1.25) saturate(1.2);
+}
+.strike-film[data-cam-angle="sky-dive"] .film-backdrop {
+  transform: scale(1.3) translateY(-10%) rotate(3deg);
+  filter: brightness(0.45) hue-rotate(15deg) saturate(1.35);
+}
+.strike-film[data-cam-angle="zanshin-aftermath"] .film-backdrop {
+  transform: scale(1.06);
+  filter: brightness(0.75) sepia(0.18) contrast(1.12);
+}
+
 .film-reduced .film-mood, .film-reduced .film-cut-fx, .film-reduced .film-fx-canvas,
 .film-reduced .film-hero-ghost, .film-reduced .film-enemy-ghost, .film-reduced .film-combo { display:none!important; }
