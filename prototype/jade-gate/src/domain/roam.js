@@ -6,6 +6,8 @@ import { rosterForEncounter, DUEL_ENEMIES, HERO_TECHNIQUES, isEscortKind, isName
 import { techniqueCost } from '../content/curios.js';
 export const ARENA = { width: WORLD.width, height: WORLD.height, margin: 64, top: GROUND.top };
 export const PLAYER_SPEED = 300;
+export const PLAYER_SPRINT_SPEED = 495;
+export const PLAYER_BURST_SPEED = 580;
 export const SHALLOWS_ROAM_SPEED_FACTOR = .65;
 export const isRanged = kind => kind === 'archer' || kind === 'skiff-archer';
 export function isRoamInShallows(encounter, g) {
@@ -178,6 +180,8 @@ export function createRoam(g, bus, { encounter, roster: explicitRoster, areas, a
   g.roam = { field, contact: -1, defeated: 0, shots: [], effects: [],
     followers: partyFollowers, trail: seedTrail,
     strikeCD: 0, dodgeCD: 0, invulnerable: 0, dash: 0, facingX: 1, facingY: 0,
+    stamina: 100, maxStamina: 100, sprinting: false, sprintExhausted: false, sprintBurst: 0,
+    stepDist: 0, stepCount: 0, dust: [], afterimages: [],
     sneaking: false, sneakMaster: g.p.id === 'nie-yinniang',
     windTime: 0, windX: 0, pillarTimer: 3, pillar: null,
     maze: maze || null,
@@ -192,6 +196,15 @@ export function createRoam(g, bus, { encounter, roster: explicitRoster, areas, a
     if (action === 'dodge') {
       if (roam.dodgeCD > 0) return false;
       roam.dodgeCD = 1.2; roam.invulnerable = .3; roam.dash = .18;
+      roam.afterimages.push({ x: g.p.x, y: g.p.y, dx: g.p.dx || 1, life: 0.28, color: g.p.color || '#7cf5e2' });
+      bus.emit('audio:sfx', { type: 'dodge' }); return true;
+    }
+    if (action === 'sprint-burst') {
+      if (roam.sprintBurst > 0 || roam.stamina < 16) return false;
+      roam.stamina = Math.max(0, roam.stamina - 16);
+      roam.sprintBurst = 0.42;
+      roam.sneaking = false;
+      effect('windstep', g.p.x, g.p.y, '輕功');
       bus.emit('audio:sfx', { type: 'dodge' }); return true;
     }
     if (action === 'sneak') {
@@ -313,7 +326,11 @@ export function createRoam(g, bus, { encounter, roster: explicitRoster, areas, a
   }
   function tick(dt, input) {
     if (g.mode !== 'exploring' || roam.contact >= 0) return;
-    for (const key of ['strikeCD','dodgeCD','invulnerable','dash']) roam[key] = Math.max(0,roam[key]-dt);
+    for (const key of ['strikeCD','dodgeCD','invulnerable','dash','sprintBurst']) roam[key] = Math.max(0,roam[key]-dt);
+    for (const p of roam.dust) { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; }
+    if (roam.dust.length) roam.dust = roam.dust.filter(p => p.life > 0);
+    for (const a of roam.afterimages) a.life -= dt;
+    if (roam.afterimages.length) roam.afterimages = roam.afterimages.filter(a => a.life > 0);
     roam.windTime += dt;
     roam.windX = g.hazards?.includes('wind-gust') ? Math.sin(roam.windTime * 1.3) * 55 : 0;
     if (g.hazards?.includes('falling-pillar')) {
@@ -347,19 +364,63 @@ export function createRoam(g, bus, { encounter, roster: explicitRoster, areas, a
     roam.effects = roam.effects.filter(e => e.life>0);
     Object.assign(g.p, slide(g.p, g.p.x, g.p.y));
     const { x: lastX, y: lastY } = g.p;
-    const {dx=0,dy=0} = input || {}, len = Math.hypot(dx,dy);
+    const {dx=0,dy=0,sprint=false} = input || {}, len = Math.hypot(dx,dy);
     if (len) { roam.facingX=dx/len; roam.facingY=dy/len; }
-    if (len || roam.dash>0) {
+    // Qinggong Sprint stamina system: hold Shift or toggle sprint button for 1.65× speed.
+    if (roam.sprintExhausted && roam.stamina >= 18) roam.sprintExhausted = false;
+    const wantsSprint = !!(sprint && len > 0 && !roam.sneaking && !roam.sprintExhausted && roam.stamina > 0);
+    roam.sprinting = wantsSprint || roam.sprintBurst > 0;
+    if (wantsSprint) {
+      roam.stamina = Math.max(0, roam.stamina - 32 * dt);
+      if (roam.stamina <= 0) roam.sprintExhausted = true;
+    } else if (roam.sprintBurst <= 0) {
+      const regen = len > 0 ? 24 : 38;
+      roam.stamina = Math.min(roam.maxStamina, roam.stamina + regen * dt);
+    }
+    if (len || roam.dash>0 || roam.sprintBurst>0) {
       const sneakFactor = roam.sneaking ? 0.45 : 1;
       const shallowsFactor = isRoamInShallows(encounter,g)
         ? (g.weather?.shallowsFactor ?? SHALLOWS_ROAM_SPEED_FACTOR) : 1;
-      const speed = roam.dash>0 ? 720 : PLAYER_SPEED*sneakFactor*shallowsFactor;
+      const baseSpeed = roam.dash > 0 ? 720
+        : roam.sprintBurst > 0 ? PLAYER_BURST_SPEED
+        : wantsSprint ? PLAYER_SPRINT_SPEED
+        : PLAYER_SPEED;
+      const speed = baseSpeed * sneakFactor * shallowsFactor;
       Object.assign(g.p, slide(g.p, g.p.x+(roam.facingX*speed+roam.windX)*dt, g.p.y+roam.facingY*speed*dt));
       if (g.p.x !== lastX) g.p.dx = g.p.x > lastX ? 1 : -1;
     }
-    if (!len && roam.dash <= 0 && roam.windX)
+    if (!len && roam.dash <= 0 && roam.sprintBurst <= 0 && roam.windX)
       Object.assign(g.p, slide(g.p, g.p.x + roam.windX * dt, g.p.y));
-    g.p.moving = (len > 0 || roam.dash > 0) && (g.p.x !== lastX || g.p.y !== lastY);
+    const movedDist = Math.hypot(g.p.x - lastX, g.p.y - lastY);
+    g.p.moving = (len > 0 || roam.dash > 0 || roam.sprintBurst > 0) && movedDist > 0.01;
+    if (g.p.moving) {
+      roam.stepDist += movedDist;
+      const stride = roam.sprinting ? 44 : 58;
+      if (roam.stepDist >= stride) {
+        roam.stepDist = 0;
+        roam.stepCount++;
+        const puffs = roam.sprinting ? 3 : 1;
+        for (let k = 0; k < puffs && roam.dust.length < 36; k++) {
+          roam.dust.push({
+            x: g.p.x - roam.facingX * (10 + k * 6) + (k - 1) * 5,
+            y: g.p.y - 2 + (k % 2) * 3,
+            vx: -roam.facingX * (roam.sprinting ? 48 : 20),
+            vy: -14 - k * 6,
+            r: roam.sprinting ? 8 + k * 2 : 5,
+            life: roam.sprinting ? 0.34 : 0.24,
+            maxLife: roam.sprinting ? 0.34 : 0.24,
+            sprint: roam.sprinting,
+          });
+        }
+        if ((roam.sprinting || roam.dash > 0) && roam.afterimages.length < 8) {
+          roam.afterimages.push({
+            x: lastX, y: lastY, dx: g.p.dx || 1,
+            life: 0.26, maxLife: 0.26,
+            color: g.p.color || '#7cf5e2',
+          });
+        }
+      }
+    }
     // WU-PARTY-04: denser trail + larger lag so followers ease along the path
     // instead of stacking on the lead or snapping across the courtyard.
     const TRAIL_SAMPLE = 10;
@@ -375,9 +436,10 @@ export function createRoam(g, bus, { encounter, roster: explicitRoster, areas, a
       const target = roam.trail[Math.max(0, roam.trail.length - 1 - lag)] || last || g.p;
       const dx = target.x - follower.x, dy = target.y - follower.y;
       const dist = Math.hypot(dx, dy);
+      const followerMax = roam.sprinting ? PLAYER_SPRINT_SPEED : PLAYER_SPEED;
       if (dist > 4) {
-        // Pace toward the lagged point — never teleport; ease when close, catch up when far.
-        const pace = dist > 220 ? PLAYER_SPEED * 1.05 : dist > 48 ? PLAYER_SPEED * 0.88 : PLAYER_SPEED * 0.55;
+        // Pace toward the lagged point — never teleport; match sprint pace smoothly.
+        const pace = dist > 200 ? followerMax * 1.1 : dist > 48 ? followerMax * 0.92 : followerMax * 0.6;
         const step = Math.min(dist, pace * dt);
         Object.assign(follower, slide(follower, follower.x + (dx / dist) * step, follower.y + (dy / dist) * step));
       }
@@ -403,11 +465,11 @@ export function createRoam(g, bus, { encounter, roster: explicitRoster, areas, a
       bus.emit('roam:rest', { id: shrine.id });
     }
     for (const enemy of field) {
+      const prevEx = enemy.x;
       if (isEscortKind(enemy.kind)) {
         const ward = field.find(rival => rival.id === enemy.guardOf);
         if (ward) screen(enemy, dt, ward);
         else {
-          // Ward fallen: the guard holds the ground it stands on.
           if (!enemy.orphaned) {
             enemy.orphaned = true;
             Object.assign(enemy, { homeX: enemy.x, homeY: enemy.y, tx: enemy.x, ty: enemy.y, timer: 0 });
@@ -415,6 +477,9 @@ export function createRoam(g, bus, { encounter, roster: explicitRoster, areas, a
           wander(enemy, dt);
         }
       } else wander(enemy, dt);
+      if (enemy.x !== prevEx) enemy.dx = enemy.x > prevEx ? 1 : -1;
+      enemy.moving = Math.abs(enemy.x - prevEx) > 0.05;
+      enemy.alerted = distance(enemy, g.p) < (roam.sneaking ? 150 : 280) && sight(enemy, g.p);
       if (enemy.ranged) archer(enemy, dt);
     }
     for (const shot of roam.shots) {

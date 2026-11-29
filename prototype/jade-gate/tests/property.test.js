@@ -13,9 +13,15 @@ import { specialArtsFor, EXTRA_ACTION_KEYS, COMBAT_STANCES, STANCE_IDS } from ".
 import { ACTION_MOTION_SPECS, motionSpecFor } from "../src/content/fight-motion-choreography.js";
 import {
   ENEMY_ISEKAI_IDS,
+  CHIBI_ASSET_IDS,
   isekaiPortraitPath,
+  chibiSpritePath,
+  facingSignFor,
   keyStudioBackdropRGBA,
 } from "../src/platform/isekai-sprite.js";
+import { CINEMA_STORYBOARDS, evaluateCinemaState } from "../src/presentation/cinema-rig.js";
+import { computeChibiStride } from "../src/presentation/chibi-doll.js";
+import { createRoam, PLAYER_SPEED, PLAYER_SPRINT_SPEED } from "../src/domain/roam.js";
 import {
   CAMERA_PRESET_CURVES,
   VALID_EASES,
@@ -81,12 +87,100 @@ test("PROPERTY: all 48 character assets (36 heroes + 11 rivals + merchant) satis
     }
   }
 
-  // EVERY non-hero rival/boss + wandering merchant must have a real 17–18 isekai JPEG portrait.
-  assert.equal(ENEMY_ISEKAI_IDS.length, 12);
+  // EVERY non-hero rival/boss + wandering merchant must have a real 17–18 isekai JPEG portrait (17 total -> 53 characters total).
+  assert.equal(ENEMY_ISEKAI_IDS.length, 17);
   for (const enemyId of ENEMY_ISEKAI_IDS) {
     const path = isekaiPortraitPath(enemyId);
     assert.equal(path, `assets/isekai/${enemyId}.jpg`);
     assertRealJpeg(path, `enemy/npc ${enemyId}`);
+  }
+
+  // EVERY Q-Mode Chibi Doll asset (23 total: 16 playable heroes + 7 iconic rivals/bosses) must exist and be a real JPEG.
+  assert.equal(CHIBI_ASSET_IDS.length, 23);
+  for (const chibiId of CHIBI_ASSET_IDS) {
+    const cPath = chibiSpritePath(chibiId);
+    assert.equal(cPath, `assets/chibi/${chibiId}.jpg`);
+    assertRealJpeg(cPath, `chibi doll ${chibiId}`);
+  }
+});
+
+test("PROPERTY (Issue #179): Card Mode face-to-face orientation, 1.4s–4.8s Cinema Storyboards, and Q-Mode Chibi Sprint invariants", () => {
+  // 1. Face-to-face invariant: hero (left -> right) and enemy (right -> left) always oppose each other.
+  for (const hero of HEROES) {
+    const hSign = facingSignFor(hero, "right");
+    const eSign = facingSignFor(hero, "left");
+    assert.equal(hSign * eSign, -1, `${hero.id} hero/enemy facing signs must oppose`);
+  }
+  assert.equal(facingSignFor("zhao-yun", "right"), -1, "zhao-yun flips to aim spear right toward rival");
+  for (const leftRival of ["bandit", "pugilist", "ashen-priest", "gate-shield", "halberdier"]) {
+    assert.equal(facingSignFor({ kind: leftRival }, "left"), 1, `${leftRival} faces left natively on enemy side`);
+  }
+
+  // 2. Cinema storyboards span 1.4s–4.8s with real dynamic motion across all 12 actions + assist + counters.
+  const rng = mulberry32(179179);
+  const actions = Object.keys(CINEMA_STORYBOARDS);
+  assert.ok(actions.length >= 15);
+  for (const action of actions) {
+    const sb = CINEMA_STORYBOARDS[action];
+    assert.ok(sb.durationMs >= 1400 && sb.durationMs <= 4800, `${action} duration ${sb.durationMs}ms must be 1.4s–4.8s`);
+    let sawMotion = false;
+    for (let i = 0; i <= 12; i++) {
+      const ms = (i / 12) * sb.durationMs;
+      const st = evaluateCinemaState(action, ms, { damage: 40, guardBroken: true, lethal: false });
+      assert.ok(Number.isFinite(st.cam.scale) && st.cam.scale >= 1, `${action}@${ms}: cam.scale finite`);
+      assert.ok(Number.isFinite(st.hero.x) && Number.isFinite(st.hero.y), `${action}@${ms}: hero pos finite`);
+      assert.ok(Number.isFinite(st.enemy.x) && Number.isFinite(st.enemy.y), `${action}@${ms}: enemy pos finite`);
+      if (
+        Math.abs(st.hero.x - 0.24) > 0.02 ||
+        Math.abs(st.hero.y) > 4 ||
+        st.hero.crouch > 0.05 ||
+        st.hero.shield > 0.2 ||
+        st.hero.aura > 0.4
+      ) {
+        sawMotion = true;
+      }
+    }
+    if (action !== "counter" && action !== "counter-special") {
+      assert.ok(sawMotion, `${action} must animate character motion (not static PNG)`);
+    }
+  }
+  // Specific signature moments verified:
+  const ultCutin = evaluateCinemaState("ultimate", 500, { damage: 120 });
+  assert.ok(ultCutin.fx.cutinAlpha > 0.2, "ultimate displays anime eye-bar cut-in");
+  const aerialMid = evaluateCinemaState("aerial", 1200, { damage: 45 });
+  assert.ok(aerialMid.enemy.y < -80, "aerial launches rival airborne");
+  const breakerImpact = evaluateCinemaState("breaker", 1700, { damage: 70, guardBroken: true });
+  assert.ok(breakerImpact.fx.shieldShatter > 0.05, "breaker shatters guard shield");
+  const mirageDecoy = evaluateCinemaState("mirage", 1150, { damage: 30, evaded: true });
+  assert.ok(mirageDecoy.fx.decoyBurst > 0.1, "mirage triggers decoy burst");
+
+  // 3. Q-Mode Chibi locomotion kinematics & Roam Qinggong Sprint physics
+  const idleStride = computeChibiStride({ moving: false, timeS: 0.4 });
+  const walkStride = computeChibiStride({ moving: true, sprinting: false, timeS: 0.14 });
+  const sprintStride = computeChibiStride({ moving: true, sprinting: true, timeS: 0.09 });
+  assert.equal(idleStride.hopPx, 0);
+  assert.ok(walkStride.hopPx > 0 && walkStride.leanDeg > 0);
+  assert.ok(sprintStride.leanDeg > walkStride.leanDeg, "chibi sprint leans forward more than walk");
+  assert.ok(PLAYER_SPRINT_SPEED > PLAYER_SPEED);
+
+  const g = new GameSession(new SaveStore(memoryStorage()), { combatFactory: createCardCombat });
+  g.start("zhao-yun", "quickplay", "jade-gate", quickParty("zhao-yun"));
+  const x0 = g.g.p.x;
+  g.step(0.5, { dx: 1, dy: 0, sprint: false, actions: [] });
+  const walkDist = g.g.p.x - x0;
+  const x1 = g.g.p.x;
+  const stamBefore = g.g.roam.stamina;
+  g.step(0.5, { dx: 1, dy: 0, sprint: true, actions: [] });
+  const sprintDist = g.g.p.x - x1;
+  assert.ok(sprintDist > walkDist * 1.4, `sprint (${sprintDist.toFixed(1)}) must significantly outpace walk (${walkDist.toFixed(1)})`);
+  assert.ok(g.g.roam.stamina < stamBefore && g.g.roam.stamina >= 0, "sprint drains stamina within bounds");
+  assert.ok(g.g.roam.dust.length > 0 && g.g.roam.afterimages.length > 0, "sprint spawns dust puffs & afterimages");
+  assert.equal(g.roam.act("sprint-burst"), true, "sprint-burst triggers Qinggong Wind-Step");
+  assert.ok(g.g.roam.sprintBurst > 0);
+  // Randomize 40 extra sprint/walk/sneak steps to verify stamina stays clamped in [0, 100]
+  for (let i = 0; i < 40; i++) {
+    g.step(0.08, { dx: rng() < 0.5 ? 1 : -1, dy: 0, sprint: rng() < 0.6, actions: [] });
+    assert.ok(g.g.roam.stamina >= 0 && g.g.roam.stamina <= 100, "stamina always clamped [0, 100]");
   }
 });
 

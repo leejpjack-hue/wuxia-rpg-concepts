@@ -130,11 +130,18 @@
           <canvas id="roam-effects" width="1280" height="720" aria-hidden="true"></canvas>
           <img id="roam-hero" alt="" draggable="false" />
         </div>
-        <div class="dpad" role="group" aria-label="移動ボタン" data-i18n-aria="Movement buttons">
-          <button data-move="up" class="dpad-up" aria-label="上へ移動" data-i18n-aria="Move up">↑</button>
-          <button data-move="left" class="dpad-left" aria-label="左へ移動" data-i18n-aria="Move left">←</button>
-          <button data-move="down" class="dpad-down" aria-label="下へ移動" data-i18n-aria="Move down">↓</button>
-          <button data-move="right" class="dpad-right" aria-label="右へ移動" data-i18n-aria="Move right">→</button>
+        <div class="roam-pad-stack">
+          <div class="dpad" role="group" aria-label="移動ボタン" data-i18n-aria="Movement buttons">
+            <button data-move="up" class="dpad-up" aria-label="上へ移動" data-i18n-aria="Move up">↑</button>
+            <button data-move="left" class="dpad-left" aria-label="左へ移動" data-i18n-aria="Move left">←</button>
+            <button data-move="down" class="dpad-down" aria-label="下へ移動" data-i18n-aria="Move down">↓</button>
+            <button data-move="right" class="dpad-right" aria-label="右へ移動" data-i18n-aria="Move right">→</button>
+          </div>
+          <div class="roam-sprint-panel">
+            <button type="button" id="roam-sprint" class="roam-sprint-btn" aria-pressed="false" data-i18n="Sprint · Shift">疾走 · Shift</button>
+            <div class="roam-stamina-meter" id="roam-stamina-meter" role="progressbar" aria-label="軽功スタミナ" data-i18n-aria="Qinggong stamina" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i id="roam-stamina-bar"></i></div>
+            <button type="button" id="roam-qmode" class="roam-qmode-btn" aria-pressed="true" data-i18n="Q-Doll: ON">Qドール: 入</button>
+          </div>
         </div>
       </div>
       <aside id="tutor-move" class="first-run-tutor" data-tutor-root hidden aria-label="初回の指南" data-i18n-aria="First-run tutor">
@@ -174,14 +181,15 @@
       </div>
       <div class="encounter-track" id="encounter-track" aria-label="旅の進行" data-i18n-aria="Journey progress"></div>
       <div class="duel-table" id="duel-table" aria-label="カード決闘" data-i18n-aria="Card duel">
+        <canvas id="duel-stage-canvas" class="duel-stage-canvas" width="1280" height="460" aria-hidden="true"></canvas>
         <article class="fighter-card ally" id="hero-card" aria-labelledby="hero-name">
           <div class="card-cap"><span data-i18n="YOUR HERO">あなたの英雄</span><span id="hero-symbol"></span></div>
           <div class="fighter-art"><img id="hero-image" alt="" /><span class="art-sigil" aria-hidden="true">俠</span></div>
           <div class="fighter-info"><p class="fighter-title" id="hero-title"></p><span class="isekai-badge" id="hero-isekai-badge"></span><h2 id="hero-name"></h2>
             <div class="health-label"><span data-i18n="HEALTH">体力</span><strong id="hero-health"></strong></div>
-            <div class="duel-meter" id="hero-health-meter" role="progressbar" aria-label="英雄の体力" data-i18n-aria="Hero health"><i id="hero-health-bar"></i></div>
+            <div class="duel-meter" id="hero-health-meter" role="progressbar" aria-label="英雄の体力" data-i18n-aria="Hero health"><b class="meter-lag" id="hero-health-lag"></b><i id="hero-health-bar"></i></div>
             <div class="health-label"><span data-i18n="FLOW">気</span><strong id="hero-flow"></strong></div>
-            <div class="duel-meter flow-meter" id="hero-flow-meter" role="progressbar" aria-label="英雄の気" data-i18n-aria="Hero Flow"><i id="hero-flow-bar"></i></div>
+            <div class="duel-meter flow-meter" id="hero-flow-meter" role="progressbar" aria-label="英雄の気" data-i18n-aria="Hero Flow"><b class="meter-lag" id="hero-flow-lag"></b><i id="hero-flow-bar"></i></div>
             <p class="status-line" id="hero-status"></p>
           </div>
         </article>
@@ -191,7 +199,7 @@
           <div class="fighter-art"><img id="enemy-image" alt="" /><img id="enemy-special-art" class="special-art" alt="" aria-hidden="true" hidden /><span class="art-sigil" aria-hidden="true">武</span></div>
           <div class="fighter-info"><p class="fighter-title" id="enemy-title"></p><h2 id="enemy-name"></h2>
             <div class="health-label"><span data-i18n="HEALTH">体力</span><strong id="enemy-health"></strong></div>
-            <div class="duel-meter rival-meter" id="enemy-health-meter" role="progressbar" aria-label="敵の体力" data-i18n-aria="Rival health"><i id="enemy-health-bar"></i></div>
+            <div class="duel-meter rival-meter" id="enemy-health-meter" role="progressbar" aria-label="敵の体力" data-i18n-aria="Rival health"><b class="meter-lag" id="enemy-health-lag"></b><i id="enemy-health-bar"></i></div>
             <p class="status-line" id="enemy-status"></p>
           </div>
         </article>
@@ -217,19 +225,19 @@
           <small id="stance-desc"></small>
         </div>
         <div class="duel-actions">
-          <button id="card-attack" data-action="attack"><span><kbd>1</kbd><span data-i18n="Strike">攻撃</span></span><small id="attack-detail"></small></button>
-          <button id="card-guard" data-action="guard"><span><kbd>2</kbd><span data-i18n="Guard">防御</span></span><small data-i18n="Block 80% damage · +20 Flow">被ダメージ80%軽減 · 気＋20</small></button>
-          <button id="card-technique" data-action="technique"><span><kbd>3</kbd> <b id="technique-name"></b></span><small id="technique-detail"></small></button>
-          <button id="card-tea" data-action="tea"><span><kbd>4</kbd><span data-i18n="Healing tea">回復の茶</span></span><small id="tea-detail"></small></button>
-          <button id="card-signature" data-action="signature" hidden><span><kbd>5</kbd> <img id="signature-icon" class="action-icon" alt="" aria-hidden="true" /> <b id="signature-name"></b></span><small id="signature-detail"></small></button>
-          <button id="card-burst" data-action="burst"><span><kbd>6</kbd> <b id="burst-name"></b></span><small id="burst-detail"></small></button>
-          <button id="card-parry" data-action="parry"><span><kbd>7</kbd> <b id="parry-name"></b></span><small id="parry-detail"></small></button>
-          <button id="card-ultimate" data-action="ultimate"><span><kbd>8</kbd> <b id="ultimate-name"></b></span><small id="ultimate-detail"></small></button>
-          <button id="card-aerial" data-action="aerial"><span><kbd>9</kbd> <b id="aerial-name"></b></span><small id="aerial-detail"></small></button>
-          <button id="card-awaken" data-action="awaken"><span><kbd>0</kbd> <b id="awaken-name"></b></span><small id="awaken-detail"></small></button>
-          <button id="card-breaker" data-action="breaker"><span><kbd>Q</kbd> <b id="breaker-name"></b></span><small id="breaker-detail"></small></button>
-          <button id="card-mirage" data-action="mirage"><span><kbd>R</kbd> <b id="mirage-name"></b></span><small id="mirage-detail"></small></button>
-          <button type="button" id="card-assist" hidden disabled>
+          <button id="card-attack" data-action="attack" data-tier="core"><span><kbd>1</kbd><span data-i18n="Strike">攻撃</span></span><small id="attack-detail"></small></button>
+          <button id="card-guard" data-action="guard" data-tier="core"><span><kbd>2</kbd><span data-i18n="Guard">防御</span></span><small data-i18n="Block 80% damage · +20 Flow">被ダメージ80%軽減 · 気＋20</small></button>
+          <button id="card-technique" data-action="technique" data-tier="core"><span><kbd>3</kbd> <b id="technique-name"></b></span><small id="technique-detail"></small></button>
+          <button id="card-tea" data-action="tea" data-tier="core"><span><kbd>4</kbd><span data-i18n="Healing tea">回復の茶</span></span><small id="tea-detail"></small></button>
+          <button id="card-signature" data-action="signature" data-tier="special" hidden><span><kbd>5</kbd> <img id="signature-icon" class="action-icon" alt="" aria-hidden="true" /> <b id="signature-name"></b></span><small id="signature-detail"></small></button>
+          <button id="card-burst" data-action="burst" data-tier="special"><span><kbd>6</kbd> <b id="burst-name"></b></span><small id="burst-detail"></small></button>
+          <button id="card-parry" data-action="parry" data-tier="special"><span><kbd>7</kbd> <b id="parry-name"></b></span><small id="parry-detail"></small></button>
+          <button id="card-ultimate" data-action="ultimate" data-tier="special"><span><kbd>8</kbd> <b id="ultimate-name"></b></span><small id="ultimate-detail"></small></button>
+          <button id="card-aerial" data-action="aerial" data-tier="tactical"><span><kbd>9</kbd> <b id="aerial-name"></b></span><small id="aerial-detail"></small></button>
+          <button id="card-awaken" data-action="awaken" data-tier="tactical"><span><kbd>0</kbd> <b id="awaken-name"></b></span><small id="awaken-detail"></small></button>
+          <button id="card-breaker" data-action="breaker" data-tier="tactical"><span><kbd>Q</kbd> <b id="breaker-name"></b></span><small id="breaker-detail"></small></button>
+          <button id="card-mirage" data-action="mirage" data-tier="tactical"><span><kbd>R</kbd> <b id="mirage-name"></b></span><small id="mirage-detail"></small></button>
+          <button type="button" id="card-assist" data-tier="special" hidden disabled>
             <span><img id="assist-oath-icon" class="action-icon" alt="" aria-hidden="true" hidden /><span id="assist-name" data-i18n="Assist">援護</span></span>
             <small id="assist-detail"></small>
           </button>

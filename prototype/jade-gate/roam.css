@@ -234,3 +234,42 @@
   animation: isekai-stride .34s ease-in-out infinite;
 }
 .reduced-motion .isekai-stride { animation: none !important; }
+
+/* Issue #179: Cute Q-Mode Chibi Doll walking mode + Qinggong Sprint HUD */
+.roam-stage.q-mode-active #roam-hero,
+.roam-stage.q-mode-active .roam-follower,
+.roam-stage.q-mode-active .roam-rival {
+  opacity: 0 !important;
+}
+.roam-pad-stack {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.roam-sprint-panel {
+  display: flex; flex-direction: column; gap: 6px; width: 150px;
+}
+.roam-sprint-btn, .roam-qmode-btn {
+  padding: 7px 10px; font-size: 11px; font-weight: 700; border-radius: 8px;
+  background: #172a2c; border: 1px solid #4e6e6a; color: #e8f5ee; cursor: pointer;
+}
+.roam-sprint-btn[aria-pressed="true"],
+.roam-sprint-btn.sprinting {
+  background: linear-gradient(135deg, #1b4d4f, #286660);
+  border-color: #7cf5e2; color: #ffffff;
+  box-shadow: 0 0 14px #7cf5e255;
+}
+.roam-qmode-btn[aria-pressed="true"] {
+  background: linear-gradient(135deg, #322444, #223548);
+  border-color: #ffb8dc; color: #fff2fa;
+}
+.roam-stamina-meter {
+  height: 7px; border-radius: 999px; background: #081214;
+  border: 1px solid #3c5452; overflow: hidden;
+}
+.roam-stamina-meter i {
+  display: block; height: 100%; width: 100%;
+  background: linear-gradient(90deg, #5eead4, #b4ffea);
+  transition: width .08s linear;
+}
+.roam-stamina-meter i.exhausted {
+  background: linear-gradient(90deg, #ff7058, #ffaa6b);
+}

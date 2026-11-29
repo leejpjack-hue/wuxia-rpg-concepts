@@ -8,7 +8,14 @@ import { signatureById, oathFor } from "../content/expansion.js";
 import { signatureArtFor, specialArtFor, expansionArtAvailable } from "../content/expansion-art.js";
 import { specialArtsFor, stanceById, EXTRA_ACTION_KEYS } from "../content/special-arts.js";
 import { characterArt } from "./character-art.js";
-import { isekaiPortraitPath, applyIsekaiCutoutToImg } from "../platform/isekai-sprite.js";
+import {
+  isekaiPortraitPath,
+  applyIsekaiCutoutToImg,
+  getCutoutCanvasSync,
+  getCutoutCanvas,
+  facingSignFor,
+} from "../platform/isekai-sprite.js";
+import { drawArticulatedFighter, drawAmbientActParticles } from "./cinema-rig.js";
 
 const isBrowserRuntime = () => typeof Image !== "undefined" && typeof document !== "undefined";
 
@@ -33,6 +40,7 @@ export class DuelView {
     };
     this.onGesture = onGesture;
     this.busy = false;
+    this._stageRaf = 0;
     this._lastTrackKey = "";
     this._lastLogKey = "";
     this.cinematic = new DuelCinematic(document, this.$("duel-table"), (cue) => session.bus.emit("audio:sfx", cue), (text) => this.t(text));
@@ -56,6 +64,9 @@ export class DuelView {
       if (event.key === "Escape" && ["playing", "paused"].includes(session.mode)) {
         event.preventDefault();
         session.pause();
+      } else if (session.mode === "playing" && this.busy && (event.key === " " || event.key === "Enter")) {
+        event.preventDefault();
+        this.cinematic.skip();
       } else if (session.mode === "playing") {
         const action = ACTION_HOTKEYS[event.key];
         if (action) { event.preventDefault(); this.act(action); }
@@ -134,9 +145,17 @@ export class DuelView {
     });
   }
 
-  image(id, art, name) {
+  image(id, art, name, { isekaiSrc = null, faceSign = 1 } = {}) {
     const img = this.$(id);
-    if (img.getAttribute("src") !== art.src) { img.hidden = false; img.src = art.src; }
+    if (isBrowserRuntime() && isekaiSrc) {
+      // Flicker-free browser path: NEVER flash legacy -sprite.png on re-render!
+      img.hidden = false;
+      applyIsekaiCutoutToImg(img, isekaiSrc);
+      getCutoutCanvas(isekaiSrc);
+      img.style.setProperty("--card-face", String(faceSign));
+    } else {
+      if (img.getAttribute("src") !== art.src) { img.hidden = false; img.src = art.src; }
+    }
     img.alt = this.t(name);
     img.style.objectPosition = art.position;
     img.style.objectFit = art.fit;
@@ -144,11 +163,101 @@ export class DuelView {
   }
 
   meter(id, value, max) {
-    this.$(`${id}-bar`).style.width = `${Math.max(0, Math.min(100, (value / max) * 100))}%`;
+    const pct = `${Math.max(0, Math.min(100, (value / max) * 100))}%`;
+    this.$(`${id}-bar`).style.width = pct;
+    const lag = this.$(`${id}-lag`);
+    if (lag) lag.style.width = pct;
     const meter = this.$(`${id}-meter`);
     meter.setAttribute("aria-valuenow", Math.ceil(value));
     meter.setAttribute("aria-valuemin", 0);
     meter.setAttribute("aria-valuemax", max);
+  }
+
+  startLiveStageLoop() {
+    if (!isBrowserRuntime() || this._stageRaf || typeof requestAnimationFrame !== "function") return;
+    const canvas = this.$("duel-stage-canvas");
+    const ctx = canvas?.getContext?.("2d");
+    if (!ctx) return;
+
+    const tick = (now) => {
+      const { g, mode } = this.session;
+      if (mode !== "playing" || !g?.duel || !g.enemies?.[0] || this.busy || this.document.hidden) {
+        this._stageRaf = 0;
+        return;
+      }
+      const w = canvas.width || 1280;
+      const h = canvas.height || 460;
+      const timeS = now / 1000;
+      const p = g.p, d = g.duel, enemy = g.enemies[0];
+      const heroMeta = heroById(p.id) || p;
+      const heroSrc = isekaiPortraitPath(heroMeta);
+      const enemySrc = isekaiPortraitPath(enemy);
+      const heroSprite = getCutoutCanvasSync(heroSrc);
+      const enemySprite = getCutoutCanvasSync(enemySrc);
+      const stance = d.stance || p.stance || "jade";
+      const intent = this.session.combat?.intent?.() || { kind: "strike" };
+      const heroColor = heroMeta?.isekai?.auraColor || p.color || "#7cf5e2";
+      const rivalColor = enemy.color || "#ff9c90";
+
+      ctx.clearRect(0, 0, w, h);
+      drawAmbientActParticles(ctx, w, h, this.session.act?.id || "jade-gate", timeS);
+
+      // Subtle arena clash glow on ground between face-to-face fighters
+      ctx.save();
+      const grad = ctx.createRadialGradient(w * 0.5, h * 0.88, 16, w * 0.5, h * 0.88, w * 0.36);
+      grad.addColorStop(0, "rgba(216, 201, 163, 0.16)");
+      grad.addColorStop(1, "transparent");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, h * 0.65, w, h * 0.35);
+      ctx.restore();
+
+      const footY = h * 0.90;
+      const heightPx = h * 0.80;
+
+      // Hero stands on LEFT facing RIGHT →
+      if (heroSprite) {
+        drawArticulatedFighter(ctx, heroSprite, {
+          x: 0.25, y: 0, crouch: stance === "gale" ? 0.08 : 0.02,
+          torsoTwist: stance === "gale" ? 7 : stance === "mirror" ? -5 : 2,
+          aura: d.charged ? 0.85 : 0.28,
+          shield: stance === "mirror" ? 0.32 : 0,
+          charged: d.charged ? 1 : 0,
+        }, {
+          cx: w * 0.32, footY, heightPx,
+          faceSign: facingSignFor(heroMeta, "right"),
+          color: heroColor, timeS, stance,
+        });
+      }
+
+      // Rival stands on RIGHT facing ← LEFT (with live intent telegraph aura!)
+      if (enemySprite) {
+        const intentAura = intent.special ? "special"
+          : intent.kind === "heavy" ? "heavy"
+          : intent.kind === "guard" ? "guard"
+          : null;
+        drawArticulatedFighter(ctx, enemySprite, {
+          x: 0.75, y: 0,
+          crouch: intent.kind === "heavy" ? 0.1 : 0.03,
+          torsoTwist: intent.kind === "heavy" ? 9 : intent.kind === "guard" ? -6 : 2,
+          aura: intentAura ? 0.7 : 0.2,
+          shield: intent.kind === "guard" ? 0.65 : 0,
+        }, {
+          cx: w * 0.68, footY, heightPx,
+          faceSign: facingSignFor(enemy, "left"),
+          color: rivalColor, timeS, stance: "jade", intentAura,
+        });
+      }
+
+      this._stageRaf = requestAnimationFrame(tick);
+    };
+    this._stageRaf = requestAnimationFrame(tick);
+  }
+
+  stopLiveStageLoop() {
+    if (this._stageRaf && typeof cancelAnimationFrame === "function") {
+      cancelAnimationFrame(this._stageRaf);
+    }
+    this._stageRaf = 0;
   }
 
   /** Carried curios shown as glyph chips with a name/effect tooltip. */
@@ -189,9 +298,18 @@ export class DuelView {
       const opening = !!(g?.duel && (g.encounterIndex || 0) === 0 && (g.duel.defeated || 0) === 0);
       play.dataset.telegraph = g?.duel ? (opening ? "first" : "ready") : "";
     }
-    if (!g?.duel) return;
+    if (!g?.duel) {
+      this.stopLiveStageLoop();
+      return;
+    }
     const p = g.p, d = g.duel, enemy = g.enemies[0];
-    this.$("duel-table").style.setProperty("--arena-image", `url("assets/${this.session.act.arena}.png")`);
+    const duelTable = this.$("duel-table");
+    duelTable.style.setProperty("--arena-image", `url("assets/${this.session.act.arena}.png")`);
+    if (isBrowserRuntime() && duelTable.classList) {
+      duelTable.classList.add("duel-live-stage");
+      if (mode === "playing" && !this.busy) this.startLiveStageLoop();
+      else this.stopLiveStageLoop();
+    }
     this.$("chapter").textContent = this.t(`ACT ${this.session.act.number} · ${this.session.act.name.toUpperCase()}`);
     this.$("objective").textContent = this.t(this.session.encounter.title);
     this.$("score").textContent = this.t(g.score);
@@ -219,10 +337,10 @@ export class DuelView {
     const heroCard = this.$("hero-card");
     heroCard.style.setProperty("--fighter-color", heroMeta?.isekai?.auraColor || p.color);
     const heroArt = characterArt(heroMeta, "duel");
-    this.image("hero-image", heroArt, p.name);
-    if (isBrowserRuntime() && heroArt.isekaiSprite) {
-      applyIsekaiCutoutToImg(this.$("hero-image"), heroArt.isekaiSprite);
-    }
+    this.image("hero-image", heroArt, p.name, {
+      isekaiSrc: heroArt.isekaiSprite,
+      faceSign: facingSignFor(heroMeta, "right"),
+    });
     this.$("hero-health").textContent = this.t(`${Math.ceil(p.hp)} / ${p.maxHp}`);
     this.$("hero-flow").textContent = this.t(`${Math.floor(p.flow)} / 100`);
     this.meter("hero-health", p.hp, p.maxHp);
@@ -245,23 +363,27 @@ export class DuelView {
       btn.disabled = this.busy || mode !== "playing";
     }
 
+    let activeIntent = null;
     if (enemy) {
       this.$("enemy-name").textContent = this.t(enemy.name);
       this.$("enemy-title").textContent = this.t(enemy.title);
       this.$("enemy-phase").textContent = this.t(enemy.type === "boss" ? `STANCE ${enemy.phase + 1}` : "灰旗");
-      this.image("enemy-image", { src: `assets/${enemy.art}.png`, fit: "contain", position: "50% 50%" }, enemy.name);
-      if (isBrowserRuntime()) {
-        const enemyIsekai = isekaiPortraitPath(enemy);
-        if (enemyIsekai) applyIsekaiCutoutToImg(this.$("enemy-image"), enemyIsekai);
-      }
+      this.image(
+        "enemy-image",
+        { src: `assets/${enemy.art}.png`, fit: "contain", position: "50% 50%" },
+        enemy.name,
+        { isekaiSrc: isekaiPortraitPath(enemy), faceSign: facingSignFor(enemy, "left") },
+      );
       this.$("enemy-health").textContent = this.t(`${enemy.hp} / ${enemy.maxHp}`);
       this.meter("enemy-health", enemy.hp, enemy.maxHp);
       const intent = this.session.combat.intent();
+      activeIntent = intent;
       const specialArt = this.$("enemy-special-art");
       if (specialArt) {
         const art = specialArtFor(enemy);
-        specialArt.hidden = !intent.special || !art || !expansionArtAvailable(art);
-        if (art && expansionArtAvailable(art)) specialArt.src = `assets/${art}.png`;
+        // Never show legacy semi-realistic special-*.png overlay in browser mode (live stage aura telegraphs specials!).
+        specialArt.hidden = isBrowserRuntime() || !intent.special || !art || !expansionArtAvailable(art);
+        if (!specialArt.hidden) specialArt.src = `assets/${art}.png`;
       }
       this.$("enemy-intent").textContent = this.t(intent.name + (intent.damage ? ` · ${intent.damage} damage` : ""));
       this.$("intent-detail").textContent = this.t(intent.description);
@@ -301,7 +423,8 @@ export class DuelView {
         const icon = this.$("signature-icon");
         if (icon) {
           const art = signatureArtFor(p.id);
-          icon.hidden = !expansionArtAvailable(art);
+          // Hide legacy semi-realistic sig-*.png icon in browser runtime.
+          icon.hidden = isBrowserRuntime() || !expansionArtAvailable(art);
           if (!icon.hidden) icon.src = `assets/${art}.png`;
         }
         this.$("signature-name").textContent = this.t(signature.name);
@@ -336,11 +459,22 @@ export class DuelView {
     for (const button of buttons) {
       const act = button.dataset.action;
       const extraCost = EXTRA_ACTION_KEYS.includes(act) ? (arts[act]?.flow ?? 0) : null;
-      button.disabled = this.busy || mode !== "playing" ||
+      const disabled = this.busy || mode !== "playing" ||
         (act === "technique" && p.flow < cost) ||
         (act === "signature" && (!signature || p.flow < signature.flow)) ||
         (extraCost !== null && p.flow < extraCost) ||
         (act === "tea" && (d.tea < 1 || p.hp >= p.maxHp));
+      button.disabled = disabled;
+      if (button.dataset) {
+        const isFlowSpecialReady = !disabled && (act === "ultimate" || act === "signature" || act === "technique");
+        const isTacticalRecommend = !disabled && (
+          (act === "breaker" && activeIntent?.kind === "guard") ||
+          (act === "parry" && (activeIntent?.kind === "heavy" || activeIntent?.special)) ||
+          (act === "awaken" && p.flow < 20)
+        );
+        button.dataset.ready = isFlowSpecialReady ? "true" : "false";
+        button.dataset.recommended = isTacticalRecommend ? "true" : "false";
+      }
     }
     this.renderAssist(mode, d, enemy);
     this.$("turn-status").textContent = this.t(this.busy ? "Blades meet…" : d.log[0] || "Your turn. Take your time.");
@@ -373,7 +507,7 @@ export class DuelView {
     const oath = oathFor([this.session.g.p.id, ...followers]);
     const oathIcon = this.$("assist-oath-icon");
     if (oathIcon) {
-      oathIcon.hidden = !oath || !expansionArtAvailable(`oath-${oath.id}`);
+      oathIcon.hidden = isBrowserRuntime() || !oath || !expansionArtAvailable(`oath-${oath.id}`);
       if (!oathIcon.hidden) oathIcon.src = `assets/oath-${oath.id}.png`;
     }
     const name = heroById(followers[0])?.name;
@@ -389,6 +523,7 @@ export class DuelView {
   }
 
   dispose() {
+    this.stopLiveStageLoop();
     this.cinematic.cancel();
     this.off.forEach((off) => off());
     this.document.removeEventListener("keydown", this.keydown);

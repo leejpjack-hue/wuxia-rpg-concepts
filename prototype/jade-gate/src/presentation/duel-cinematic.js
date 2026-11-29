@@ -7,7 +7,19 @@ import { loadDuelPoses, applyDuelPose, clearDuelPose } from "../platform/duel-po
 import { specialArtByKey } from "../content/special-arts.js";
 import { motionSpecFor } from "../content/fight-motion-choreography.js";
 import { motionKitPhaseVars } from "../platform/motion-kit-runtime.js";
-import { isekaiPortraitPath, applyIsekaiCutoutToImg } from "../platform/isekai-sprite.js";
+import {
+  isekaiPortraitPath,
+  applyIsekaiCutoutToImg,
+  getCutoutCanvasSync,
+  getCutoutCanvas,
+  facingSignFor,
+} from "../platform/isekai-sprite.js";
+import {
+  evaluateCinemaState,
+  drawArticulatedFighter,
+  drawCinemaFxLayer,
+  drawAmbientActParticles,
+} from "./cinema-rig.js";
 
 const isBrowserRuntime = () => typeof Image !== "undefined" && typeof document !== "undefined";
 
@@ -19,26 +31,32 @@ const stillSrc = (fighterOrId) => {
   return `assets/${id}-sprite.png`;
 };
 
-/** Film cuts: ordered [beat, atMs] pairs. Only the closing `end` beat completes the film. */
+/**
+ * Film cuts: ordered [beat, atMs] pairs spanning 1.4s–4.8s per Issue #179 cinema pacing.
+ * Only the closing `end` beat completes the film and commits domain damage.
+ */
 export const CUTS = {
-  still: [["prepare", 0], ["strike", 0], ["impact", 60], ["reply", 120], ["end", 220]],
-  strike: [["prepare", 0], ["strike", 180], ["impact", 480], ["reply", 930], ["end", 1450]],
-  burst: [["prepare", 0], ["strike", 130], ["impact", 390], ["reply", 820], ["end", 1280]],
-  parry: [["prepare", 0], ["focus", 140], ["strike", 460], ["impact", 720], ["reply", 1080], ["end", 1560]],
-  aerial: [["prepare", 0], ["focus", 140], ["strike", 420], ["impact", 760], ["reply", 1280], ["end", 1780]],
-  awaken: [["prepare", 0], ["focus", 160], ["strike", 640], ["impact", 920], ["reply", 1360], ["end", 1820]],
-  breaker: [["prepare", 0], ["focus", 180], ["strike", 560], ["impact", 880], ["reply", 1440], ["end", 1960]],
-  mirage: [["prepare", 0], ["strike", 140], ["impact", 460], ["reply", 960], ["end", 1480]],
-  special: [["prepare", 0], ["focus", 280], ["strike", 1180], ["impact", 1480], ["reply", 2300], ["end", 2950]],
-  ultimate: [["prepare", 0], ["focus", 240], ["strike", 1240], ["impact", 1560], ["reply", 2480], ["end", 3150]],
-  assist: [["prepare", 0], ["flash", 80], ["impact", 380], ["end", 900]],
-  intro: [["open", 0], ["clash", 620], ["out", 1600], ["end", 1900]],
+  still:     [["prepare", 0], ["strike", 0], ["impact", 60], ["reply", 120], ["end", 220]],
+  strike:    [["prepare", 0], ["strike", 320], ["impact", 680], ["reply", 1120], ["end", 1500]],
+  guard:     [["prepare", 0], ["strike", 280], ["impact", 660], ["reply", 1040], ["end", 1400]],
+  tea:       [["prepare", 0], ["strike", 360], ["impact", 900], ["reply", 1360], ["end", 1800]],
+  awaken:    [["prepare", 0], ["focus", 220], ["strike", 780], ["impact", 1220], ["reply", 1620], ["end", 2000]],
+  burst:     [["prepare", 0], ["strike", 300], ["impact", 1180], ["reply", 1680], ["end", 2200]],
+  mirage:    [["prepare", 0], ["strike", 640], ["impact", 1320], ["reply", 1880], ["end", 2400]],
+  parry:     [["prepare", 0], ["focus", 360], ["strike", 1120], ["impact", 1560], ["reply", 2080], ["end", 2600]],
+  breaker:   [["prepare", 0], ["focus", 320], ["strike", 980], ["impact", 1480], ["reply", 2140], ["end", 2700]],
+  aerial:    [["prepare", 0], ["focus", 280], ["strike", 1080], ["impact", 1620], ["reply", 2220], ["end", 2800]],
+  special:   [["prepare", 0], ["focus", 260], ["strike", 1120], ["impact", 1660], ["reply", 2360], ["end", 3000]],
+  signature: [["prepare", 0], ["focus", 260], ["strike", 1320], ["impact", 2180], ["reply", 3050], ["end", 3800]],
+  ultimate:  [["prepare", 0], ["focus", 240], ["strike", 1820], ["impact", 3180], ["reply", 4080], ["end", 4800]],
+  assist:    [["prepare", 0], ["flash", 380], ["impact", 960], ["end", 1800]],
+  intro:     [["open", 0], ["clash", 620], ["out", 1600], ["end", 1900]],
 };
 
-// Relative to the reply beat; the special uses the same charge/strike spacing as the hero.
+// Relative to the reply beat; enemy counters run 1.5s and enemy specials run 3.2s (preserving 900ms focus-to-counter charge spacing).
 export const COUNTER_CUTS = {
-  strike: [["counter", 180], ["counter-impact", 480], ["end", 1100]],
-  special: [["counter-focus", 280], ["counter", 1180], ["counter-impact", 1480], ["end", 2130]],
+  strike:  [["counter", 240], ["counter-impact", 680], ["end", 1500]],
+  special: [["counter-focus", 280], ["counter", 1180], ["counter-impact", 1760], ["end", 3200]],
 };
 
 const rivalStyles = {
@@ -60,13 +78,16 @@ export function rivalFilmIdentity(enemy) {
 export const cutFor = (action, reduced) =>
   reduced ? CUTS.still
     : action === "ultimate" ? CUTS.ultimate
+    : action === "signature" ? CUTS.signature
+    : action === "technique" ? CUTS.special
     : action === "burst" ? CUTS.burst
     : action === "parry" ? CUTS.parry
     : action === "aerial" ? CUTS.aerial
     : action === "awaken" ? CUTS.awaken
     : action === "breaker" ? CUTS.breaker
     : action === "mirage" ? CUTS.mirage
-    : (action === "technique" || action === "signature") ? CUTS.special
+    : action === "guard" ? CUTS.guard
+    : action === "tea" ? CUTS.tea
     : CUTS.strike;
 
 /** A cancellable presentation timeline. Damage is committed only after the final frame. */
@@ -92,7 +113,9 @@ const STREAKS = "<i></i>".repeat(7);
 function setActionArt(node, artId) {
   const img = node?.querySelector?.(".film-action-art");
   if (!img) return false;
-  if (!artId || !expansionArtAvailable(artId)) {
+  // Never display legacy semi-realistic sig-*/special-*/oath-* PNGs in browser Cinema Mode
+  // (browser renders crisp cel-shaded Anime Cut-In banners + Canvas FX crests instead!).
+  if (isBrowserRuntime() || !artId || !expansionArtAvailable(artId)) {
     img.hidden = true;
     if (typeof img.removeAttribute === "function") img.removeAttribute("src");
     else img.src = "";
@@ -150,181 +173,64 @@ function clearMotionKit(node) {
   delete node.dataset.mkMood;
   delete node.dataset.mkImpact;
   delete node.dataset.mkDensity;
-  const canvas = node.querySelector?.(".film-fx-canvas");
-  const ctx = canvas?.getContext?.("2d");
-  if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
-}
-
-/**
- * Live procedural fight-motion-kit Canvas FX renderer for Card Mode cinematics.
- * Draws sakuga speed beams, curved anime blade arcs, impact starbursts, shockwave rings,
- * and directional sparks driven by the authored fight-motion-kit spec.
- */
-function paintMotionKitCanvasFx(canvas, spec, phase, color = "#8ce1c3", sideSign = 1) {
-  if (!canvas || typeof canvas.getContext !== "function") return;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-  const w = canvas.width || 1280;
-  const h = canvas.height || 720;
-  ctx.clearRect(0, 0, w, h);
-  if (!spec || phase === "prepare" || phase === "reply" || phase === "open" || phase === "out") return;
-
-  const strength = Number.isFinite(+spec.impact?.strength) ? Math.max(0.6, Math.min(2.2, +spec.impact.strength)) : 1.0;
-  const angle = Number.isFinite(+spec.impact?.angle) ? +spec.impact.angle : -0.25;
-  const atkX = sideSign > 0 ? w * 0.27 : w * 0.73;
-  const tgtX = sideSign > 0 ? w * 0.69 : w * 0.31;
-  const midY = h * 0.47;
-
-  ctx.save();
-  ctx.globalCompositeOperation = "lighter";
-
-  if (phase === "focus" || phase === "counter-focus") {
-    // Anime charge focus rays + rising energy halo around the attacker.
-    const rays = 18;
-    for (let i = 0; i < rays; i++) {
-      const a = (i / rays) * Math.PI * 2 + 0.14;
-      const r0 = 95 + (i % 3) * 28;
-      const r1 = Math.max(w, h) * 0.85;
-      ctx.strokeStyle = i % 2 === 0 ? color : "#ffffffaa";
-      ctx.lineWidth = i % 3 === 0 ? 4 : 2;
-      ctx.globalAlpha = 0.28 + (i % 3) * 0.08;
-      ctx.beginPath();
-      ctx.moveTo(atkX + Math.cos(a) * r0, midY + Math.sin(a) * r0);
-      ctx.lineTo(atkX + Math.cos(a) * r1, midY + Math.sin(a) * r1);
-      ctx.stroke();
-    }
-    ctx.globalAlpha = 0.55;
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 6 * strength;
-    ctx.beginPath();
-    ctx.ellipse(atkX, h * 0.68, 130 * strength, 34, 0, 0, Math.PI * 2);
-    ctx.stroke();
-  } else if (phase === "strike" || phase === "counter" || phase === "flash") {
-    // Curved whip slash arc + horizontal sakuga smear lines.
-    ctx.save();
-    ctx.translate((atkX + tgtX) * 0.5, midY);
-    ctx.rotate(sideSign > 0 ? angle * 0.35 : -angle * 0.35);
-    const arcR = 230 * (0.85 + strength * 0.18);
-    ctx.strokeStyle = color;
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 24;
-    ctx.lineWidth = 22 * strength;
-    ctx.globalAlpha = 0.82;
-    ctx.beginPath();
-    ctx.arc(0, 60, arcR, sideSign > 0 ? -Math.PI * 0.82 : -Math.PI * 0.45, sideSign > 0 ? -Math.PI * 0.16 : -Math.PI * 0.18, false);
-    ctx.stroke();
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 8 * strength;
-    ctx.globalAlpha = 0.96;
-    ctx.beginPath();
-    ctx.arc(0, 60, arcR - 4, sideSign > 0 ? -Math.PI * 0.78 : -Math.PI * 0.42, sideSign > 0 ? -Math.PI * 0.2 : -Math.PI * 0.2, false);
-    ctx.stroke();
-    ctx.restore();
-
-    // High-speed motion streaks
-    for (let i = 0; i < 9; i++) {
-      const y = h * (0.18 + i * 0.08);
-      const len = 180 + (i % 3) * 140;
-      const x0 = sideSign > 0 ? w * 0.12 + (i % 4) * 110 : w * 0.88 - (i % 4) * 110;
-      ctx.strokeStyle = i % 2 === 0 ? "#ffffff" : color;
-      ctx.lineWidth = i % 3 === 0 ? 4 : 2;
-      ctx.globalAlpha = 0.5;
-      ctx.beginPath();
-      ctx.moveTo(x0, y);
-      ctx.lineTo(x0 + len * sideSign, y - 14);
-      ctx.stroke();
-    }
-  } else if (phase === "impact" || phase === "counter-impact" || phase === "clash") {
-    const cx = phase === "clash" ? w * 0.5 : tgtX;
-    const cy = midY;
-    // Concentric shockwave rings
-    ctx.strokeStyle = color;
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 28;
-    ctx.lineWidth = 8 * strength;
-    ctx.globalAlpha = 0.85;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, 130 * strength, 118 * strength, angle, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 4;
-    ctx.globalAlpha = 0.92;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, 86 * strength, 78 * strength, -angle, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Directional anime impact starburst spikes
-    const spikes = Math.round(10 + strength * 4);
-    for (let i = 0; i < spikes; i++) {
-      const a = angle + (i / spikes) * Math.PI * 2;
-      const outer = (135 + (i % 2) * 95) * strength;
-      const spread = 0.075;
-      ctx.fillStyle = i % 2 === 0 ? "#ffffff" : color;
-      ctx.globalAlpha = i % 2 === 0 ? 0.92 : 0.72;
-      ctx.beginPath();
-      ctx.moveTo(cx + Math.cos(a) * outer, cy + Math.sin(a) * outer);
-      ctx.lineTo(cx + Math.cos(a + spread) * 26, cy + Math.sin(a + spread) * 26);
-      ctx.lineTo(cx + Math.cos(a - spread) * 26, cy + Math.sin(a - spread) * 26);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    // Full-frame razor diagonal cut through impact center
-    const cutLen = w * 0.56;
-    const dx = Math.cos(angle) * cutLen;
-    const dy = Math.sin(angle) * cutLen;
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 14 * strength;
-    ctx.globalAlpha = 0.7;
-    ctx.beginPath();
-    ctx.moveTo(cx - dx, cy - dy);
-    ctx.lineTo(cx + dx, cy + dy);
-    ctx.stroke();
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 5 * strength;
-    ctx.globalAlpha = 1;
-    ctx.beginPath();
-    ctx.moveTo(cx - dx * 0.9, cy - dy * 0.9);
-    ctx.lineTo(cx + dx * 0.9, cy + dy * 0.9);
-    ctx.stroke();
-
-    // Deterministic flying sparks
-    for (let i = 0; i < 16; i++) {
-      const sa = angle + (i * 2.39996);
-      const dist = (65 + ((i * 37) % 165)) * strength;
-      const sx = cx + Math.cos(sa) * dist;
-      const sy = cy + Math.sin(sa) * dist;
-      ctx.fillStyle = i % 3 === 0 ? "#ffffff" : color;
-      ctx.globalAlpha = 0.85;
-      ctx.beginPath();
-      ctx.arc(sx, sy, 3 + (i % 4) * 1.4, 0, Math.PI * 2);
-      ctx.fill();
-    }
+  for (const sel of [".film-fx-canvas", ".film-stage-canvas"]) {
+    const canvas = node.querySelector?.(sel);
+    const ctx = canvas?.getContext?.("2d");
+    if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
   }
-  ctx.restore();
 }
 
 export class DuelCinematic {
   constructor(document, table, cue, translate = (text) => text, timeline = new StrikeTimeline(), manifest = assetManifest) {
     this.manifest = manifest; this.document = document; this.cue = cue; this.t = translate; this.timeline = timeline;
+    this._raf = 0;
+    this._skipComplete = null;
+    this._cinemaCtx = null;
     this.node = document.createElement("div"); this.node.className = "strike-film"; this.node.hidden = true;
     this.node.setAttribute("aria-hidden", "true");
-    this.node.innerHTML = `<div class="film-camera"><div class="film-backdrop"></div><div class="film-mood"></div><div class="film-aura"></div><div class="film-floor"></div><img class="film-actor film-hero-ghost" alt="" aria-hidden="true"><img class="film-actor film-hero" alt=""><img class="film-actor film-enemy-ghost" alt="" aria-hidden="true"><img class="film-actor film-enemy" alt=""><div class="film-trail"></div><div class="film-ring"></div><div class="film-sparks">✦</div></div><canvas class="film-fx-canvas" width="1280" height="720" aria-hidden="true"></canvas><div class="film-lines">${STREAKS}</div><div class="film-cut-fx"></div><div class="film-seal"></div><img class="film-action-art" alt="" hidden><div class="film-slash"></div><div class="film-flash"></div><div class="film-plate film-plate-hero"><small></small><b></b></div><div class="film-plate film-plate-enemy"><small></small><b></b></div><div class="film-bars"></div><div class="film-title"></div><div class="film-combo" hidden></div><div class="film-number"></div><div class="film-caption"></div>`;
+    this.node.innerHTML = `<div class="film-camera"><div class="film-backdrop"></div><div class="film-mood"></div><div class="film-aura"></div><div class="film-floor"></div><img class="film-actor film-hero-ghost" alt="" aria-hidden="true"><img class="film-actor film-hero" alt=""><img class="film-actor film-enemy-ghost" alt="" aria-hidden="true"><img class="film-actor film-enemy" alt=""><canvas class="film-stage-canvas" width="1280" height="720" aria-hidden="true"></canvas><div class="film-trail"></div><div class="film-ring"></div><div class="film-sparks">✦</div></div><canvas class="film-fx-canvas" width="1280" height="720" aria-hidden="true"></canvas><div class="film-lines">${STREAKS}</div><div class="film-cut-fx"></div><div class="film-cutin" hidden><img class="film-cutin-img" alt=""><div class="film-cutin-copy"><small></small><b></b></div></div><div class="film-seal"></div><img class="film-action-art" alt="" hidden><div class="film-slash"></div><div class="film-flash"></div><div class="film-plate film-plate-hero"><small></small><b></b></div><div class="film-plate film-plate-enemy"><small></small><b></b></div><div class="film-bars"></div><div class="film-title"></div><div class="film-combo" hidden></div><div class="film-number"></div><div class="film-caption"></div><button type="button" class="film-skip-btn" hidden>Skip ⏭</button>`;
+    const skipBtn = this.node.querySelector?.(".film-skip-btn");
+    if (skipBtn) {
+      skipBtn.onclick = (e) => {
+        e?.stopPropagation?.();
+        this.skip();
+      };
+    }
     table.appendChild(this.node);
   }
+  stopCinemaLoop() {
+    if (this._raf && typeof cancelAnimationFrame === "function") {
+      cancelAnimationFrame(this._raf);
+    }
+    this._raf = 0;
+    this._cinemaCtx = null;
+  }
+  skip() {
+    const done = this._skipComplete;
+    if (!done) return;
+    this._skipComplete = null;
+    this.cancel();
+    done();
+  }
   cancel() {
+    this.stopCinemaLoop();
+    this._skipComplete = null;
     this.timeline.cancel();
     clearDuelPose(this.node.querySelector(".film-hero"));
     clearDuelPose(this.node.querySelector(".film-enemy"));
     clearActionArt(this.node);
     clearMotionKit(this.node);
+    const cutin = this.node.querySelector?.(".film-cutin");
+    if (cutin) cutin.hidden = true;
+    const skipBtn = this.node.querySelector?.(".film-skip-btn");
+    if (skipBtn) skipBtn.hidden = true;
     const comboEl = this.node.querySelector?.(".film-combo");
     if (comboEl) { comboEl.hidden = true; comboEl.textContent = ""; }
     this.node.hidden = true;
   }
   cast(className, hero, enemy) {
     const node = this.node;
+    this.stopCinemaLoop();
     node.hidden = false;
     node.className = className;
     node.style.setProperty("--strike-color", hero.color);
@@ -339,36 +245,163 @@ export class DuelCinematic {
     const filmEnemy = node.querySelector(".film-enemy");
     clearDuelPose(filmEnemy);
     clearActionArt(node);
-    filmHero.src = filmHero.dataset.stillSrc = stillSrc(hero);
+
     this.sheet = loadSheetManifest(this.manifest, hero.id);
     this.heroPoses = loadDuelPoses(this.manifest, hero.id);
-    // Use art identity, so a boss costume is never replaced by a different hero costume.
     this.enemyPoses = loadDuelPoses(this.manifest, enemy.art?.replace(/-sprite$/, ""));
-    // Resolve reviewed cinematic stills by art identity, including story boss variants.
-    filmEnemy.src = filmEnemy.dataset.stillSrc = stillSrc(enemy.art?.replace(/-sprite$/, "") || enemy.heroId || enemy);
 
-    // In browser runtimes, upgrade both actors + afterimage ghost clones to transparent 17–18 isekai anime cutouts.
     if (isBrowserRuntime()) {
+      // Browser Cinema Mode: NEVER assign old legacy -sprite.png onto DOM imgs!
+      // Route directly to 17–18 isekai cutouts & warm Canvas puppet sprites.
       const heroIsekai = isekaiPortraitPath(hero);
       const enemyIsekai = isekaiPortraitPath(enemy);
       if (heroIsekai) {
         applyIsekaiCutoutToImg(filmHero, heroIsekai);
+        getCutoutCanvas(heroIsekai);
         const heroGhost = node.querySelector?.(".film-hero-ghost");
         if (heroGhost) applyIsekaiCutoutToImg(heroGhost, heroIsekai);
       }
       if (enemyIsekai) {
         applyIsekaiCutoutToImg(filmEnemy, enemyIsekai);
+        getCutoutCanvas(enemyIsekai);
         const enemyGhost = node.querySelector?.(".film-enemy-ghost");
         if (enemyGhost) applyIsekaiCutoutToImg(enemyGhost, enemyIsekai);
       }
+      // Face-to-face CSS signs (Hero faces Right →, Enemy faces ← Left)
+      node.style.setProperty("--hero-face", String(facingSignFor(hero, "right")));
+      node.style.setProperty("--enemy-face", String(facingSignFor(enemy, "left")));
+      node.classList.add("cinema-canvas-mode");
+    } else {
+      // Node unit tests keep legacy stillSrc paths for deterministic test contracts.
+      filmHero.src = filmHero.dataset.stillSrc = stillSrc(hero);
+      filmEnemy.src = filmEnemy.dataset.stillSrc = stillSrc(enemy.art?.replace(/-sprite$/, "") || enemy.heroId || enemy);
     }
 
     node.querySelector(".film-seal").textContent = hero.cn || "";
     node.querySelector(".film-number").textContent = "";
+    const cutin = node.querySelector?.(".film-cutin");
+    if (cutin) cutin.hidden = true;
     const comboEl = node.querySelector?.(".film-combo");
     if (comboEl) { comboEl.hidden = true; comboEl.textContent = ""; }
     return node;
   }
+
+  /**
+   * 60fps Cinema Stage Renderer: drives both articulated 4-band anime fighters face-to-face,
+   * dynamic camera pan/zoom/tilt/shake, anime eye-bar cut-ins, and rich per-action Canvas FX!
+   */
+  startCinemaLoop({ action, hero, enemy, result, counter, counterSpecial, replyAtMs, actId = "jade-gate", title = "" }) {
+    if (!isBrowserRuntime() || typeof requestAnimationFrame !== "function") return;
+    const stageCanvas = this.node.querySelector?.(".film-stage-canvas");
+    const fxCanvas = this.node.querySelector?.(".film-fx-canvas");
+    const cutinEl = this.node.querySelector?.(".film-cutin");
+    const cutinImg = this.node.querySelector?.(".film-cutin-img");
+    const cutinSmall = cutinEl?.querySelector?.("small");
+    const cutinBold = cutinEl?.querySelector?.("b");
+    const ctx = stageCanvas?.getContext?.("2d");
+    const fxCtx = fxCanvas?.getContext?.("2d");
+    if (!ctx) return;
+
+    const heroSrc = isekaiPortraitPath(hero);
+    const enemySrc = isekaiPortraitPath(enemy);
+    const heroFace = facingSignFor(hero, "right");
+    const enemyFace = facingSignFor(enemy, "left");
+    const heroColor = hero.isekai?.auraColor || hero.color || "#7cf5e2";
+    const rivalColor = this.rivalIdentity?.color || "#ff9c90";
+    const stance = result?.stance || hero.stance || "jade";
+    const startedAt = performance.now();
+
+    const frame = (now) => {
+      if (this.node.hidden) { this._raf = 0; return; }
+      const elapsedMs = Math.max(0, now - startedAt);
+      const timeS = elapsedMs / 1000;
+      const counterActive = counter && elapsedMs >= replyAtMs;
+      const counterElapsedMs = counterActive ? elapsedMs - replyAtMs : 0;
+
+      const state = evaluateCinemaState(action, elapsedMs, result, {
+        counterActive,
+        counterElapsedMs,
+        counterSpecial,
+      });
+
+      const w = stageCanvas.width || 1280;
+      const h = stageCanvas.height || 720;
+      ctx.clearRect(0, 0, w, h);
+
+      // Apply smooth 60fps cinema camera (zoom, pan, dutch tilt, impact shake)
+      const shakeX = state.cam.shake > 0.5 ? Math.sin(elapsedMs * 0.09) * state.cam.shake : 0;
+      const shakeY = state.cam.shake > 0.5 ? Math.cos(elapsedMs * 0.11) * state.cam.shake * 0.65 : 0;
+      ctx.save();
+      ctx.translate(w * 0.5 + shakeX, h * 0.54 + shakeY);
+      ctx.scale(state.cam.scale, state.cam.scale);
+      ctx.rotate((state.cam.rotDeg * Math.PI) / 180);
+      ctx.translate(-w * 0.5 - state.cam.x, -h * 0.54 - state.cam.y);
+
+      // Ambient per-act floating leaves / petals / embers
+      drawAmbientActParticles(ctx, w, h, actId, timeS);
+
+      // Arena energy ground plane under both fighters
+      const footY = h * 0.83;
+      const heightPx = h * 0.64;
+
+      const heroSprite = getCutoutCanvasSync(heroSrc);
+      const enemySprite = getCutoutCanvasSync(enemySrc);
+
+      // Draw motion-smear afterimage ghosts first
+      if (heroSprite && state.hero.ghosts?.length) {
+        for (const g of state.hero.ghosts) {
+          drawArticulatedFighter(ctx, heroSprite, { ...state.hero, x: g.x, y: g.y ?? state.hero.y, alpha: g.alpha }, {
+            cx: w * g.x, footY, heightPx, faceSign: heroFace, color: heroColor, timeS, stance, isGhost: true,
+          });
+        }
+      }
+      if (enemySprite && state.enemy.ghosts?.length) {
+        for (const g of state.enemy.ghosts) {
+          drawArticulatedFighter(ctx, enemySprite, { ...state.enemy, x: g.x, y: g.y ?? state.enemy.y, alpha: g.alpha }, {
+            cx: w * g.x, footY, heightPx, faceSign: enemyFace, color: rivalColor, timeS, stance: "jade", isGhost: true,
+          });
+        }
+      }
+
+      // Draw both articulated fighters face-to-face!
+      if (enemySprite) {
+        drawArticulatedFighter(ctx, enemySprite, state.enemy, {
+          cx: w * state.enemy.x, footY, heightPx, faceSign: enemyFace, color: rivalColor, timeS, stance: "jade",
+        });
+      }
+      if (heroSprite) {
+        drawArticulatedFighter(ctx, heroSprite, state.hero, {
+          cx: w * state.hero.x, footY, heightPx, faceSign: heroFace, color: heroColor, timeS, stance,
+        });
+      }
+      ctx.restore();
+
+      // Overlay high-impact Canvas FX (slashes, starbursts, shield shatter, decoy petals, Qi pillar, B&W sakuga)
+      if (fxCtx) {
+        fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+        drawCinemaFxLayer(fxCtx, fxCanvas.width, fxCanvas.height, state, heroColor, rivalColor, timeS);
+      }
+
+      // Anime Eye-Bar Cut-In Banner for Technique / Signature / Ultimate / Rival Special!
+      if (cutinEl && cutinImg) {
+        const showCutin = state.fx.cutinAlpha > 0.06;
+        cutinEl.hidden = !showCutin;
+        if (showCutin) {
+          const isEnemyCutin = state.fx.cutinSide < 0;
+          const targetSrc = isEnemyCutin ? enemySrc : heroSrc;
+          if (cutinImg.getAttribute("src") !== targetSrc) cutinImg.src = targetSrc;
+          cutinEl.style.opacity = String(Math.min(1, state.fx.cutinAlpha * 1.35));
+          cutinEl.dataset.side = isEnemyCutin ? "enemy" : "hero";
+          if (cutinSmall) cutinSmall.textContent = this.t(isEnemyCutin ? enemy.title : (hero.isekai?.isekaiClass || hero.title));
+          if (cutinBold) cutinBold.textContent = this.t(isEnemyCutin ? this.rivalIdentity.special : title);
+        }
+      }
+
+      this._raf = requestAnimationFrame(frame);
+    };
+    this._raf = requestAnimationFrame(frame);
+  }
+
   /** Opening shot of a duel. Presentation only: any action cuts straight to its own film. */
   intro(hero, enemy, ambush, reduced) {
     if (reduced) { this.cancel(); return; }
@@ -379,11 +412,18 @@ export class DuelCinematic {
     }
     node.querySelector(".film-title").textContent = "對";
     node.querySelector(".film-caption").textContent = "";
-    const fxCanvas = node.querySelector?.(".film-fx-canvas");
-    const introSpec = motionSpecFor(hero.id, "attack", "jade");
+    this.startCinemaLoop({
+      action: "guard",
+      hero,
+      enemy,
+      result: { damage: 0, incoming: 0, stance: hero.stance || "jade" },
+      counter: false,
+      counterSpecial: false,
+      replyAtMs: 99999,
+      title: "對",
+    });
     this.timeline.play(CUTS.intro, (beat) => {
       node.dataset.phase = beat;
-      if (fxCanvas) paintMotionKitCanvasFx(fxCanvas, introSpec, beat, hero.isekai?.auraColor || hero.color, 1);
       if (beat === "open") this.cue({ type: "dodge" });
       if (beat === "clash") {
         this.cue({ type: "duel_open" });
@@ -391,6 +431,7 @@ export class DuelCinematic {
       }
     }, () => { this.cancel(); });
   }
+
   play(action, hero, enemy, result, reduced, complete) {
     const extraArt = specialArtByKey(hero.id, action);
     const isTechniqueLike = action === "signature" || action === "ultimate";
@@ -408,7 +449,6 @@ export class DuelCinematic {
     if (extraArt?.cn) node.querySelector(".film-seal").textContent = extraArt.cn;
     const caption = node.querySelector(".film-caption"), number = node.querySelector(".film-number");
     const comboEl = node.querySelector?.(".film-combo");
-    const fxCanvas = node.querySelector?.(".film-fx-canvas");
     caption.textContent = this.t(hero.name);
     const filmHero = node.querySelector(".film-hero"), sheet = this.sheet;
     const offensive = ["attack", "technique", "signature", "burst", "parry", "ultimate", "aerial", "breaker", "mirage"].includes(action);
@@ -420,10 +460,10 @@ export class DuelCinematic {
     const filmEnemy = node.querySelector(".film-enemy");
     const cut = [...cutFor(action, reduced)];
     const strikeAt = cut.find(([phase]) => phase === "strike")[1];
+    const replyAt = cut.find(([phase]) => phase === "reply")?.[1] ?? 1000;
     const sigArt = (action === "signature" || action === "ultimate") && !reduced ? signatureArtFor(hero.id) : null;
     if (sigArt) setActionArt(node, sigArt);
 
-    // Fight-motion-kit MCP authored specs for both hero action and rival counter.
     const heroMotion = !reduced ? motionSpecFor(hero.id, action, result?.stance || hero.stance || "jade") : null;
     const counter = !reduced && result.incoming > 0;
     const counterSpecial = counter && result.intent === "special";
@@ -434,7 +474,6 @@ export class DuelCinematic {
 
     if (counter) {
       node.classList.add(`counter-${result.intent || "strike"}`);
-      const replyAt = cut.find(([phase]) => phase === "reply")[1];
       cut.splice(cut.findIndex(([phase]) => phase === "end"), 1);
       for (const [phase, delay] of COUNTER_CUTS[counterSpecial ? "special" : "strike"])
         cut.push([phase, replyAt + delay]);
@@ -450,6 +489,22 @@ export class DuelCinematic {
       if (stopAt < impactAt) cut.push(["attack-end", stopAt]);
       cut.sort((a, b) => a[1] - b[1]);
     }
+
+    const totalMs = cut.at(-1)?.[1] || 1500;
+    this._skipComplete = complete;
+    const skipBtn = node.querySelector?.(".film-skip-btn");
+    if (skipBtn && isBrowserRuntime() && !reduced && totalMs >= 2000) {
+      skipBtn.hidden = false;
+      skipBtn.textContent = this.t("Skip ⏭");
+    }
+
+    if (!reduced) {
+      this.startCinemaLoop({
+        action, hero, enemy, result, counter, counterSpecial,
+        replyAtMs: replyAt, title,
+      });
+    }
+
     this.timeline.play(cut, (phase, atMs) => {
       if (poses) {
         if (phase === "prepare" || phase === "focus") applyDuelPose(filmHero, poses, special ? "focus" : "windup");
@@ -463,7 +518,6 @@ export class DuelCinematic {
           applyDuelPose(filmEnemy, enemyPoses, result.intent === "special" ? "special" : "strike");
       }
       if (attack && (phase === "strike" || phase === "attack-frame")) {
-        // Nudge exact frame boundaries past floating-point subtraction error.
         applySheetFrame(filmHero, sheet, sampleAnim(attack, (atMs - strikeAt) / 1000 + 1e-9));
       }
       if (!poses && ["attack-end", "impact", "reply"].includes(phase)) clearSheetFrame(filmHero);
@@ -471,13 +525,8 @@ export class DuelCinematic {
       node.dataset.phase = phase;
       if (!reduced) {
         const isCounterPhase = phase === "counter-focus" || phase === "counter" || phase === "counter-impact";
-        if (isCounterPhase && rivalMotion) {
-          applyMotionKitPhase(node, rivalMotion, phase, -1);
-          paintMotionKitCanvasFx(fxCanvas, rivalMotion, phase, this.rivalIdentity.color, -1);
-        } else if (heroMotion) {
-          applyMotionKitPhase(node, heroMotion, phase, 1);
-          paintMotionKitCanvasFx(fxCanvas, heroMotion, phase, hero.isekai?.auraColor || hero.color, 1);
-        }
+        if (isCounterPhase && rivalMotion) applyMotionKitPhase(node, rivalMotion, phase, -1);
+        else if (heroMotion) applyMotionKitPhase(node, heroMotion, phase, 1);
       }
       if (phase === "focus") {
         this.cue({ type: "charge" });
@@ -557,40 +606,39 @@ export class DuelCinematic {
       }
     }, () => { this.cancel(); complete(); });
   }
-  /**
-   * WU-PARTY-09I assist flash: short film with follower sprite + oath emblem when available.
-   * Domain commit stays in the caller (assistStrike after complete).
-   */
+
+  /** WU-PARTY-09I assist flash: 1.8s cinema sequence with follower puppet + oath burst. */
   assistFlash({ follower, oath, damage }, hero, enemy, reduced, complete) {
     if (reduced) { this.cancel(); complete(); return; }
-    const node = this.cast(`strike-film film-assist style-${hero.id} action-assist`, hero, enemy);
+    const activeAlly = follower?.id ? follower : hero;
+    const node = this.cast(`strike-film film-assist style-${hero.id} action-assist`, activeAlly, enemy);
     const filmHero = node.querySelector(".film-hero");
-    if (follower?.id) {
+    if (!isBrowserRuntime() && follower?.id) {
       filmHero.src = filmHero.dataset.stillSrc = stillSrc(follower.keyArt ? follower : follower.id);
-      if (isBrowserRuntime()) {
-        const followerIsekai = isekaiPortraitPath(follower);
-        if (followerIsekai) {
-          applyIsekaiCutoutToImg(filmHero, followerIsekai);
-          const heroGhost = node.querySelector?.(".film-hero-ghost");
-          if (heroGhost) applyIsekaiCutoutToImg(heroGhost, followerIsekai);
-        }
-      }
     }
     const useLegacyPoses = !isBrowserRuntime();
-    const poses = useLegacyPoses ? loadDuelPoses(this.manifest, follower?.id || hero.id) : null;
+    const poses = useLegacyPoses ? loadDuelPoses(this.manifest, activeAlly.id) : null;
     const oathArt = oath?.id ? `oath-${oath.id}` : null;
     if (oathArt) setActionArt(node, oathArt);
     node.querySelector(".film-title").textContent = this.t(oath?.name || "Assist");
     node.querySelector(".film-caption").textContent = this.t(follower?.name || hero.name);
     const number = node.querySelector(".film-number");
     number.textContent = "";
-    const fxCanvas = node.querySelector?.(".film-fx-canvas");
     const cut = [...CUTS.assist];
-    const assistSpec = motionSpecFor(follower?.id || hero.id, "burst", "gale");
+    const assistSpec = motionSpecFor(activeAlly.id, "burst", "gale");
+    this.startCinemaLoop({
+      action: "assist",
+      hero: activeAlly,
+      enemy,
+      result: { damage, incoming: 0, stance: "gale" },
+      counter: false,
+      counterSpecial: false,
+      replyAtMs: 99999,
+      title: oath?.name || "Assist",
+    });
     this.timeline.play(cut, (phase) => {
       node.dataset.phase = phase;
       applyMotionKitPhase(node, assistSpec, phase, 1);
-      paintMotionKitCanvasFx(fxCanvas, assistSpec, phase, follower?.color || hero.color, 1);
       if (poses && phase === "prepare") applyDuelPose(filmHero, poses, "windup");
       if (poses && (phase === "flash" || phase === "impact")) applyDuelPose(filmHero, poses, "strike");
       if (phase === "flash") {

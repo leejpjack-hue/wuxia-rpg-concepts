@@ -13,6 +13,11 @@ const hiddenLegends=HEROES.filter(h=>h.hidden);
 const isekaiRivals=[
   ['isekai/guard.jpg','Ashen Guard (17–18 Isekai)'],
   ['isekai/archer.jpg','Ashen Archer (17–18 Isekai)'],
+  ['isekai/bandit.jpg','Scarred Bandit (17–18 Isekai)'],
+  ['isekai/pugilist.jpg','Iron Pugilist (17–18 Isekai)'],
+  ['isekai/ashen-priest.jpg','Ashen Priest (17–18 Isekai)'],
+  ['isekai/gate-shield.jpg','Gate Shieldbearer (17–18 Isekai)'],
+  ['isekai/halberdier.jpg','Ashen Halberdier (17–18 Isekai)'],
   ['isekai/warden.jpg','The Ashen Warden (17–18 Isekai)'],
   ['isekai/shadow-assassin.jpg','Shadow Assassin (17–18 Isekai)'],
   ['isekai/skiff-archer.jpg','Skiff Archer (17–18 Isekai)'],
@@ -24,12 +29,22 @@ const isekaiRivals=[
   ['isekai/sovereign.jpg','The Ashen Sovereign (17–18 Isekai)'],
   ['isekai/merchant.jpg','Wandering Merchant (17–18 Isekai)'],
 ];
+const chibiDolls=[
+  ...listed.map(h=>[`chibi/${h.id}.jpg`,`${h.name} · Q-Mode Chibi`]),
+  ['chibi/guard.jpg','Ashen Guard · Q-Mode Chibi'],
+  ['chibi/archer.jpg','Ashen Archer · Q-Mode Chibi'],
+  ['chibi/warden.jpg','Ashen Warden · Q-Mode Chibi'],
+  ['chibi/shadow-assassin.jpg','Shadow Assassin · Q-Mode Chibi'],
+  ['chibi/night-heron.jpg','Night Heron · Q-Mode Chibi'],
+  ['chibi/canglan-monk.jpg','Canglan Monk · Q-Mode Chibi'],
+  ['chibi/sovereign.jpg','Ashen Sovereign · Q-Mode Chibi'],
+];
 const groups=[
   ['The legends (17–18 Isekai Anime)',listed.map(h=>[`isekai/${h.id}.jpg`,h.name])],
+  ['Q-Mode Chibi Dolls (Walking Sprites)',chibiDolls],
   ['Hall of Twenty Legends (17–18 Isekai Anime)',hiddenLegends.map(h=>[`isekai/${h.id}.jpg`,h.name])],
   ['Rivals, Bosses & Merchant (17–18 Isekai Anime)',isekaiRivals],
   ['The mountain pass',[['arena.png','Jade Gate courtyard'],['bamboo-roam.png','Bamboo river ford'],['bamboo-crossing-ground.png','Moonlit bamboo ground'],['bamboo-maze-natural.png','Natural forest trail'],['canglan-terrace-ground.png','Canglan stone terrace'],['mount-canglan.png','Mount Canglan terrace']]],
-  ['Modeling reference sheets',TURNAROUND_HEROES.map(id=>[`${id}-turnaround.png`,`${byId(id).name} · front / side / back`])],
 ];
 const expansionLabels = { 'sig-counter': 'Counter-cut emblem', 'sig-bleedCut': 'Crimson blade emblem', merchant: 'Wandering merchant', 'meridian-citadel': 'The Imperial Meridian Citadel', 'jade-sentinel-sprite': 'Jade Sentinel', 'meridian-acolyte-sprite': 'Meridian Acolyte' };
 const shown = new Set(groups.flatMap(([,items])=>items.map(([id])=>id.replace(/\.(png|jpg)$/,'').replace(/^isekai\//,''))));

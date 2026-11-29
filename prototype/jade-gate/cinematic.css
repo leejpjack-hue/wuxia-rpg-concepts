@@ -436,16 +436,66 @@
 @keyframes mk-whip-bar { 0%{transform:translateX(-60%)} 100%{transform:translateX(65%);opacity:0} }
 @keyframes mk-invert-hitstop { 0%,45%{filter:invert(1) contrast(1.65)} 50%,100%{filter:none} }
 
-/* Live fight-motion-kit camera curves + Canvas FX + Anime Smear Ghosts + 4 New Card Mode Actions */
-.strike-film[data-mk-impact]:not(.film-reduced):not(.film-intro) .film-camera {
-  transform: translate(calc(var(--mk-cam-x, 0px) * 0.28), calc(var(--mk-cam-y, 0px) * 0.28))
-    scale(var(--mk-cam-s, 1.06))
-    rotate(var(--mk-cam-r, 0deg));
+/* Live 60fps Cinema Stage Canvas + Anime Eye-Bar Cut-In + Skip Control + Fixed Specificity */
+.film-stage-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3;
+  pointer-events: none;
+}
+.strike-film.cinema-canvas-mode .film-actor {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+.strike-film.cinema-canvas-mode {
+  pointer-events: auto;
+  border: 2px solid color-mix(in srgb, var(--isekai-aura, var(--strike-color)) 55%, #ffffff44);
+  box-shadow: 0 0 60px #000c, inset 0 0 40px #000a;
 }
 .film-fx-canvas {
-  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4;
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5;
   pointer-events: none; mix-blend-mode: screen;
 }
+.film-cutin {
+  position: absolute; z-index: 8; left: 0; right: 0; top: 20%; height: 34%;
+  display: flex; align-items: center; overflow: hidden;
+  background: linear-gradient(100deg, #061014ee 0%, color-mix(in srgb, var(--isekai-aura, #7cf5e2) 28%, #0a141c) 52%, #061014ee 100%);
+  border-top: 3px solid var(--isekai-aura, #7cf5e2);
+  border-bottom: 3px solid var(--isekai-aura, #7cf5e2);
+  box-shadow: 0 0 36px color-mix(in srgb, var(--isekai-aura, #7cf5e2) 65%, transparent);
+  transform: skewY(-3.5deg);
+  pointer-events: none;
+}
+.film-cutin[hidden] { display: none; }
+.film-cutin[data-side="enemy"] {
+  flex-direction: row-reverse;
+  border-color: var(--rival-color, #ff8d7a);
+  box-shadow: 0 0 36px color-mix(in srgb, var(--rival-color, #ff8d7a) 65%, transparent);
+}
+.film-cutin-img {
+  width: 48%; height: 185%; object-fit: cover; object-position: 50% 18%;
+  filter: contrast(1.15) saturate(1.25) drop-shadow(0 0 18px var(--isekai-aura, #7cf5e2));
+  transform: skewY(3.5deg) scale(1.12);
+}
+.film-cutin-copy {
+  flex: 1; padding: 0 24px; transform: skewY(3.5deg);
+  text-shadow: 0 3px 16px #000;
+}
+.film-cutin-copy small {
+  display: block; font-size: clamp(10px, 1.4vw, 15px); letter-spacing: .24em;
+  color: #fff3cc; text-transform: uppercase; margin-bottom: 4px;
+}
+.film-cutin-copy b {
+  display: block; font: 900 clamp(22px, 4.4vw, 52px)/1.05 Georgia, serif;
+  color: #ffffff; letter-spacing: .08em;
+  text-shadow: 0 0 24px var(--isekai-aura, #7cf5e2), 0 4px 12px #000;
+}
+.film-skip-btn {
+  position: absolute; z-index: 12; right: 14px; bottom: 12px;
+  padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  color: #fff4d2; background: #0b161acc; border: 1px solid #7cf5e277;
+  cursor: pointer; pointer-events: auto;
+}
+.film-skip-btn:hover { background: #173036; border-color: #7cf5e2; }
+.film-skip-btn[hidden] { display: none; }
 .film-hero-ghost, .film-enemy-ghost {
   opacity: 0; pointer-events: none; z-index: 0;
   filter: brightness(1.4) saturate(1.8) blur(2px) drop-shadow(0 0 18px var(--isekai-aura, var(--strike-color)));
