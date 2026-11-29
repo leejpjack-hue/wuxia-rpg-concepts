@@ -211,9 +211,13 @@ test("PROPERTY: keyStudioBackdropRGBA preserves cel-shaded black ink outlines & 
       }
     }
   }
+  // Simulate subtle bright watermark in bottom-right corner ([55, 72, 74]) which previously poisoned corner average!
+  data[((h - 1) * w + (w - 1)) * 4] = 55;
+  data[((h - 1) * w + (w - 1)) * 4 + 1] = 72;
+  data[((h - 1) * w + (w - 1)) * 4 + 2] = 74;
   keyStudioBackdropRGBA(data, w, h);
-  assert.equal(data[3], 0, "top-left studio corner must be transparent");
-  assert.equal(data[((h - 1) * w + (w - 1)) * 4 + 3], 0, "bottom-right studio corner must be transparent");
+  assert.equal(data[3], 0, "top-left studio corner must be transparent even with bright bottom-right watermark");
+  assert.equal(data[(2 * w + 2) * 4 + 3], 0, "studio backdrop interior must be transparent");
   for (let y = 4; y <= 19; y++) {
     for (let x = 5; x <= 18; x++) {
       assert.equal(

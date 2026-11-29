@@ -43,6 +43,7 @@ import {
 } from "../src/presentation/cinema-rig.js";
 import { CUTS, COUNTER_CUTS, cutFor, DuelCinematic } from "../src/presentation/duel-cinematic.js";
 import { computeChibiStride, selectChibiWalkFrame } from "../src/presentation/chibi-doll.js";
+import { decodeJpegHalfRes } from "./render-keyed-proof.mjs";
 import { messages as JA } from "../src/locales/ja.js";
 import { memoryStorage, quickParty } from "../tests/helpers.js";
 
@@ -441,6 +442,16 @@ function auditAssets() {
     }
     if (info.topLeftRGB && info.topLeftRGB.yApprox > 65) {
       report("MEDIUM", "ASSET", `5-frame strip has non-slate studio corner: ${item.path}`, `Y≈${info.topLeftRGB.yApprox}`, item.path);
+    }
+    // REAL-PIXEL CHROMA-KEY AUDIT: decode actual JPEG pixels and prove >= 60% studio background keys cleanly (zero black boxes!)
+    const decoded = decodeJpegHalfRes(abs);
+    keyStudioBackdropRGBA(decoded.data, decoded.width, decoded.height);
+    let transp = 0;
+    const total = decoded.width * decoded.height;
+    for (let i = 0; i < total; i++) if (decoded.data[i * 4 + 3] === 0) transp++;
+    const pct = (transp / total) * 100;
+    if (pct < 60) {
+      report("CRITICAL", "CHROMA-KEY-STRIP", `5-frame strip failed studio background removal (${pct.toFixed(1)}% keyed): ${item.path}`, `Would render inside an opaque dark rectangle in browser!`, item.path);
     }
   }
 

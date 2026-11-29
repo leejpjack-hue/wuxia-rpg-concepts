@@ -17,7 +17,7 @@
       }
     },
     "browserCanvasStats": {
-      "draws": 148,
+      "draws": 141,
       "nanDraws": 0,
       "zeroSizeDraws": 0,
       "clearRects": 137

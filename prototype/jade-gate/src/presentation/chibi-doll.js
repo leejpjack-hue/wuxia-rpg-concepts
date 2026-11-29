@@ -218,7 +218,8 @@ export function drawChibiDoll(ctx, actorRef, {
     const sw = chibiCanvas.width || chibiCanvas.naturalWidth || 1;
     const sh = chibiCanvas.height || chibiCanvas.naturalHeight || 1;
     const aspect = sw / sh;
-    const dh = sizePx;
+    const boost = hasWalkStrip ? (chibiStripFrames.scaleBoost || 1) : 1;
+    const dh = sizePx * boost;
     const dw = dh * aspect;
     const shearX = sprinting ? -0.14 : moving ? -stride.legSwing * 0.055 : 0;
     ctx.save();
