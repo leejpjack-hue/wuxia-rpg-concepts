@@ -1,0 +1,210 @@
+{
+  "ok": true,
+  "menuCheck": {
+    "visibleImgCount": 3,
+    "brokenImgs": [],
+    "hasSession": true,
+    "mode": "menu"
+  },
+  "roamCheck": {
+    "mode": "exploring",
+    "roamCanvasVisible": true,
+    "heroPos": {
+      "x": 265,
+      "y": 500
+    },
+    "stamina": 53
+  },
+  "idleCanvasStats": {
+    "stageSize": {
+      "w": 967,
+      "h": 310
+    },
+    "heroCardBelowStage": true,
+    "rightOpaquePx": 78181,
+    "idlePixelChangePct": 7.86
+  },
+  "cutsCaptured": {
+    "cutinMeta": {
+      "camAngle": "low-hero-up",
+      "phase": "focus",
+      "damageText": "",
+      "cutinVisible": false,
+      "cutinRect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "imgRect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "cutinIsCutout": true,
+      "skipText": "スキップ ▸▸"
+    },
+    "lowAngleMeta": {
+      "camAngle": "split-clash",
+      "phase": "strike",
+      "damageText": "",
+      "cutinVisible": false,
+      "cutinRect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "imgRect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "cutinIsCutout": true,
+      "skipText": "スキップ ▸▸"
+    },
+    "splitClashMeta": {
+      "camAngle": "split-clash",
+      "phase": "strike",
+      "damageText": "",
+      "cutinVisible": false,
+      "cutinRect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "imgRect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "cutinIsCutout": true,
+      "skipText": "スキップ ▸▸"
+    },
+    "skyVortexMeta": {
+      "camAngle": "sky-dive",
+      "phase": "strike",
+      "damageText": "",
+      "cutinVisible": false,
+      "cutinRect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "imgRect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "cutinIsCutout": true,
+      "skipText": "スキップ ▸▸"
+    },
+    "dutchImpactMeta": {
+      "camAngle": "over-shoulder-dash",
+      "phase": "counter-impact",
+      "damageText": "−11",
+      "cutinVisible": false,
+      "cutinRect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "imgRect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "cutinIsCutout": true,
+      "skipText": "スキップ ▸▸"
+    },
+    "zanshinMeta": {
+      "camAngle": "zanshin-aftermath",
+      "phase": "reply",
+      "damageText": "",
+      "cutinVisible": false,
+      "cutinRect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "imgRect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "cutinIsCutout": true,
+      "skipText": "スキップ ▸▸"
+    }
+  },
+  "postDuel": {
+    "mode": "playing",
+    "enemyHp": 408,
+    "heroHp": 120,
+    "turns": 6
+  },
+  "devtools": {
+    "pageErrors": [],
+    "consoleErrors": [],
+    "consoleWarningsCount": 1,
+    "httpErrors": [],
+    "failedRequests": []
+  }
+}

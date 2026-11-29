@@ -242,18 +242,19 @@ export function evaluateCinemaState(action, elapsedMs, result = {}, { counterAct
       const k = seg(t, 0.28, 0.68);
       cam.angle = "low-hero-up";
       cam.bgMood = "dramatic-dark";
-      cam.footYRatio = 0.89;
-      cam.heroScale = 1.28;
-      cam.enemyScale = 0.76;
+      cam.footYRatio = 0.87;
+      cam.heroScale = 1.15;
+      cam.enemyScale = 0.78;
       hero.stripFrame = k < 0.5 ? 1 : 4;
-      hero.y = -28 * Math.sin(k * Math.PI);
+      hero.y = -18 * Math.sin(k * Math.PI);
       hero.aura = 1;
       hero.charged = 1;
       enemy.x = lerp(0.76, 0.82, Math.sin(k * Math.PI));
       fx.qiPillar = Math.sin(k * Math.PI);
       fx.windRings = Math.sin(k * Math.PI);
-      cam.scale = lerp(1.24, 1.42, Math.sin(k * Math.PI));
-      cam.x = -72;
+      cam.scale = lerp(1.12, 1.20, Math.sin(k * Math.PI));
+      cam.x = -68;
+      cam.y = -48;
       cam.rotDeg = -5.5;
       cam.shake = 7 * Math.sin(k * Math.PI);
     } else {
@@ -292,20 +293,20 @@ export function evaluateCinemaState(action, elapsedMs, result = {}, { counterAct
       const k = smooth(seg(t, 0.20, 0.34));
       cam.angle = "low-hero-up";
       cam.bgMood = "dramatic-dark";
-      cam.footYRatio = 0.90;
-      cam.heroScale = 1.28;
-      cam.enemyScale = 0.76;
+      cam.footYRatio = 0.87;
+      cam.heroScale = 1.15;
+      cam.enemyScale = 0.78;
       hero.stripFrame = 1; // Coiled weapon ignition!
       hero.x = lerp(0.24, 0.20, k);
-      hero.crouch = 0.24;
+      hero.crouch = 0.20;
       hero.torsoTwist = -20;
       hero.aura = 1;
       fx.qiPillar = 0.65 * Math.sin(k * Math.PI);
       fx.speedLines = 0.85;
-      cam.scale = lerp(1.26, 1.44, k);
-      cam.x = -86;
-      cam.y = 14;
-      cam.rotDeg = -6.5;
+      cam.scale = lerp(1.12, 1.20, k);
+      cam.x = -74;
+      cam.y = -46;
+      cam.rotDeg = -6;
     } else if (t < 0.46) {
       const k = seg(t, 0.34, 0.46);
       cam.angle = "split-clash";
@@ -404,18 +405,19 @@ export function evaluateCinemaState(action, elapsedMs, result = {}, { counterAct
       const k = smooth(seg(t, 0.18, 0.30));
       cam.angle = "low-hero-up";
       cam.bgMood = "dramatic-dark";
-      cam.footYRatio = 0.90;
-      cam.heroScale = 1.32;
-      cam.enemyScale = 0.74;
+      cam.footYRatio = 0.87;
+      cam.heroScale = 1.16;
+      cam.enemyScale = 0.76;
       hero.stripFrame = 1;
       hero.x = lerp(0.24, 0.20, k);
       hero.aura = 1;
-      hero.crouch = 0.24;
+      hero.crouch = 0.20;
       fx.qiPillar = Math.sin(k * Math.PI);
       fx.windRings = k;
-      cam.scale = lerp(1.28, 1.48, k);
-      cam.x = -92;
-      cam.rotDeg = -7;
+      cam.scale = lerp(1.12, 1.20, k);
+      cam.x = -76;
+      cam.y = -48;
+      cam.rotDeg = -6;
     } else if (t < 0.40) {
       const k = seg(t, 0.30, 0.40);
       cam.angle = "split-clash";
@@ -454,14 +456,14 @@ export function evaluateCinemaState(action, elapsedMs, result = {}, { counterAct
       cam.bgMood = "sky-vortex";
       hero.stripFrame = 1; // Coiling mid-air for descending cross-cleave
       hero.x = lerp(0.64, 0.56, k);
-      hero.y = -Math.sin(k * Math.PI * 0.85) * 115;
+      hero.y = -Math.sin(k * Math.PI * 0.85) * 76;
       hero.torsoTwist = -22 * k;
       hero.aura = 1;
       enemy.x = 0.83;
-      cam.scale = 1.26;
-      cam.x = 44;
-      cam.y = -48 * k;
-      cam.rotDeg = -6;
+      cam.scale = 1.15;
+      cam.x = 38;
+      cam.y = -72 * k;
+      cam.rotDeg = -5.5;
       fx.windRings = 1;
       fx.speedLines = 0.9;
     } else if (t < 0.80) {
@@ -515,12 +517,13 @@ export function evaluateCinemaState(action, elapsedMs, result = {}, { counterAct
       const k = smooth(seg(t, 0, 0.16));
       cam.angle = "low-hero-up";
       cam.bgMood = "dramatic-dark";
-      cam.heroScale = 1.24;
+      cam.heroScale = 1.14;
       cam.enemyScale = 0.8;
       hero.stripFrame = 1;
-      hero.crouch = 0.28 * k;
+      hero.crouch = 0.24 * k;
       hero.torsoTwist = -18 * k;
-      cam.scale = lerp(1.06, 1.26, k);
+      cam.scale = lerp(1.06, 1.18, k);
+      cam.y = -42 * k;
       cam.rotDeg = -4.5 * k;
     } else if (t < 0.76) {
       // 3 distinct camera cuts, each cleanly progressing Lunge (2) -> Slash (3) ONCE!
@@ -610,16 +613,17 @@ export function evaluateCinemaState(action, elapsedMs, result = {}, { counterAct
       const k = seg(t, 0.46, 0.62);
       cam.angle = "low-hero-up";
       cam.bgMood = "dramatic-dark";
-      cam.heroScale = 1.24;
+      cam.heroScale = 1.15;
       hero.stripFrame = 1; // Coiling lightning riposte!
       hero.x = 0.26;
       hero.shield = 1 - k * 0.4;
       enemy.stripFrame = 0;
       enemy.x = lerp(0.43, 0.50, k);
       enemy.rotDeg = -14 * k;
-      cam.scale = 1.44;
+      cam.scale = 1.20;
       cam.x = -36;
-      cam.rotDeg = -6;
+      cam.y = -44;
+      cam.rotDeg = -5.5;
       cam.flash = k < 0.3 ? 0.9 : 0;
       fx.parryStar = 1;
       fx.impactX = 0.36;
@@ -681,18 +685,19 @@ export function evaluateCinemaState(action, elapsedMs, result = {}, { counterAct
       const k = smooth(seg(t, 0.16, 0.27));
       cam.angle = "low-hero-up";
       cam.bgMood = "dramatic-dark";
-      cam.footYRatio = 0.91;
-      cam.heroScale = 1.35;
-      cam.enemyScale = 0.72;
+      cam.footYRatio = 0.87;
+      cam.heroScale = 1.15;
+      cam.enemyScale = 0.78;
       hero.stripFrame = 1;
-      hero.y = lerp(0, -68, k);
-      hero.x = lerp(0.24, 0.32, k);
+      hero.y = lerp(0, -34, k);
+      hero.x = lerp(0.24, 0.31, k);
       hero.aura = 1;
       fx.qiPillar = Math.min(1, k * 1.4);
       fx.windRings = k;
-      cam.scale = lerp(1.32, 1.5, k);
-      cam.x = -96;
-      cam.rotDeg = -7.5;
+      cam.scale = lerp(1.10, 1.18, k);
+      cam.x = -76;
+      cam.y = lerp(-44, -76, k);
+      cam.rotDeg = -6;
       cam.shake = 10 * k;
     } else if (t < 0.36) {
       // Cut 3: Dramatic Diagonal Split-Screen Eyes Clash!
@@ -701,11 +706,11 @@ export function evaluateCinemaState(action, elapsedMs, result = {}, { counterAct
       cam.bgMood = "dramatic-dark";
       hero.stripFrame = 2;
       hero.x = 0.32;
-      hero.y = -85;
+      hero.y = -48;
       hero.aura = 1;
       fx.splitClash = Math.sin(k * Math.PI);
       fx.speedLines = 1;
-      cam.scale = 1.24 + k * 0.1;
+      cam.scale = 1.18 + k * 0.08;
     } else if (t < 0.58) {
       // Cuts 4, 5, 6: 3-Angle Aerial Omnislash inside Sky Vortex (each cut clean Lunge 2 -> Slash 3!)
       const local = seg(t, 0.36, 0.58);
@@ -713,7 +718,7 @@ export function evaluateCinemaState(action, elapsedMs, result = {}, { counterAct
       const beat = (local * 3) % 1;
       cam.angle = "sky-dive";
       cam.bgMood = "sky-vortex";
-      const pts = [[0.60, -105], [0.85, -36], [0.56, -120]];
+      const pts = [[0.56, -68], [0.82, -32], [0.54, -76]];
       hero.stripFrame = beat < 0.38 ? 2 : 3;
       hero.x = pts[hitIdx][0];
       hero.y = pts[hitIdx][1];
@@ -721,18 +726,18 @@ export function evaluateCinemaState(action, elapsedMs, result = {}, { counterAct
       hero.weaponSwing = 1;
       hero.aura = 1;
       hero.ghosts = [
-        { x: hero.x - 0.16, y: hero.y + 30, alpha: 0.6 },
-        { x: hero.x + 0.12, y: hero.y - 24, alpha: 0.38 },
+        { x: hero.x - 0.16, y: hero.y + 24, alpha: 0.58 },
+        { x: hero.x + 0.12, y: hero.y - 18, alpha: 0.36 },
       ];
       enemy.x = 0.76 + hitIdx * 0.025;
-      enemy.y = -24 * Math.sin(beat * Math.PI);
+      enemy.y = -20 * Math.sin(beat * Math.PI);
       enemy.hitFlash = beat > 0.3 && beat < 0.75 ? 1 : 0;
       enemy.rotDeg = hitIdx % 2 === 0 ? 16 : -15;
-      cam.scale = 1.32 + hitIdx * 0.05;
-      cam.x = hitIdx === 1 ? 66 : 44;
-      cam.y = -32;
-      cam.rotDeg = [-7, 8, -6][hitIdx];
-      cam.shake = 20;
+      cam.scale = 1.14 + hitIdx * 0.02;
+      cam.x = hitIdx === 1 ? 56 : 36;
+      cam.y = hitIdx === 1 ? -46 : -76;
+      cam.rotDeg = [-6, 7, -5.5][hitIdx];
+      cam.shake = 18;
       fx.windRings = 1;
       fx.speedLines = 1;
       fx.slashActive = 1;
@@ -744,27 +749,28 @@ export function evaluateCinemaState(action, elapsedMs, result = {}, { counterAct
       const k = smooth(seg(t, 0.58, 0.66));
       cam.angle = "low-hero-up";
       cam.bgMood = "sky-vortex";
-      cam.heroScale = 1.28;
+      cam.footYRatio = 0.85;
+      cam.heroScale = 1.12;
       hero.stripFrame = 1; // Coiling final meteor strike!
-      hero.x = lerp(0.56, 0.52, k);
-      hero.y = lerp(-120, -148, k);
+      hero.x = lerp(0.54, 0.50, k);
+      hero.y = lerp(-62, -78, k);
       hero.torsoTwist = -24;
       hero.aura = 1;
       enemy.x = 0.81;
       fx.qiPillar = k;
       fx.windRings = 1;
-      cam.scale = lerp(1.24, 1.44, k);
+      cam.scale = lerp(1.10, 1.16, k);
       cam.x = 24;
-      cam.y = -68;
-      cam.rotDeg = -6;
+      cam.y = lerp(-96, -118, k);
+      cam.rotDeg = -5.5;
     } else if (t < 0.83) {
       // Cut 8: CLIMACTIC DUTCH METEOR CLEAVE + Sumi-e B&W Sakuga + Chromatic Invert + Hit-Stop!
       const k = seg(t, 0.66, 0.83);
       cam.angle = "dutch-impact";
       cam.bgMood = k < 0.30 ? "sumi-bw" : "dramatic-dark";
       hero.stripFrame = 3; // Crisp anime hit-stop freeze on Full Power Slash!
-      hero.x = lerp(0.52, 0.68, Math.min(1, k * 2.4));
-      hero.y = lerp(-148, 0, cameraEase("punch_in", Math.min(1, k * 2.6)));
+      hero.x = lerp(0.50, 0.68, Math.min(1, k * 2.4));
+      hero.y = lerp(-78, 0, cameraEase("punch_in", Math.min(1, k * 2.6)));
       hero.torsoTwist = 34;
       hero.weaponSwing = 1;
       hero.aura = 1;
@@ -829,15 +835,15 @@ export function evaluateCinemaState(action, elapsedMs, result = {}, { counterAct
       cam.bgMood = "sky-vortex";
       hero.stripFrame = k < 0.5 ? 2 : 3;
       hero.x = lerp(0.60, 0.54, k);
-      hero.y = lerp(-52, -190, k);
-      hero.rotDeg = lerp(0, 16, k);
-      hero.ghosts = [{ x: hero.x - 0.06, y: hero.y + 42, alpha: 0.48 }];
-      enemy.y = -170 - Math.sin(k * Math.PI) * 30;
-      enemy.rotDeg = lerp(-30, -56, k);
-      cam.y = -92;
-      cam.scale = 1.32;
-      cam.x = 40;
-      cam.rotDeg = 6;
+      hero.y = lerp(-42, -96, k);
+      hero.rotDeg = lerp(0, 12, k);
+      hero.ghosts = [{ x: hero.x - 0.06, y: hero.y + 32, alpha: 0.48 }];
+      enemy.y = -90 - Math.sin(k * Math.PI) * 24;
+      enemy.rotDeg = lerp(-30, -52, k);
+      cam.y = -102;
+      cam.scale = 1.14;
+      cam.x = 36;
+      cam.rotDeg = 5.5;
       fx.windRings = 1;
       fx.speedLines = 0.9;
     } else if (t < 0.56) {
@@ -845,20 +851,20 @@ export function evaluateCinemaState(action, elapsedMs, result = {}, { counterAct
       cam.angle = "split-clash";
       cam.bgMood = "sky-vortex";
       hero.stripFrame = 1;
-      hero.x = 0.54; hero.y = -190;
-      enemy.y = -170;
+      hero.x = 0.54; hero.y = -96;
+      enemy.y = -90;
       fx.splitClash = Math.sin(k * Math.PI);
-      cam.scale = 1.24;
+      cam.scale = 1.18;
     } else if (t < 0.78) {
       const k = cameraEase("punch_in", seg(t, 0.56, 0.78));
       cam.angle = "dutch-impact";
       cam.bgMood = k > 0.4 && k < 0.62 ? "sumi-bw" : "dramatic-dark";
       hero.stripFrame = k < 0.35 ? 2 : 3;
       hero.x = lerp(0.54, 0.66, k);
-      hero.y = lerp(-190, -14, k);
+      hero.y = lerp(-96, -14, k);
       hero.torsoTwist = 30;
       hero.weaponSwing = 1;
-      enemy.y = lerp(-170, 0, Math.min(1, k * 1.35));
+      enemy.y = lerp(-90, 0, Math.min(1, k * 1.35));
       enemy.x = lerp(0.76, 0.86, k);
       enemy.rotDeg = lerp(-56, 24, k);
       enemy.hitFlash = k > 0.38 ? 1 : 0;
@@ -907,27 +913,30 @@ export function evaluateCinemaState(action, elapsedMs, result = {}, { counterAct
       const k = smooth(seg(t, 0.18, 0.34));
       cam.angle = "low-hero-up";
       cam.bgMood = "dramatic-dark";
-      cam.footYRatio = 0.90;
-      cam.heroScale = 1.32;
-      cam.enemyScale = 0.76;
+      cam.footYRatio = 0.87;
+      cam.heroScale = 1.16;
+      cam.enemyScale = 0.78;
       hero.stripFrame = 1;
-      hero.crouch = 0.32 * k;
+      hero.crouch = 0.24 * k;
       hero.torsoTwist = -24 * k;
       hero.aura = 1;
-      cam.scale = lerp(1.24, 1.42, k);
-      cam.x = -76;
-      cam.rotDeg = -7;
+      cam.scale = lerp(1.12, 1.20, k);
+      cam.x = -70;
+      cam.y = -48;
+      cam.rotDeg = -6;
     } else if (t < 0.54) {
       const k = cameraEase("whip", seg(t, 0.34, 0.54));
       cam.angle = "sky-dive";
       cam.bgMood = "sky-vortex";
       hero.stripFrame = 2;
       hero.x = lerp(0.24, 0.64, k);
-      hero.y = -Math.sin(k * Math.PI) * 124;
+      hero.y = -Math.sin(k * Math.PI) * 78;
       hero.torsoTwist = lerp(-24, 32, k);
       hero.weaponSwing = k;
       hero.ghosts = [{ x: hero.x - 0.12, y: hero.y + 18, alpha: 0.5 }];
-      cam.x = lerp(-48, 64, k);
+      cam.scale = 1.14;
+      cam.x = lerp(-44, 54, k);
+      cam.y = -72 * Math.sin(k * Math.PI);
       cam.rotDeg = lerp(-5, 6, k);
       fx.windRings = 1;
       fx.speedLines = 1;
@@ -1098,14 +1107,15 @@ export function evaluateCinemaState(action, elapsedMs, result = {}, { counterAct
         const k = smooth(seg(ct, 0.22, 0.36));
         cam.angle = "low-hero-up";
         cam.bgMood = "dramatic-dark";
-        cam.footYRatio = 0.90;
-        cam.enemyScale = 1.3;
-        cam.heroScale = 0.76;
+        cam.footYRatio = 0.87;
+        cam.enemyScale = 1.15;
+        cam.heroScale = 0.78;
         enemy.stripFrame = 1;
         enemy.aura = 1;
-        cam.scale = lerp(1.26, 1.44, k);
-        cam.x = 86;
-        cam.rotDeg = 6.5;
+        cam.scale = lerp(1.12, 1.20, k);
+        cam.x = 76;
+        cam.y = -48;
+        cam.rotDeg = 6;
         fx.speedLines = 0.85;
       } else if (ct < 0.46) {
         const k = seg(ct, 0.36, 0.46);
@@ -1322,11 +1332,75 @@ export function drawCinemaAngleBackdrop(ctx, w, h, state, color, rivalColor, tim
   ctx.restore();
 }
 
+const HEAD_ANCHOR_CACHE = new WeakMap();
+
+/**
+ * Finds the exact (cx, cy) face center inside a trimmed cutout canvas using a dense upper-body
+ * column window (immune to wide protruding spears/glaives that shift the bounding-box midpoint!).
+ */
+function getPortraitHeadAnchor(portrait) {
+  if (!portrait) return { cx: 0.5, cy: 0.18 };
+  const cached = HEAD_ANCHOR_CACHE.get(portrait);
+  if (cached) return cached;
+  const pw = portrait.width || portrait.naturalWidth || 0;
+  const ph = portrait.height || portrait.naturalHeight || 0;
+  let res = { cx: 0.5, cy: 0.18 };
+  if (pw >= 16 && ph >= 16 && typeof portrait.getContext === "function") {
+    try {
+      const pctx = portrait.getContext("2d", { willReadFrequently: true });
+      const y0 = Math.floor(ph * 0.02);
+      const y1 = Math.max(y0 + 1, Math.floor(ph * 0.30));
+      const rows = y1 - y0;
+      const img = pctx.getImageData(0, y0, pw, rows).data;
+      const colMass = new Float32Array(pw);
+      const stepY = Math.max(1, Math.floor(rows / 48));
+      for (let y = 0; y < rows; y += stepY) {
+        const row = y * pw;
+        for (let x = 0; x < pw; x++) {
+          if (img[((row + x) << 2) + 3] > 60) colMass[x] += 1;
+        }
+      }
+      const win = Math.max(8, Math.round(pw * 0.22));
+      let sum = 0;
+      for (let x = 0; x < win && x < pw; x++) sum += colMass[x];
+      let bestSum = sum;
+      let bestX = Math.floor(win * 0.5);
+      for (let x = win; x < pw; x++) {
+        sum += colMass[x] - colMass[x - win];
+        if (sum > bestSum) {
+          bestSum = sum;
+          bestX = x - Math.floor(win * 0.5);
+        }
+      }
+      if (bestSum > 0) {
+        let topY = rows;
+        const xStart = Math.max(0, bestX - Math.floor(win * 0.4));
+        const xEnd = Math.min(pw - 1, bestX + Math.floor(win * 0.4));
+        for (let y = 0; y < rows; y += stepY) {
+          const row = y * pw;
+          let rowHits = 0;
+          for (let x = xStart; x <= xEnd; x++) if (img[((row + x) << 2) + 3] > 60) rowHits++;
+          if (rowHits >= 4) { topY = y; break; }
+        }
+        // Eyes sit ~8.5% of full body height below the crown of the head inside the dense head column!
+        const eyeY = topY < rows ? (y0 + topY) / ph + 0.085 : 0.145;
+        res = {
+          cx: Math.max(0.18, Math.min(0.82, bestX / pw)),
+          cy: Math.max(0.10, Math.min(0.18, eyeY)),
+        };
+      }
+    } catch { /* fallback to neutral upper center */ }
+  }
+  HEAD_ANCHOR_CACHE.set(portrait, res);
+  return res;
+}
+
 /**
  * Dramatic Anime Diagonal Split-Screen Face-Off Overlay (`cam.angle === "split-clash"`).
- * Draws BOTH fighters' zoomed eyes/faces on opposite diagonal halves divided by a blazing lightning crack!
+ * Draws BOTH fighters' zoomed eyes/faces centered squarely inside opposite diagonal halves,
+ * staring face-to-face across a blazing white-gold lightning crack!
  */
-export function drawSplitClashOverlay(ctx, w, h, state, heroPortrait, enemyPortrait, color, rivalColor, timeS) {
+export function drawSplitClashOverlay(ctx, w, h, state, heroPortrait, enemyPortrait, color, rivalColor, timeS, heroFace = 1, enemyFace = 1) {
   const alpha = state?.fx?.splitClash || 0;
   if (!ctx || alpha <= 0.04) return;
   const bandTop = h * 0.14;
@@ -1336,7 +1410,7 @@ export function drawSplitClashOverlay(ctx, w, h, state, heroPortrait, enemyPortr
   const midBot = w * 0.44;
   const push = Math.min(1, alpha * 1.4) * 14;
 
-  const drawHalf = (portrait, clipPts, isRight, accent) => {
+  const drawHalf = (portrait, clipPts, isRight, accent, faceSign) => {
     ctx.save();
     ctx.beginPath();
     ctx.moveTo(clipPts[0][0], clipPts[0][1]);
@@ -1354,14 +1428,18 @@ export function drawSplitClashOverlay(ctx, w, h, state, heroPortrait, enemyPortr
     if (portrait) {
       const pw = portrait.width || portrait.naturalWidth || 1;
       const ph = portrait.height || portrait.naturalHeight || 1;
-      // Aspect-preserving tight cover crop locked squarely onto the character's eyes & face (y ≈ 16%)!
-      const destW = w * 0.54;
-      const destH = bandH * 1.12;
-      const dx = isRight ? w * 0.48 - push : -w * 0.02 + push;
-      const dy = bandTop - bandH * 0.06;
-      const cropH = Math.min(ph * 0.55, pw * (destH / Math.max(1, destW)));
-      const sy = Math.max(0, Math.min(ph - cropH, ph * 0.16 - cropH * 0.44));
-      ctx.drawImage(portrait, 0, sy, pw, cropH, dx, dy, destW, destH);
+      const anchor = getPortraitHeadAnchor(portrait);
+      // Uniform aspect-preserving face & upper-bust zoom locked dead-center onto each fighter's eye line!
+      const scale = (bandH * 1.04) / Math.max(1, ph * 0.50);
+      const drawW = pw * scale;
+      const drawH = ph * scale;
+      const targetX = isRight ? w * 0.745 - push : w * 0.255 + push;
+      const targetY = bandTop + bandH * 0.38;
+      ctx.save();
+      ctx.translate(targetX, targetY);
+      if (faceSign < 0) ctx.scale(-1, 1);
+      ctx.drawImage(portrait, -anchor.cx * drawW, -anchor.cy * drawH, drawW, drawH);
+      ctx.restore();
     }
 
     // Diagonal speed lines inside each split panel
@@ -1380,8 +1458,8 @@ export function drawSplitClashOverlay(ctx, w, h, state, heroPortrait, enemyPortr
   ctx.fillStyle = "rgba(4, 8, 12, 0.88)";
   ctx.fillRect(0, bandTop - 8, w, bandH + 16);
 
-  drawHalf(heroPortrait, [[0, bandTop], [midTop - 6, bandTop], [midBot - 6, bandBot], [0, bandBot]], false, color);
-  drawHalf(enemyPortrait, [[midTop + 6, bandTop], [w, bandTop], [w, bandBot], [midBot + 6, bandBot]], true, rivalColor);
+  drawHalf(heroPortrait, [[0, bandTop], [midTop - 6, bandTop], [midBot - 6, bandBot], [0, bandBot]], false, color, heroFace);
+  drawHalf(enemyPortrait, [[midTop + 6, bandTop], [w, bandTop], [w, bandBot], [midBot + 6, bandBot]], true, rivalColor, enemyFace);
 
   // Blazing white-gold diagonal lightning seam dividing Hero & Rival!
   ctx.globalCompositeOperation = "lighter";

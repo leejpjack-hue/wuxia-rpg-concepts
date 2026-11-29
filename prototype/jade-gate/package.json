@@ -6,6 +6,7 @@
     "start": "python3 serve.py",
     "test": "node --test tests/*.test.js",
     "check": "node scripts/check.mjs",
-    "verify": "node scripts/verify-systemic.mjs"
+    "verify": "node scripts/verify-systemic.mjs",
+    "e2e": "node scripts/e2e-playwright.mjs"
   }
 }

@@ -304,6 +304,10 @@ test("PROPERTY: 10 FPS (5 sprites / 0.5s) combat & chibi strip selectors + valle
   assert.equal(facingSignFor("warden", "left"), 1, "Ashen Warden naturally faces left -> no flip on right side!");
   assert.equal(facingSignFor("guan-yu", "left", { strip: true }), -1, "Right-facing 5-frame strip flips on right side to face left!");
   assert.equal(facingSignFor("zhao-yun", "right", { strip: true }), 1, "Right-facing 5-frame strip keeps +1 on left side to face right!");
+  // Encounter slot ids like "vanguard-0" must NEVER leak as 404 image filenames!
+  assert.equal(isekaiPortraitPath({ id: "vanguard-0", kind: "bandit", isekaiArt: "assets/isekai/bandit.jpg" }), "assets/isekai/bandit.jpg");
+  assert.equal(isekaiPortraitPath({ id: "vanguard-0", art: "guard-sprite" }), "assets/isekai/guard.jpg");
+  assert.equal(isekaiPortraitPath({ id: "vanguard-field-3" }), "assets/isekai/guard.jpg");
 });
 
 test("PROPERTY: fight-motion-kit cameraEase, micro-frames, cuts & phase vars stay finite for 1,000 random samples", () => {
