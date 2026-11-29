@@ -199,44 +199,47 @@
   filter: drop-shadow(0 6px 14px #000a) drop-shadow(0 0 10px color-mix(in srgb, var(--fighter-color, #7cf5e2) 35%, transparent));
 }
 
-/* ─── Issue #179: Live Face-to-Face 60fps Card Mode Battle Stage + Tiered Action Deck ─── */
+/* ─── Issue #179 / Systemic Fix: Clean 2-Row Face-to-Face Battle Stage (Zero Overlap, Zero Duplicate Portraits) ─── */
 .duel-stage-canvas {
   display: none;
-  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1;
   pointer-events: none;
 }
 .duel-table.duel-live-stage {
-  min-height: 410px;
-  grid-template-columns: minmax(0, 260px) 1fr minmax(0, 260px);
-  align-items: end;
-  padding: 18px 20px 16px;
+  grid-template-columns: minmax(0, 1fr) 110px minmax(0, 1fr);
+  grid-template-rows: 310px auto;
+  align-items: stretch;
+  gap: 12px 16px;
+  padding: 14px 18px 16px;
   border-color: #6b8882;
-  background: linear-gradient(180deg, #0b161a99 0%, #09131580 58%, #071012ee 100%), var(--arena-image, url('assets/arena.png')) center/cover;
+  background: linear-gradient(180deg, #0b161a78 0%, #09131566 62%, #071012ee 100%), var(--arena-image, url('assets/arena.png')) center/cover;
 }
-.duel-table.duel-live-stage .duel-stage-canvas { display: block; }
+.duel-table.duel-live-stage .duel-stage-canvas {
+  display: block;
+  grid-row: 1;
+  grid-column: 1 / -1;
+  position: relative;
+  width: 100%;
+  height: 310px;
+  z-index: 1;
+  border-radius: 8px;
+}
+.duel-table.duel-live-stage #hero-card { grid-row: 2; grid-column: 1; }
+.duel-table.duel-live-stage .duel-versus { grid-row: 2; grid-column: 2; align-self: center; gap: 4px; }
+.duel-table.duel-live-stage #enemy-card { grid-row: 2; grid-column: 3; }
 .duel-table.duel-live-stage .fighter-card {
   position: relative; z-index: 2;
-  background: rgba(15, 27, 29, 0.84);
+  background: rgba(15, 27, 29, 0.88);
   backdrop-filter: blur(8px);
   border-radius: 10px;
 }
 .duel-table.duel-live-stage .fighter-card.rival {
-  background: rgba(34, 22, 24, 0.84);
+  background: rgba(34, 22, 24, 0.88);
 }
-.duel-table.duel-live-stage .fighter-art {
-  height: 74px;
-  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--fighter-color, #7cf5e2) 32%, transparent), #0c171a88);
-}
-.duel-table.duel-live-stage .fighter-art img.isekai-cutout {
-  object-fit: cover !important;
-  object-position: 50% 16% !important;
-}
-.duel-table.duel-live-stage .fighter-info { padding: 8px 12px 10px; }
-.duel-table.duel-live-stage .fighter-info h2 { font-size: 18px; margin-bottom: 6px; }
-.duel-table.duel-live-stage .duel-versus {
-  position: relative; z-index: 2; align-self: start; padding-top: 8px; gap: 4px;
-}
-.duel-table.duel-live-stage .duel-versus b { font-size: 38px; }
+/* In live stage mode, full animated fighters shine on #duel-stage-canvas (Row 1); hide duplicate card portrait box! */
+.duel-table.duel-live-stage .fighter-art { display: none; }
+.duel-table.duel-live-stage .fighter-info { padding: 10px 14px 12px; }
+.duel-table.duel-live-stage .fighter-info h2 { font-size: 19px; margin-bottom: 6px; }
+.duel-table.duel-live-stage .duel-versus b { font-size: 36px; }
 
 /* Tiered 12-Action Deck Visual Indicators & Flow-Ready / Tactical-Recommend Glow */
 .duel-actions button { position: relative; transition: transform .16s ease, border-color .2s ease, box-shadow .2s ease; }
@@ -270,9 +273,9 @@
 }
 @media (max-width: 700px) {
   .duel-table.duel-live-stage {
-    min-height: 330px;
+    grid-template-rows: 220px auto;
     grid-template-columns: minmax(0, 1fr) 54px minmax(0, 1fr);
-    padding: 12px 10px;
+    padding: 10px 8px;
   }
-  .duel-table.duel-live-stage .fighter-art { height: 54px; }
+  .duel-table.duel-live-stage .duel-stage-canvas { height: 220px; }
 }

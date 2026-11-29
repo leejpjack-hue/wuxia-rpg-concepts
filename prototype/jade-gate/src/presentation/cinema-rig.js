@@ -53,9 +53,10 @@ function basePose(x) {
  * Given an action, elapsed milliseconds, and combat result, computes exact camera,
  * hero rig, enemy rig, and canvas FX state with zero side effects (fully property-testable!).
  */
-export function evaluateCinemaState(action, elapsedMs, result = {}, { counterActive = false, counterElapsedMs = 0, counterSpecial = false } = {}) {
+export function evaluateCinemaState(action, elapsedMs, result = {}, { counterActive = false, counterElapsedMs = 0, counterSpecial = false, replyAtMs = null } = {}) {
   const sb = storyboardFor(action);
-  const t = clamp01(elapsedMs / Math.max(1, sb.durationMs));
+  const heroElapsed = counterActive && Number.isFinite(replyAtMs) ? Math.min(elapsedMs, replyAtMs) : elapsedMs;
+  const t = clamp01(heroElapsed / Math.max(1, sb.durationMs));
   const cam = { x: 0, y: 0, scale: 1.04, rotDeg: 0, invert: false, flash: 0, shake: 0 };
   const hero = basePose(0.24);
   const enemy = basePose(0.76);
@@ -642,29 +643,42 @@ export function evaluateCinemaState(action, elapsedMs, result = {}, { counterAct
     }
   }
 
-  // ── RIVAL COUNTER / RIVAL SPECIAL OVERLAY PHASE ──
+  // ── RIVAL COUNTER / RIVAL SPECIAL OVERLAY PHASE (C⁰ continuous handoff from hero phase!) ──
   if (counterActive && counterElapsedMs >= 0) {
     const csb = storyboardFor(counterSpecial ? "counter-special" : "counter");
     const ct = clamp01(counterElapsedMs / Math.max(1, csb.durationMs));
-    hero.x = 0.24; hero.y = 0; hero.rotDeg = 0; hero.alpha = 1; hero.ghosts = [];
-    enemy.x = 0.76; enemy.y = 0; enemy.rotDeg = 0; enemy.alpha = 1; enemy.ghosts = [];
+    // Capture exact handoff pose at replyAtMs so Hero & Enemy ease smoothly back to base stance with ZERO teleport!
+    const hx0 = hero.x, hy0 = hero.y, hRot0 = hero.rotDeg;
+    const ex0 = enemy.x, ey0 = enemy.y, eRot0 = enemy.rotDeg;
+    const resetK = smooth(seg(ct, 0, counterSpecial ? 0.10 : 0.16));
+
+    hero.x = lerp(hx0, 0.24, resetK);
+    hero.y = lerp(hy0, 0, resetK);
+    hero.rotDeg = lerp(hRot0, 0, resetK);
+    hero.alpha = 1;
+    hero.ghosts = [];
+    enemy.x = lerp(ex0, 0.76, resetK);
+    enemy.y = lerp(ey0, 0, resetK);
+    enemy.rotDeg = lerp(eRot0, 0, resetK);
+    enemy.alpha = 1;
+    enemy.ghosts = [];
     fx.cutinAlpha = 0; fx.slashActive = 0; fx.impactBurst = 0; fx.qiPillar = 0; fx.teaMist = 0;
     fx.sakugaBw = false; fx.shieldShatter = 0; fx.decoyBurst = 0;
 
     if (counterSpecial && ct < 0.38) {
-      const k = smooth(seg(ct, 0, 0.38));
+      const k = smooth(seg(ct, 0.08, 0.38));
       enemy.aura = k;
       enemy.crouch = 0.22 * k;
       cam.scale = lerp(1.04, 1.5, k);
       cam.x = 105 * k;
       cam.rotDeg = 4.5 * k;
-      fx.cutinAlpha = Math.sin(seg(ct, 0.05, 0.36) * Math.PI);
+      fx.cutinAlpha = Math.sin(seg(ct, 0.08, 0.36) * Math.PI);
       fx.cutinSide = -1;
       fx.speedLines = 0.85 * k;
-    } else {
-      const dashStart = counterSpecial ? 0.38 : 0.12;
-      const impactStart = counterSpecial ? 0.56 : 0.42;
-      const settleStart = counterSpecial ? 0.78 : 0.72;
+    } else if (ct >= (counterSpecial ? 0.38 : 0.16)) {
+      const dashStart = counterSpecial ? 0.38 : 0.16;
+      const impactStart = counterSpecial ? 0.56 : 0.44;
+      const settleStart = counterSpecial ? 0.78 : 0.74;
       if (ct < impactStart) {
         const k = cameraEase("whip", seg(ct, dashStart, impactStart));
         enemy.x = lerp(0.76, 0.38, k);
@@ -795,7 +809,7 @@ export function drawArticulatedFighter(ctx, sprite, pose, {
     ctx.restore();
   }
 
-  // 3. Draw articulated 4-band puppet (anchored at feet!)
+  // 3. Draw whole-sprite continuous C¹ anime squash-stretch + pivot tilt + dynamic shear (ZERO horizontal seam tearing!)
   ctx.translate(cx, footY + (pose.y || 0));
   ctx.rotate(rootRot);
   ctx.scale(faceSign, 1);
@@ -810,40 +824,19 @@ export function drawArticulatedFighter(ctx, sprite, pose, {
     ctx.filter = `drop-shadow(0 8px 12px rgba(0,0,0,0.65))`;
   }
 
-  // Helper to blit a vertical band [y0..y1] of the sprite canvas cleanly
-  const drawBand = (v0, v1, extraDx = 0, extraDy = 0, rot = 0, sx = 1, sy = 1) => {
-    const sy0 = Math.floor(sh * v0);
-    const sy1 = Math.ceil(sh * v1);
-    const bandH = Math.max(1, sy1 - sy0);
-    const destY0 = -dh + dh * v0;
-    const destH = dh * (v1 - v0);
-    const pivotY = destY0 + destH;
-    ctx.save();
-    ctx.translate(extraDx, pivotY + extraDy);
-    ctx.rotate(rot);
-    ctx.scale(sx, sy);
-    ctx.drawImage(sprite, 0, sy0, sw, bandH, -dw * 0.5, -destH, dw, destH);
-    ctx.restore();
-  };
+  const crouch = pose.crouch || 0;
+  const twist = pose.torsoTwist || 0;
+  const breathSy = 1 + breath * 0.022 - crouch * 0.15;
+  const breathSx = 1 - breath * 0.012 + crouch * 0.11;
+  const tiltRad = ((twist * 0.42) * Math.PI) / 180 + sway * 0.014;
+  // Horizontal shear leans the upper body & weapon smoothly forward/back without slicing lineart!
+  const shearX = Math.max(-0.26, Math.min(0.26, -twist * 0.0065));
 
-  // Band 4 (Bottom): Legs & boots — squashes slightly during crouch/breathing
-  const legSy = 1 - (pose.crouch || 0) * 0.25 + breath * 0.01;
-  const legSx = 1 + (pose.crouch || 0) * 0.12;
-  drawBand(0.57, 1.0, 0, 0, 0, legSx, legSy);
-
-  // Band 3 (Waist / Coat Tails): sways gently with wind/momentum
-  const waistDy = crouchPx * 0.7 - breath * 2.5;
-  drawBand(0.43, 0.61, sway * 1.8, waistDy, torsoAngle * 0.45, 1 + Math.abs(pose.torsoTwist || 0) * 0.002, 1);
-
-  // Band 2 (Upper Torso & Arms): breathes, coils back on windup, snaps forward on strike
-  const torsoDy = crouchPx - breath * 4.5;
-  const torsoDx = Math.sin(torsoAngle) * dh * 0.09;
-  drawBand(0.24, 0.47, torsoDx, torsoDy, torsoAngle, 1, 1);
-
-  // Band 1 (Head & Flowing Hair): locks eyes onto rival, subtle hair flutter
-  const headDy = crouchPx - breath * 5.2;
-  const headDx = Math.sin(torsoAngle) * dh * 0.16;
-  drawBand(0.0, 0.28, headDx, headDy, headAngle, 1, 1);
+  ctx.save();
+  ctx.rotate(tiltRad);
+  ctx.transform(breathSx, 0, shearX, breathSy, 0, 0);
+  ctx.drawImage(sprite, -dw * 0.5, -dh, dw, dh);
+  ctx.restore();
 
   // 4. Active Weapon Glow Arc during strike swing
   if (!isGhost && (pose.weaponSwing || 0) > 0.05) {

@@ -62,7 +62,9 @@ export class RoamView {
     this.qMode = true;
     this._lastMoveTap = { dir: null, at: 0 };
     this.terrain = this.$("roam-terrain")?.getContext("2d");
+    this.actorsCtx = this.$("roam-actors")?.getContext("2d");
     this.context = this.$("roam-effects")?.getContext("2d");
+    this.followerMoving = new Map();
     this.sprites = new Map();
     this.followers = new Map();
     this.roamImages = new Map();
@@ -592,12 +594,14 @@ export class RoamView {
     }
     for (const follower of g.roam.followers || []) {
       const node = this.followers.get(follower.id);
+      const moved = this.followerMoved(follower);
+      this.followerMoving.set(follower.id, moved);
       if (!node) continue;
       this.place(node, follower.x, follower.y, cam);
       node.style.setProperty("--face", g.p.dx < 0 ? "-1" : "1");
       node.style.opacity = g.roam.sneaking ? 0.5 : 0.92;
       // Followers stay still sprites unless ${id}-sheet exists in the manifest.
-      this.applyActorSheet(node, follower.id, this.followerMoved(follower));
+      this.applyActorSheet(node, follower.id, moved);
     }
     this.drawEffects(g, cam);
     for (const enemy of g.roam.field) {
@@ -655,18 +659,20 @@ export class RoamView {
       }
     }
     // Per-act ambient drifting bamboo leaves / petals / embers + Qinggong footstep dust
+    const actorLayer = this.actorsCtx || c;
+    if (this.actorsCtx) this.actorsCtx.clearRect(0, 0, VIEWPORT.width, VIEWPORT.height);
     if (isBrowserRuntime()) {
       drawAmbientActParticles(c, VIEWPORT.width, VIEWPORT.height, this.session.act?.id || "jade-gate", this.animTime);
     }
-    drawRoamDustAndStreaks(c, g.roam, to);
+    drawRoamDustAndStreaks(actorLayer, g.roam, to);
 
-    // Cute Q-Mode (Chibi Doll) depth-sorted 60fps Canvas actors + Qinggong sprint afterimages!
+    // Cute Q-Mode (Chibi Doll) depth-sorted 60fps Canvas actors on mid-ground #roam-actors (below weather overlay)!
     if (isBrowserRuntime() && this.qMode) {
       // Sprint speed-afterimages behind the lead chibi doll
       for (const ghost of g.roam.afterimages || []) {
         const gp = to(ghost.x, ghost.y);
         const ratio = Math.max(0, ghost.life / Math.max(0.01, ghost.maxLife || 0.26));
-        drawChibiDoll(c, g.p, {
+        drawChibiDoll(actorLayer, g.p, {
           x: gp.x, y: gp.y, sizePx: 118, moveDir: ghost.dx || 1,
           moving: true, sprinting: true, timeS: this.animTime,
           color: ghost.color || g.p.color || "#7cf5e2",
@@ -688,22 +694,23 @@ export class RoamView {
         if (pt.x < -110 || pt.x > VIEWPORT.width + 110 || pt.y < -120 || pt.y > VIEWPORT.height + 140) continue;
         if (item.kind === "hero") {
           const heroMeta = heroById(g.p.id) || g.p;
-          drawChibiDoll(c, heroMeta, {
+          drawChibiDoll(actorLayer, heroMeta, {
             x: pt.x, y: pt.y, sizePx: 118, moveDir: g.p.dx < 0 ? -1 : 1,
             moving: !!g.p.moving, sprinting: !!g.roam.sprinting, sneaking: !!g.roam.sneaking,
             timeS: this.animTime, color: heroMeta?.isekai?.auraColor || g.p.color || "#7cf5e2",
           });
         } else if (item.kind === "follower") {
           const fMeta = heroById(item.actor.id) || item.actor;
-          drawChibiDoll(c, fMeta, {
+          const fMoving = !!this.followerMoving.get(item.actor.id);
+          drawChibiDoll(actorLayer, fMeta, {
             x: pt.x, y: pt.y, sizePx: 98, moveDir: g.p.dx < 0 ? -1 : 1,
-            moving: !!g.p.moving, sprinting: !!g.roam.sprinting, sneaking: !!g.roam.sneaking,
+            moving: fMoving, sprinting: fMoving && !!g.roam.sprinting, sneaking: !!g.roam.sneaking,
             timeS: this.animTime, phaseOffset: (item.idx + 1) * 1.1,
             color: fMeta?.isekai?.auraColor || fMeta?.color || "#7cf5e2", alpha: 0.94,
           });
         } else {
           const enemy = item.actor;
-          drawChibiDoll(c, enemy, {
+          drawChibiDoll(actorLayer, enemy, {
             x: pt.x, y: pt.y, sizePx: enemy.boss ? 124 : 104,
             moveDir: enemy.dx != null ? enemy.dx : (g.p.x < enemy.x ? -1 : 1),
             moving: !!enemy.moving, sprinting: false, sneaking: false,

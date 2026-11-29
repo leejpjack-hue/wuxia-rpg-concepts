@@ -117,7 +117,8 @@
   .dpad { grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 44px); }
 }
 
-#roam-terrain, #roam-effects { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+#roam-terrain, #roam-actors, #roam-effects { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+#roam-actors { z-index:450; }
 #roam-effects { z-index:4000; }
 .roam-actions { text-align:center; }
 .roam-actions button { margin:4px; padding:12px 15px; }

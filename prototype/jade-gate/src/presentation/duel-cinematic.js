@@ -41,9 +41,9 @@ export const CUTS = {
   guard:     [["prepare", 0], ["strike", 280], ["impact", 660], ["reply", 1040], ["end", 1400]],
   tea:       [["prepare", 0], ["strike", 360], ["impact", 900], ["reply", 1360], ["end", 1800]],
   awaken:    [["prepare", 0], ["focus", 220], ["strike", 780], ["impact", 1220], ["reply", 1620], ["end", 2000]],
-  burst:     [["prepare", 0], ["strike", 300], ["impact", 1180], ["reply", 1680], ["end", 2200]],
+  burst:     [["prepare", 0], ["strike", 300], ["impact", 1400], ["reply", 1680], ["end", 2200]],
   mirage:    [["prepare", 0], ["strike", 640], ["impact", 1320], ["reply", 1880], ["end", 2400]],
-  parry:     [["prepare", 0], ["focus", 360], ["strike", 1120], ["impact", 1560], ["reply", 2080], ["end", 2600]],
+  parry:     [["prepare", 0], ["focus", 360], ["strike", 1120], ["impact", 1760], ["reply", 2080], ["end", 2600]],
   breaker:   [["prepare", 0], ["focus", 320], ["strike", 980], ["impact", 1480], ["reply", 2140], ["end", 2700]],
   aerial:    [["prepare", 0], ["focus", 280], ["strike", 1080], ["impact", 1620], ["reply", 2220], ["end", 2800]],
   special:   [["prepare", 0], ["focus", 260], ["strike", 1120], ["impact", 1660], ["reply", 2360], ["end", 3000]],
@@ -88,6 +88,7 @@ export const cutFor = (action, reduced) =>
     : action === "mirage" ? CUTS.mirage
     : action === "guard" ? CUTS.guard
     : action === "tea" ? CUTS.tea
+    : action === "assist" ? CUTS.assist
     : CUTS.strike;
 
 /** A cancellable presentation timeline. Damage is committed only after the final frame. */
@@ -322,6 +323,7 @@ export class DuelCinematic {
         counterActive,
         counterElapsedMs,
         counterSpecial,
+        replyAtMs,
       });
 
       const w = stageCanvas.width || 1280;
