@@ -19,6 +19,8 @@ import {
 } from "../platform/isekai-sprite.js";
 import {
   evaluateCinemaState,
+  drawCinemaAngleBackdrop,
+  drawSplitClashOverlay,
   drawArticulatedFighter,
   drawCinemaFxLayer,
   drawAmbientActParticles,
@@ -35,31 +37,32 @@ const stillSrc = (fighterOrId) => {
 };
 
 /**
- * Film cuts: ordered [beat, atMs] pairs spanning 1.4s–4.8s per Issue #179 cinema pacing.
+ * Film cuts: ordered [beat, atMs] pairs aligned pixel-perfectly to our multi-angle
+ * 1.4s–6.4s award-winning fight-anime storyboards in `cinema-rig.js`.
  * Only the closing `end` beat completes the film and commits domain damage.
  */
 export const CUTS = {
   still:     [["prepare", 0], ["strike", 0], ["impact", 60], ["reply", 120], ["end", 220]],
-  strike:    [["prepare", 0], ["strike", 320], ["impact", 680], ["reply", 1120], ["end", 1500]],
-  guard:     [["prepare", 0], ["strike", 280], ["impact", 660], ["reply", 1040], ["end", 1400]],
-  tea:       [["prepare", 0], ["strike", 360], ["impact", 900], ["reply", 1360], ["end", 1800]],
-  awaken:    [["prepare", 0], ["focus", 220], ["strike", 780], ["impact", 1220], ["reply", 1620], ["end", 2000]],
-  burst:     [["prepare", 0], ["strike", 300], ["impact", 1400], ["reply", 1680], ["end", 2200]],
-  mirage:    [["prepare", 0], ["strike", 640], ["impact", 1320], ["reply", 1880], ["end", 2400]],
-  parry:     [["prepare", 0], ["focus", 360], ["strike", 1120], ["impact", 1760], ["reply", 2080], ["end", 2600]],
-  breaker:   [["prepare", 0], ["focus", 320], ["strike", 980], ["impact", 1480], ["reply", 2140], ["end", 2700]],
-  aerial:    [["prepare", 0], ["focus", 280], ["strike", 1080], ["impact", 1620], ["reply", 2220], ["end", 2800]],
-  special:   [["prepare", 0], ["focus", 260], ["strike", 1120], ["impact", 1660], ["reply", 2360], ["end", 3000]],
-  signature: [["prepare", 0], ["focus", 260], ["strike", 1320], ["impact", 2180], ["reply", 3050], ["end", 3800]],
-  ultimate:  [["prepare", 0], ["focus", 240], ["strike", 1820], ["impact", 3180], ["reply", 4080], ["end", 4800]],
-  assist:    [["prepare", 0], ["flash", 380], ["impact", 960], ["end", 1800]],
+  strike:    [["prepare", 0], ["strike", 380], ["impact", 760], ["reply", 1240], ["end", 1650]],
+  guard:     [["prepare", 0], ["strike", 280], ["impact", 660], ["reply", 1080], ["end", 1400]],
+  tea:       [["prepare", 0], ["strike", 360], ["impact", 900], ["reply", 1380], ["end", 1800]],
+  awaken:    [["prepare", 0], ["focus", 240], ["strike", 740], ["impact", 1320], ["reply", 2060], ["end", 2600]],
+  burst:     [["prepare", 0], ["strike", 520], ["impact", 2140], ["reply", 2560], ["end", 3200]],
+  mirage:    [["prepare", 0], ["strike", 760], ["impact", 2200], ["reply", 2780], ["end", 3400]],
+  parry:     [["prepare", 0], ["focus", 420], ["strike", 1560], ["impact", 2400], ["reply", 2820], ["end", 3400]],
+  breaker:   [["prepare", 0], ["focus", 260], ["strike", 1240], ["impact", 2160], ["reply", 2880], ["end", 3600]],
+  aerial:    [["prepare", 0], ["focus", 280], ["strike", 1680], ["impact", 2540], ["reply", 3040], ["end", 3800]],
+  special:   [["prepare", 0], ["focus", 260], ["strike", 1840], ["impact", 2520], ["reply", 3200], ["end", 4000]],
+  signature: [["prepare", 0], ["focus", 260], ["strike", 2020], ["impact", 3420], ["reply", 4100], ["end", 5000]],
+  ultimate:  [["prepare", 0], ["focus", 260], ["strike", 2320], ["impact", 4520], ["reply", 5400], ["end", 6400]],
+  assist:    [["prepare", 0], ["flash", 400], ["impact", 960], ["end", 2000]],
   intro:     [["open", 0], ["clash", 620], ["out", 1600], ["end", 1900]],
 };
 
-// Relative to the reply beat; enemy counters run 1.5s and enemy specials run 3.2s (preserving 900ms focus-to-counter charge spacing).
+// Relative to the reply beat; enemy counters run 1.65s and enemy specials run 4.0s with 6 camera cuts (900ms focus-to-counter spacing).
 export const COUNTER_CUTS = {
-  strike:  [["counter", 240], ["counter-impact", 680], ["end", 1500]],
-  special: [["counter-focus", 280], ["counter", 1180], ["counter-impact", 1760], ["end", 3200]],
+  strike:  [["counter", 260], ["counter-impact", 760], ["end", 1650]],
+  special: [["counter-focus", 940], ["counter", 1840], ["counter-impact", 2520], ["end", 4000]],
 };
 
 const rivalStyles = {
@@ -340,8 +343,12 @@ export class DuelCinematic {
       const w = stageCanvas.width || 1280;
       const h = stageCanvas.height || 720;
       ctx.clearRect(0, 0, w, h);
+      if (this.node.dataset) this.node.dataset.camAngle = state.cam.angle || "wide-establish";
 
-      // Apply smooth 60fps cinema camera (zoom, pan, dutch tilt, impact shake)
+      // 1. Camera-angle-specific painted anime backdrop (worm's-eye rays, sky vortex, speed floor, dramatic vignette)
+      drawCinemaAngleBackdrop(ctx, w, h, state, heroColor, rivalColor, timeS);
+
+      // Apply smooth 60fps multi-angle cinema camera (zoom, pan, dutch tilt, impact shake)
       const shakeX = state.cam.shake > 0.5 ? Math.sin(elapsedMs * 0.09) * state.cam.shake : 0;
       const shakeY = state.cam.shake > 0.5 ? Math.cos(elapsedMs * 0.11) * state.cam.shake * 0.65 : 0;
       ctx.save();
@@ -353,25 +360,25 @@ export class DuelCinematic {
       // Ambient per-act floating leaves / petals / embers
       drawAmbientActParticles(ctx, w, h, actId, timeS);
 
-      // Arena energy ground plane under both fighters
-      const footY = h * 0.83;
+      // Dynamic horizon & perspective foreground/background scale per camera angle!
+      const footY = h * (state.cam.footYRatio || 0.83);
       const heightPx = h * 0.64;
 
       const heroSprite = getCutoutCanvasSync(heroSrc);
       const enemySprite = getCutoutCanvasSync(enemySrc);
       const heroStrip = heroStripSrc ? getSpriteStripFramesSync(heroStripSrc, 5) : null;
       const enemyStrip = enemyStripSrc ? getSpriteStripFramesSync(enemyStripSrc, 5) : null;
-      const heroActive = !counterActive && action !== "guard" && action !== "tea";
-      const enemyActive = counterActive || (action === "parry" && state.t >= 0.22 && state.t < 0.58);
       const effectiveHeroFace = heroStrip ? heroStripFace : heroFace;
       const effectiveEnemyFace = enemyStrip ? enemyStripFace : enemyFace;
+      const heroScaleMul = state.cam.heroScale || 1;
+      const enemyScaleMul = state.cam.enemyScale || 1;
 
-      // Draw motion-smear afterimage ghosts first
+      // Draw motion-smear afterimage ghosts first (phase-locked pose — ZERO GIF looping!)
       if ((heroSprite || heroStrip) && state.hero.ghosts?.length) {
         for (const g of state.hero.ghosts) {
           drawArticulatedFighter(ctx, heroSprite, { ...state.hero, x: g.x, y: g.y ?? state.hero.y, alpha: g.alpha }, {
             cx: w * g.x, footY, heightPx, faceSign: effectiveHeroFace, color: heroColor, timeS, stance, isGhost: true,
-            stripFrames: heroStrip, activeCombat: heroActive,
+            stripFrames: heroStrip, scaleMul: heroScaleMul,
           });
         }
       }
@@ -379,25 +386,36 @@ export class DuelCinematic {
         for (const g of state.enemy.ghosts) {
           drawArticulatedFighter(ctx, enemySprite, { ...state.enemy, x: g.x, y: g.y ?? state.enemy.y, alpha: g.alpha }, {
             cx: w * g.x, footY, heightPx, faceSign: effectiveEnemyFace, color: rivalColor, timeS, stance: "jade", isGhost: true,
-            stripFrames: enemyStrip, activeCombat: enemyActive,
+            stripFrames: enemyStrip, scaleMul: enemyScaleMul,
           });
         }
       }
 
-      // Draw both articulated fighters face-to-face at 10 FPS (5 weapon/hand/leg sprites per 0.5s)!
-      if (enemySprite || enemyStrip) {
-        drawArticulatedFighter(ctx, enemySprite, state.enemy, {
-          cx: w * state.enemy.x, footY, heightPx, faceSign: effectiveEnemyFace, color: rivalColor, timeS, stance: "jade",
-          stripFrames: enemyStrip, activeCombat: enemyActive,
-        });
-      }
-      if (heroSprite || heroStrip) {
-        drawArticulatedFighter(ctx, heroSprite, state.hero, {
-          cx: w * state.hero.x, footY, heightPx, faceSign: effectiveHeroFace, color: heroColor, timeS, stance,
-          stripFrames: heroStrip, activeCombat: heroActive,
-        });
-      }
+      // Draw background fighter first, foreground fighter on top for true depth on low-angle cuts!
+      const heroInFront = heroScaleMul >= enemyScaleMul;
+      const drawEnemy = () => {
+        if (enemySprite || enemyStrip) {
+          drawArticulatedFighter(ctx, enemySprite, state.enemy, {
+            cx: w * state.enemy.x, footY, heightPx, faceSign: effectiveEnemyFace, color: rivalColor, timeS, stance: "jade",
+            stripFrames: enemyStrip, scaleMul: enemyScaleMul,
+          });
+        }
+      };
+      const drawHero = () => {
+        if (heroSprite || heroStrip) {
+          drawArticulatedFighter(ctx, heroSprite, state.hero, {
+            cx: w * state.hero.x, footY, heightPx, faceSign: effectiveHeroFace, color: heroColor, timeS, stance,
+            stripFrames: heroStrip, scaleMul: heroScaleMul,
+          });
+        }
+      };
+      if (heroInFront) { drawEnemy(); drawHero(); } else { drawHero(); drawEnemy(); }
       ctx.restore();
+
+      // 2. Dramatic Anime Diagonal Split-Screen Eyes Clash when `cam.angle === "split-clash"`!
+      if (state.fx.splitClash > 0.04) {
+        drawSplitClashOverlay(ctx, w, h, state, heroSprite, enemySprite, heroColor, rivalColor, timeS);
+      }
 
       // Overlay high-impact Canvas FX (slashes, starbursts, shield shatter, decoy petals, Qi pillar, B&W sakuga)
       if (fxCtx) {

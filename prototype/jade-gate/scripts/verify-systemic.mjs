@@ -736,6 +736,38 @@ function auditKinematicsAndSeamGeometry() {
     }
   }
 
+  // 3E. Anti-GIF-Loop & Multi-Angle Fight-Anime Invariants
+  for (let i = 0; i < 40; i++) {
+    const f = selectCombatStripFrame({ aura: 0.85, charged: 1, shield: 0.5 }, i * 0.1, { frameCount: 5 });
+    if (f !== 0) {
+      report("HIGH", "IDLE-GIF-WAVE", `Waiting fighter switched to strip frame ${f} at t=${(i * 0.1).toFixed(1)}s`, "Standing/waiting fighters must remain locked on Frame 0 so enemies don't wave hands like a GIF.", "src/presentation/cinema-rig.js");
+      break;
+    }
+  }
+  for (const singleStrike of ["attack", "technique", "breaker"]) {
+    const sb = CINEMA_STORYBOARDS[singleStrike];
+    let sawFlourish = false;
+    for (let ms = 0; ms <= sb.durationMs; ms += 32) {
+      const st = evaluateCinemaState(singleStrike, ms, { damage: 45, guardBroken: true });
+      const f = selectCombatStripFrame(st.hero, ms / 1000, { frameCount: 5 });
+      if (f === 4) sawFlourish = true;
+      else if (sawFlourish && f !== 0) {
+        report("HIGH", "SHOT-GIF-LOOP", `"${singleStrike}" looped back to pose ${f} after follow-through at ${ms}ms`, "Never loop combat strip inside a single strike shot.", "src/presentation/cinema-rig.js");
+        break;
+      }
+    }
+  }
+  for (const specialAction of ["technique", "signature", "ultimate", "aerial", "breaker", "mirage", "parry", "burst"]) {
+    const sb = CINEMA_STORYBOARDS[specialAction];
+    const angles = new Set();
+    for (let ms = 0; ms <= sb.durationMs; ms += 50) {
+      angles.add(evaluateCinemaState(specialAction, ms, { damage: 60, guardBroken: true }).cam.angle);
+    }
+    if (angles.size < 4) {
+      report("HIGH", "FLAT-CAMERA", `Special "${specialAction}" only uses ${angles.size} camera angle(s) (${[...angles].join(",")})`, "Award-winning anime specials must cut across >= 4 distinct camera angles.", "src/presentation/cinema-rig.js");
+    }
+  }
+
   // 3D. Verify whole-sprite continuous deformation (zero horizontal multi-band raster slicing in cinema-rig or chibi-doll!)
   const cinemaSrc = readFileSync(resolve(ROOT, "src/presentation/cinema-rig.js"), "utf8");
   const chibiSrc = readFileSync(resolve(ROOT, "src/presentation/chibi-doll.js"), "utf8");

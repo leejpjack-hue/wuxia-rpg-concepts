@@ -122,20 +122,22 @@ test("PROPERTY (Issue #179): Card Mode face-to-face orientation, 1.4s–4.8s Cin
     assert.equal(facingSignFor({ kind: leftRival }, "left"), 1, `${leftRival} faces left natively on enemy side`);
   }
 
-  // 2. Cinema storyboards span 1.4s–4.8s with real dynamic motion across all 12 actions + assist + counters.
+  // 2. Cinema storyboards span 1.4s–6.4s with multi-angle camera cuts & phase-locked non-looping poses.
   const rng = mulberry32(179179);
   const actions = Object.keys(CINEMA_STORYBOARDS);
   assert.ok(actions.length >= 15);
   for (const action of actions) {
     const sb = CINEMA_STORYBOARDS[action];
-    assert.ok(sb.durationMs >= 1400 && sb.durationMs <= 4800, `${action} duration ${sb.durationMs}ms must be 1.4s–4.8s`);
+    assert.ok(sb.durationMs >= 1400 && sb.durationMs <= 6400, `${action} duration ${sb.durationMs}ms must be 1.4s–6.4s`);
     let sawMotion = false;
-    for (let i = 0; i <= 12; i++) {
-      const ms = (i / 12) * sb.durationMs;
+    const anglesSeen = new Set();
+    for (let i = 0; i <= 24; i++) {
+      const ms = (i / 24) * sb.durationMs;
       const st = evaluateCinemaState(action, ms, { damage: 40, guardBroken: true, lethal: false });
       assert.ok(Number.isFinite(st.cam.scale) && st.cam.scale >= 1, `${action}@${ms}: cam.scale finite`);
       assert.ok(Number.isFinite(st.hero.x) && Number.isFinite(st.hero.y), `${action}@${ms}: hero pos finite`);
       assert.ok(Number.isFinite(st.enemy.x) && Number.isFinite(st.enemy.y), `${action}@${ms}: enemy pos finite`);
+      anglesSeen.add(st.cam.angle);
       if (
         Math.abs(st.hero.x - 0.24) > 0.02 ||
         Math.abs(st.hero.y) > 4 ||
@@ -149,15 +151,22 @@ test("PROPERTY (Issue #179): Card Mode face-to-face orientation, 1.4s–4.8s Cin
     if (action !== "counter" && action !== "counter-special") {
       assert.ok(sawMotion, `${action} must animate character motion (not static PNG)`);
     }
+    if (["technique", "signature", "ultimate", "aerial", "breaker", "mirage", "parry", "burst"].includes(action)) {
+      assert.ok(anglesSeen.size >= 4, `${action} must cut across >= 4 distinct anime camera angles (got ${[...anglesSeen].join(", ")})`);
+    }
   }
-  // Specific signature moments verified:
+  // Specific award-winning anime signature moments verified:
   const ultCutin = evaluateCinemaState("ultimate", 500, { damage: 120 });
   assert.ok(ultCutin.fx.cutinAlpha > 0.2, "ultimate displays anime eye-bar cut-in");
-  const aerialMid = evaluateCinemaState("aerial", 1200, { damage: 45 });
+  const ultSplit = evaluateCinemaState("ultimate", 2000, { damage: 120 });
+  assert.ok(ultSplit.cam.angle === "split-clash" && ultSplit.fx.splitClash > 0.2, "ultimate triggers diagonal split-screen eyes clash");
+  const ultDelayed = evaluateCinemaState("ultimate", 5850, { damage: 120 });
+  assert.ok(ultDelayed.cam.angle === "zanshin-aftermath" && ultDelayed.fx.delayedSlash > 0.1, "ultimate triggers delayed zanshin razor slash");
+  const aerialMid = evaluateCinemaState("aerial", 1300, { damage: 45 });
   assert.ok(aerialMid.enemy.y < -80, "aerial launches rival airborne");
-  const breakerImpact = evaluateCinemaState("breaker", 1700, { damage: 70, guardBroken: true });
+  const breakerImpact = evaluateCinemaState("breaker", 2200, { damage: 70, guardBroken: true });
   assert.ok(breakerImpact.fx.shieldShatter > 0.05, "breaker shatters guard shield");
-  const mirageDecoy = evaluateCinemaState("mirage", 1150, { damage: 30, evaded: true });
+  const mirageDecoy = evaluateCinemaState("mirage", 1350, { damage: 30, evaded: true });
   assert.ok(mirageDecoy.fx.decoyBurst > 0.1, "mirage triggers decoy burst");
 
   // 3. Q-Mode Chibi locomotion kinematics & Roam Qinggong Sprint physics
@@ -243,15 +252,29 @@ test("PROPERTY: 10 FPS (5 sprites / 0.5s) combat & chibi strip selectors + valle
     assert.ok(p && existsSync(p), `chibi walk strip exists: ${p}`);
   }
 
-  // 2. 10 FPS density: 5 distinct frames fire across 0.5s (every 100ms) for both combat & chibi walk!
-  const combatFrames = new Set();
+  // 2. Phase-locked combat poses (ZERO GIF hand-waving when waiting, ZERO wild looping in a shot!)
+  // Standing/waiting fighters ALWAYS hold calm guard Frame 0 even with heavy intent aura or charged state!
+  for (let i = 0; i < 50; i++) {
+    const t = i * 0.1;
+    assert.equal(selectCombatStripFrame({ aura: 0.9, charged: 1, crouch: 0.1 }, t, { frameCount: 5 }), 0, "waiting fighter must stay locked on calm guard Frame 0 (no GIF hand-waving)");
+  }
+  // Storyboard combat shots step explicitly through semantic poses 0..4 without looping back from Follow-Through (4) -> Windup (1)!
+  const attackFrames = new Set();
+  let sawFlourish = false;
+  for (let ms = 0; ms <= CINEMA_STORYBOARDS.attack.durationMs; ms += 30) {
+    const st = evaluateCinemaState("attack", ms, { damage: 25 });
+    const f = selectCombatStripFrame(st.hero, ms / 1000, { frameCount: 5 });
+    attackFrames.add(f);
+    if (f === 4) sawFlourish = true;
+    if (sawFlourish) assert.ok(f === 4 || f === 0, `single strike must NEVER loop back to frame ${f} after follow-through`);
+  }
+  assert.equal(attackFrames.size, 5, "single strike cleanly visits all 5 semantic poses (0,1,2,3,4) in order without looping");
+
+  // Chibi walking cycles all 5 distinct sprites per 0.5s (10 FPS)!
   const chibiFrames = new Set();
   for (let i = 0; i < 5; i++) {
-    const t = i * 0.1 + 0.01;
-    combatFrames.add(selectCombatStripFrame({ weaponSwing: 0.6 }, t, { frameCount: 5, fps: 10, active: true }));
-    chibiFrames.add(selectChibiWalkFrame({ moving: true, sprinting: false, timeS: t, frameCount: 5 }));
+    chibiFrames.add(selectChibiWalkFrame({ moving: true, sprinting: false, timeS: i * 0.1 + 0.01, frameCount: 5 }));
   }
-  assert.equal(combatFrames.size, 5, "combat animation must cycle all 5 distinct sprites per 0.5s (10 FPS)");
   assert.equal(chibiFrames.size, 5, "chibi walking must cycle all 5 distinct sprites per 0.5s (10 FPS)");
 
   // 3. Valley-cut strip slicer finds clean empty columns between 5 frames

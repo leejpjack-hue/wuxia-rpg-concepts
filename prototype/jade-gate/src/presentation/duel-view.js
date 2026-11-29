@@ -220,12 +220,13 @@ export class DuelView {
       const footY = h * 0.90;
       const heightPx = h * 0.80;
 
-      // Hero stands on LEFT facing RIGHT → (with 10 FPS combat strip idle/ready animation!)
+      // Hero stands on LEFT facing RIGHT → in calm poised guard (`stripFrame: 0`, ZERO GIF hand-waving!)
       if (heroSprite || heroStrip) {
         drawArticulatedFighter(ctx, heroSprite, {
-          x: 0.25, y: 0, crouch: stance === "gale" ? 0.08 : 0.02,
-          torsoTwist: stance === "gale" ? 7 : stance === "mirror" ? -5 : 2,
-          aura: d.charged ? 0.85 : 0.28,
+          x: 0.25, y: 0, stripFrame: 0,
+          crouch: stance === "gale" ? 0.06 : 0.01,
+          torsoTwist: stance === "gale" ? 5 : stance === "mirror" ? -4 : 1,
+          aura: d.charged ? 0.85 : 0.24,
           shield: stance === "mirror" ? 0.32 : 0,
           charged: d.charged ? 1 : 0,
         }, {
@@ -236,17 +237,17 @@ export class DuelView {
         });
       }
 
-      // Rival stands on RIGHT facing ← LEFT (with live intent telegraph aura & 10 FPS ready stance!)
+      // Rival stands on RIGHT facing ← LEFT in calm waiting guard (`stripFrame: 0`, ZERO weird hand twitching!)
       if (enemySprite || enemyStrip) {
         const intentAura = intent.special ? "special"
           : intent.kind === "heavy" ? "heavy"
           : intent.kind === "guard" ? "guard"
           : null;
         drawArticulatedFighter(ctx, enemySprite, {
-          x: 0.75, y: 0,
-          crouch: intent.kind === "heavy" ? 0.1 : 0.03,
-          torsoTwist: intent.kind === "heavy" ? 9 : intent.kind === "guard" ? -6 : 2,
-          aura: intentAura ? 0.7 : 0.2,
+          x: 0.75, y: 0, stripFrame: 0,
+          crouch: intent.kind === "heavy" ? 0.06 : 0.01,
+          torsoTwist: intent.kind === "heavy" ? 5 : intent.kind === "guard" ? -4 : 1,
+          aura: intentAura ? 0.65 : 0.18,
           shield: intent.kind === "guard" ? 0.65 : 0,
         }, {
           cx: w * 0.68, footY, heightPx,
