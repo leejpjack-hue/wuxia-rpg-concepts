@@ -8,10 +8,24 @@
  */
 import {
   chibiSpritePath,
+  chibiStripPath,
   isekaiPortraitPath,
   getCutoutCanvasSync,
+  getSpriteStripFramesSync,
   facingSignFor,
 } from "../platform/isekai-sprite.js";
+
+/**
+ * Pure deterministic 10 FPS (5 frames per 0.5s) chibi walk/sprint frame selector.
+ * Walking cycles at exact 10 FPS (`5 sprites / 0.5s`), Qinggong sprint at 14 FPS, sneaking at 6 FPS.
+ */
+export function selectChibiWalkFrame({ moving = false, sprinting = false, sneaking = false, timeS = 0, phaseOffset = 0, frameCount = 5 } = {}) {
+  const count = Math.max(1, frameCount | 0);
+  if (!moving) return 0;
+  const fps = sprinting ? 14 : sneaking ? 6 : 10;
+  const idx = Math.floor(Math.max(0, timeS + phaseOffset * 0.1) * fps);
+  return idx % count;
+}
 
 /**
  * Pure deterministic kinematics for Q-Mode Chibi locomotion (property-testable in Node!).
@@ -144,12 +158,20 @@ export function drawChibiDoll(ctx, actorRef, {
 } = {}) {
   if (!ctx) return;
   const stride = computeChibiStride({ moving, sprinting, sneaking, timeS, phaseOffset });
+  const chibiStripSrc = chibiStripPath(actorRef);
+  const chibiStripFrames = chibiStripSrc ? getSpriteStripFramesSync(chibiStripSrc, 5) : null;
+  const hasWalkStrip = Array.isArray(chibiStripFrames) && chibiStripFrames.length >= 2;
+  const walkFrameIdx = hasWalkStrip
+    ? selectChibiWalkFrame({ moving, sprinting, sneaking, timeS, phaseOffset, frameCount: chibiStripFrames.length })
+    : 0;
   const chibiSrc = chibiSpritePath(actorRef);
   const portraitSrc = isekaiPortraitPath(actorRef);
-  const chibiCanvas = chibiSrc ? getCutoutCanvasSync(chibiSrc) : null;
+  const chibiCanvas = hasWalkStrip ? chibiStripFrames[walkFrameIdx] : (chibiSrc ? getCutoutCanvasSync(chibiSrc) : null);
   const portraitCanvas = !chibiCanvas && portraitSrc ? getCutoutCanvasSync(portraitSrc) : null;
   const desiredDir = moveDir < 0 ? "left" : "right";
-  const faceSign = chibiCanvas
+  const faceSign = hasWalkStrip
+    ? facingSignFor(actorRef, desiredDir, { strip: true })
+    : chibiCanvas
     ? facingSignFor(actorRef, desiredDir, { chibi: true })
     : (moveDir < 0 ? -1 : 1);
 

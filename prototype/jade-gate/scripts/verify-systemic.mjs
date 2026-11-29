@@ -26,16 +26,23 @@ import { SaveStore } from "../src/platform/save-store.js";
 import {
   ENEMY_ISEKAI_IDS,
   CHIBI_ASSET_IDS,
+  COMBAT_STRIP_IDS,
+  CHIBI_STRIP_IDS,
+  CHARACTER_FACING,
   isekaiPortraitPath,
   chibiSpritePath,
+  combatStripPath,
+  chibiStripPath,
   facingSignFor,
+  keyStudioBackdropRGBA,
 } from "../src/platform/isekai-sprite.js";
 import {
   CINEMA_STORYBOARDS,
   evaluateCinemaState,
+  selectCombatStripFrame,
 } from "../src/presentation/cinema-rig.js";
 import { CUTS, COUNTER_CUTS, cutFor, DuelCinematic } from "../src/presentation/duel-cinematic.js";
-import { computeChibiStride } from "../src/presentation/chibi-doll.js";
+import { computeChibiStride, selectChibiWalkFrame } from "../src/presentation/chibi-doll.js";
 import { messages as JA } from "../src/locales/ja.js";
 import { memoryStorage, quickParty } from "../tests/helpers.js";
 
@@ -413,6 +420,58 @@ function auditAssets() {
     report("MEDIUM", "ASSET", `${chibiBright.length} chibi dolls have bright top-left corners`, chibiBright.join(", "), "assets/chibi/");
   }
 
+  // Check all 8 5-frame Combat Strips & 4 5-frame Chibi Walk Strips!
+  const stripGroups = [
+    ...COMBAT_STRIP_IDS.map((id) => ({ id, kind: "combat-strip", path: `assets/isekai-sprites/${id}-combat.jpg` })),
+    ...CHIBI_STRIP_IDS.map((id) => ({ id, kind: "chibi-strip", path: `assets/chibi-strips/${id}-walk.jpg` })),
+  ];
+  for (const item of stripGroups) {
+    const abs = resolve(ROOT, item.path);
+    if (!existsSync(abs)) {
+      report("CRITICAL", "ASSET", `Missing 5-frame strip: ${item.path}`, `${item.kind} ${item.id} missing`, item.path);
+      continue;
+    }
+    const info = parseJpegInfo(abs);
+    if (!info.valid) {
+      report("CRITICAL", "ASSET", `Invalid strip JPEG: ${item.path}`, "corrupt SOF", item.path);
+      continue;
+    }
+    if (info.aspect < 1.4) {
+      report("HIGH", "ASSET", `5-frame strip is not wide horizontal: ${item.path}`, `${info.width}x${info.height} (aspect ${info.aspect})`, item.path);
+    }
+    if (info.topLeftRGB && info.topLeftRGB.yApprox > 65) {
+      report("MEDIUM", "ASSET", `5-frame strip has non-slate studio corner: ${item.path}`, `Y≈${info.topLeftRGB.yApprox}`, item.path);
+    }
+  }
+
+  // Check ALL 53 isekai portraits have explicit visually verified entries in CHARACTER_FACING
+  for (const item of isekaiTargets) {
+    if (!(item.id in CHARACTER_FACING)) {
+      report("HIGH", "FACING", `Missing explicit CHARACTER_FACING entry for "${item.id}"`, `Add visually verified "left"|"right" entry in src/platform/isekai-sprite.js`, "src/platform/isekai-sprite.js");
+    }
+  }
+
+  // Check ink-barrier chroma-keyer preserves dark cel-shaded outlines & dark charcoal trousers/hair
+  const kw = 20, kh = 20;
+  const kData = new Uint8ClampedArray(kw * kh * 4);
+  for (let i = 0; i < kw * kh; i++) {
+    kData[i * 4] = 0x10; kData[i * 4 + 1] = 0x19; kData[i * 4 + 2] = 0x1b; kData[i * 4 + 3] = 255;
+  }
+  for (let y = 4; y <= 15; y++) {
+    for (let x = 4; x <= 15; x++) {
+      const o = (y * kw + x) * 4;
+      const border = x === 4 || x === 15 || y === 4 || y === 15;
+      kData[o] = border ? 0x09 : 0x1f;
+      kData[o + 1] = border ? 0x0c : 0x26;
+      kData[o + 2] = border ? 0x0e : 0x29;
+      kData[o + 3] = 255;
+    }
+  }
+  keyStudioBackdropRGBA(kData, kw, kh);
+  if (kData[3] !== 0 || kData[(10 * kw + 10) * 4 + 3] !== 255 || kData[(4 * kw + 10) * 4 + 3] !== 255) {
+    report("CRITICAL", "CHROMA-KEY", "keyStudioBackdropRGBA leaked through black ink outline into dark interior pants/hair!", "Dark clothing/hair became transparent.", "src/platform/isekai-sprite.js");
+  }
+
   // Check all 36 heroes + all DUEL_ENEMIES resolve to existing isekai files & valid chibi paths
   for (const [kind, def] of Object.entries(DUEL_ENEMIES)) {
     const p = isekaiPortraitPath({ kind, ...def });
@@ -421,7 +480,13 @@ function auditAssets() {
     }
   }
 
-  return { isekaiCount: isekaiTargets.length, chibiCount: CHIBI_ASSET_IDS.length, dimensions: Object.fromEntries(aspectCounts) };
+  return {
+    isekaiCount: isekaiTargets.length,
+    chibiCount: CHIBI_ASSET_IDS.length,
+    combatStripCount: COMBAT_STRIP_IDS.length,
+    chibiStripCount: CHIBI_STRIP_IDS.length,
+    dimensions: Object.fromEntries(aspectCounts),
+  };
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -533,6 +598,21 @@ function auditCssAndDom() {
       `In Card Mode .duel-live-stage, .fighter-card overlaps #duel-stage-canvas instead of sitting in a dedicated Row 2 below Row 1 stage`,
       `Separate Row 1 (#duel-stage-canvas) and Row 2 (#hero-card / .duel-versus / #enemy-card) via grid-template-rows.`,
       "duel.css",
+    );
+  }
+
+  // Check .film-cutin-img face focus (must NOT overflow vertically with height > 105% which clips off the character's head!)
+  const cinCss = cssText["cinematic.css"];
+  const cutinImgBlock = cinCss.match(/\.film-cutin-img\s*\{([^}]+)\}/)?.[1] || "";
+  const cutinH = Number(cutinImgBlock.match(/height\s*:\s*(\d+)%/)?.[1] || 0);
+  const cutinPosY = Number(cutinImgBlock.match(/object-position\s*:\s*[^;%]+%\s+(\d+)%/)?.[1] || 99);
+  if (cutinH === 0 || cutinH > 105 || cutinPosY < 6 || cutinPosY > 16) {
+    report(
+      "HIGH",
+      "CSS-CUTIN-FACE",
+      `Special attack .film-cutin-img crops body instead of face (height:${cutinH}%, object-position-y:${cutinPosY}%)`,
+      `Keep height <= 105% and object-position Y in 6%..16% so eye-bar cut-ins lock squarely on the character's face/eyes.`,
+      "cinematic.css",
     );
   }
 
