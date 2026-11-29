@@ -460,5 +460,5 @@ export const messages = {
   'Qinggong stamina': '軽功スタミナ',
   'Q-Doll: ON': 'Qドール: 入',
   'Q-Doll: OFF': 'Qドール: 切',
-  'Skip ⏭': 'スキップ ⏭',
+  'Skip ▸▸': 'スキップ ▸▸',
 };

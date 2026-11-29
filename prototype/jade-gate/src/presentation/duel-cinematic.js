@@ -195,7 +195,7 @@ export class DuelCinematic {
     this._cinemaCtx = null;
     this.node = document.createElement("div"); this.node.className = "strike-film"; this.node.hidden = true;
     this.node.setAttribute("aria-hidden", "true");
-    this.node.innerHTML = `<div class="film-camera"><div class="film-backdrop"></div><div class="film-mood"></div><div class="film-aura"></div><div class="film-floor"></div><img class="film-actor film-hero-ghost" alt="" aria-hidden="true"><img class="film-actor film-hero" alt=""><img class="film-actor film-enemy-ghost" alt="" aria-hidden="true"><img class="film-actor film-enemy" alt=""><canvas class="film-stage-canvas" width="1280" height="720" aria-hidden="true"></canvas><div class="film-trail"></div><div class="film-ring"></div><div class="film-sparks">✦</div></div><canvas class="film-fx-canvas" width="1280" height="720" aria-hidden="true"></canvas><div class="film-lines">${STREAKS}</div><div class="film-cut-fx"></div><div class="film-cutin" hidden><img class="film-cutin-img" alt=""><div class="film-cutin-copy"><small></small><b></b></div></div><div class="film-seal"></div><img class="film-action-art" alt="" hidden><div class="film-slash"></div><div class="film-flash"></div><div class="film-plate film-plate-hero"><small></small><b></b></div><div class="film-plate film-plate-enemy"><small></small><b></b></div><div class="film-bars"></div><div class="film-title"></div><div class="film-combo" hidden></div><div class="film-number"></div><div class="film-caption"></div><button type="button" class="film-skip-btn" hidden>Skip ⏭</button>`;
+    this.node.innerHTML = `<div class="film-camera"><div class="film-backdrop"></div><div class="film-mood"></div><div class="film-aura"></div><div class="film-floor"></div><img class="film-actor film-hero-ghost" alt="" aria-hidden="true"><img class="film-actor film-hero" alt=""><img class="film-actor film-enemy-ghost" alt="" aria-hidden="true"><img class="film-actor film-enemy" alt=""><canvas class="film-stage-canvas" width="1280" height="720" aria-hidden="true"></canvas><div class="film-trail"></div><div class="film-ring"></div><div class="film-sparks">✦</div></div><canvas class="film-fx-canvas" width="1280" height="720" aria-hidden="true"></canvas><div class="film-lines">${STREAKS}</div><div class="film-cut-fx"></div><div class="film-cutin" hidden><img class="film-cutin-img" alt=""><div class="film-cutin-copy"><small></small><b></b></div></div><div class="film-seal"></div><img class="film-action-art" alt="" hidden><div class="film-slash"></div><div class="film-flash"></div><div class="film-plate film-plate-hero"><small></small><b></b></div><div class="film-plate film-plate-enemy"><small></small><b></b></div><div class="film-bars"></div><div class="film-title"></div><div class="film-combo" hidden></div><div class="film-number"></div><div class="film-caption"></div><button type="button" class="film-skip-btn" hidden>Skip ▸▸</button>`;
     const skipBtn = this.node.querySelector?.(".film-skip-btn");
     if (skipBtn) {
       skipBtn.onclick = (e) => {
@@ -414,7 +414,7 @@ export class DuelCinematic {
 
       // 2. Dramatic Anime Diagonal Split-Screen Eyes Clash when `cam.angle === "split-clash"`!
       if (state.fx.splitClash > 0.04) {
-        drawSplitClashOverlay(ctx, w, h, state, heroSprite, enemySprite, heroColor, rivalColor, timeS);
+        drawSplitClashOverlay(ctx, w, h, state, heroSprite, enemySprite, heroColor, rivalColor, timeS, heroFace, enemyFace);
       }
 
       // Overlay high-impact Canvas FX (slashes, starbursts, shield shatter, decoy petals, Qi pillar, B&W sakuga)
@@ -430,7 +430,7 @@ export class DuelCinematic {
         if (showCutin) {
           const isEnemyCutin = state.fx.cutinSide < 0;
           const targetSrc = isEnemyCutin ? enemySrc : heroSrc;
-          if (cutinImg.getAttribute("src") !== targetSrc) cutinImg.src = targetSrc;
+          if (targetSrc) applyIsekaiCutoutToImg(cutinImg, targetSrc);
           cutinEl.style.opacity = String(Math.min(1, state.fx.cutinAlpha * 1.35));
           cutinEl.dataset.side = isEnemyCutin ? "enemy" : "hero";
           if (cutinSmall) cutinSmall.textContent = this.t(isEnemyCutin ? enemy.title : (hero.isekai?.isekaiClass || hero.title));
@@ -536,7 +536,7 @@ export class DuelCinematic {
     const skipBtn = node.querySelector?.(".film-skip-btn");
     if (skipBtn && isBrowserRuntime() && !reduced && totalMs >= 2000) {
       skipBtn.hidden = false;
-      skipBtn.textContent = this.t("Skip ⏭");
+      skipBtn.textContent = this.t("Skip ▸▸");
     }
 
     if (!reduced) {

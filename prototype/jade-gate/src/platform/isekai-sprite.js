@@ -173,13 +173,22 @@ export const CHIBI_FACING = Object.freeze({
 export function isekaiAssetIdFor(ref) {
   if (!ref) return null;
   if (typeof ref === "object") {
-    if (ref.isekaiArt && ref.id) return ref.id;
     // Prefer distinct enemy archetype kind when dedicated 17–18 isekai art exists (bandit, pugilist, ashen-priest, gate-shield, halberdier).
     if (ref.kind && ENEMY_ISEKAI_SET.has(ref.kind)) return ref.kind;
     if (ref.heroId) return ref.heroId;
+    if (ref.isekaiArt) {
+      const m = String(ref.isekaiArt).match(/\/([^/]+)\.(?:jpg|jpeg|png)$/i);
+      if (m) return m[1];
+    }
     if (ref.art) return String(ref.art).replace(/-sprite$/, "");
-    if (ref.id) return String(ref.id).replace(/^hero-/, "").replace(/-sprite$/, "");
-    return null;
+    if (ref.kind && String(ref.kind).startsWith("hero-")) return String(ref.kind).replace(/^hero-/, "");
+    if (ref.type && ENEMY_ISEKAI_SET.has(ref.type)) return ref.type;
+    if (ref.id) {
+      const clean = String(ref.id).replace(/^hero-/, "").replace(/-sprite$/, "");
+      // Avoid encounter slot ids like "vanguard-0" or "vanguard-field-0" leaking as image filenames!
+      if (!/-field-\d+$|-\d+$/.test(clean)) return clean;
+    }
+    return "guard";
   }
   return String(ref).replace(/^hero-/, "").replace(/-sprite$/, "");
 }
@@ -343,26 +352,33 @@ export function keyStudioBackdropRGBA(data, width, height, { threshold = 15, fea
   }
 
   // Pass 1B: Remove enclosed flat studio-teal pockets (e.g. inside an archer's bow loop or between raised arms & staff!)
-  // Strictly requires exact studio teal chroma (`b - r >= 12 && g - r >= 10`, channel delta <= 7) and pocket area >= 24px,
-  // so neutral dark charcoal trousers/hair/boots are NEVER touched!
+  // Uses measured pixel statistics across all combat/chibi strips: genuine enclosed studio holes have
+  // avg squared distance <= 13.5 to (br,bg,bb) AND >= 72% pixels within distSq <= 12 AND area >= 0.045% of image.
+  // Cel-shaded dark-teal trousers/robes (e.g. Zhao Yun's pants: avgDs >= 16, exactPct <= 69%) stay 100% solid!
   if (bgIsTeal && width >= 32 && height >= 32) {
     const holeVisited = new Uint8Array(n);
     const holeQueue = new Int32Array(n);
+    const minHoleArea = Math.max(48, Math.round(n * 0.00045));
     const isExactTealStudio = (idx) => {
       if (visited[idx]) return false;
       const o = idx << 2;
       const r = data[o], g = data[o + 1], b = data[o + 2];
       if ((b - r) < 12 || (g - r) < 10) return false;
       const dr = r - br, dg = g - bg, db = b - bb;
-      return dr >= -7 && dr <= 7 && dg >= -7 && dg <= 7 && db >= -7 && db <= 7;
+      return dr >= -6 && dr <= 6 && dg >= -6 && dg <= 6 && db >= -6 && db <= 6;
     };
     for (let i = 0; i < n; i++) {
       if (holeVisited[i] || !isExactTealStudio(i)) continue;
-      let hh = 0, ht = 0;
+      let hh = 0, ht = 0, distSum = 0, exactCount = 0;
       holeVisited[i] = 1;
       holeQueue[ht++] = i;
       while (hh < ht) {
         const cur = holeQueue[hh++];
+        const o = cur << 2;
+        const dr = data[o] - br, dg = data[o + 1] - bg, db = data[o + 2] - bb;
+        const ds = dr * dr + dg * dg + db * db;
+        distSum += ds;
+        if (ds <= 12) exactCount++;
         const x = cur % width;
         const y = (cur / width) | 0;
         if (x > 0 && !holeVisited[cur - 1] && isExactTealStudio(cur - 1)) { holeVisited[cur - 1] = 1; holeQueue[ht++] = cur - 1; }
@@ -370,7 +386,7 @@ export function keyStudioBackdropRGBA(data, width, height, { threshold = 15, fea
         if (y > 0 && !holeVisited[cur - width] && isExactTealStudio(cur - width)) { holeVisited[cur - width] = 1; holeQueue[ht++] = cur - width; }
         if (y + 1 < height && !holeVisited[cur + width] && isExactTealStudio(cur + width)) { holeVisited[cur + width] = 1; holeQueue[ht++] = cur + width; }
       }
-      if (ht >= 24) {
+      if (ht >= minHoleArea && (distSum / ht) <= 13.5 && (exactCount / ht) >= 0.72) {
         for (let k = 0; k < ht; k++) {
           const idx = holeQueue[k];
           visited[idx] = 1;
@@ -456,6 +472,86 @@ export function stripHorizontalBaselineRGBA(data, width, height) {
     }
   }
   return data;
+}
+
+/**
+ * Topology-aware 2D connected-component frame extractor for horizontal multi-frame strips.
+ * Assigns each intact fighter + overhanging weapon silhouette to its owning frame `0..count-1`
+ * WITHOUT guillotine-clipping protruding spears, glaives, plumes, or capes that pass above/below
+ * a neighboring pose in empty studio space! Falls back to valley `cuts` only if two poses physically touch.
+ */
+export function assignStripPixelFrames(data, w, h, count = 5, cuts = null) {
+  const n = w * h;
+  const frameOf = new Int8Array(n);
+  frameOf.fill(-1);
+  if (!data || w < count * 8 || h < 8) return frameOf;
+  const vCuts = cuts || findStripCutColumns(data, w, h, count);
+
+  // Estimate each frame's torso/leg center X using lower-body pixels (`y >= 45%`), where bodies never overlap horizontally
+  const anchorX = new Float32Array(count);
+  for (let f = 0; f < count; f++) {
+    let sumX = 0, cnt = 0;
+    for (let y = Math.floor(h * 0.45); y < h; y++) {
+      const row = y * w;
+      for (let x = vCuts[f]; x < vCuts[f + 1]; x++) {
+        if (data[((row + x) << 2) + 3] > 28) { sumX += x; cnt++; }
+      }
+    }
+    anchorX[f] = cnt > 0 ? sumX / cnt : (vCuts[f] + vCuts[f + 1]) * 0.5;
+  }
+
+  const labels = new Int32Array(n);
+  const queue = new Int32Array(n);
+  const maxSingleBlobW = (w / count) * 1.48;
+  let nextLbl = 1;
+
+  for (let i = 0; i < n; i++) {
+    if (labels[i] !== 0 || data[(i << 2) + 3] <= 24) continue;
+    const lbl = nextLbl++;
+    let head = 0, tail = 0;
+    labels[i] = lbl;
+    queue[tail++] = i;
+    let minX = w, maxX = 0;
+    let sumAllX = 0, sumLowX = 0, cntLow = 0;
+
+    while (head < tail) {
+      const cur = queue[head++];
+      const x = cur % w;
+      const y = (cur / w) | 0;
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      sumAllX += x;
+      if (y >= h * 0.45) { sumLowX += x; cntLow++; }
+      if (x > 0 && labels[cur - 1] === 0 && data[((cur - 1) << 2) + 3] > 24) { labels[cur - 1] = lbl; queue[tail++] = cur - 1; }
+      if (x + 1 < w && labels[cur + 1] === 0 && data[((cur + 1) << 2) + 3] > 24) { labels[cur + 1] = lbl; queue[tail++] = cur + 1; }
+      if (y > 0 && labels[cur - w] === 0 && data[((cur - w) << 2) + 3] > 24) { labels[cur - w] = lbl; queue[tail++] = cur - w; }
+      if (y + 1 < h && labels[cur + w] === 0 && data[((cur + w) << 2) + 3] > 24) { labels[cur + w] = lbl; queue[tail++] = cur + w; }
+    }
+
+    const blobW = maxX - minX + 1;
+    if (blobW <= maxSingleBlobW) {
+      // Intact fighter or weapon/effect blob -> assign whole blob cleanly to its nearest frame anchor!
+      const cx = cntLow >= 16 ? (sumLowX / cntLow) : (sumAllX / tail);
+      let bestF = 0, bestD = Infinity;
+      for (let f = 0; f < count; f++) {
+        const d = Math.abs(cx - anchorX[f]);
+        if (d < bestD) { bestD = d; bestF = f; }
+      }
+      for (let k = 0; k < tail; k++) frameOf[queue[k]] = bestF;
+    } else {
+      // Two neighboring silhouettes physically touched -> split cleanly along valley cuts `vCuts`!
+      for (let k = 0; k < tail; k++) {
+        const cur = queue[k];
+        const x = cur % w;
+        let f = count - 1;
+        for (let j = 0; j < count; j++) {
+          if (x < vCuts[j + 1]) { f = j; break; }
+        }
+        frameOf[cur] = f;
+      }
+    }
+  }
+  return frameOf;
 }
 
 /**
@@ -700,68 +796,80 @@ function buildStripFrames(src, count = 5) {
         sctx.putImageData(imgData, 0, 0);
 
         const cuts = findStripCutColumns(imgData.data, w, h, count);
-        for (let i = 0; i < count; i++) {
-          pruneEdgeFragmentsRGBA(imgData.data, w, h, cuts[i], cuts[i + 1]);
-        }
-        sctx.putImageData(imgData, 0, 0);
+        const frameOf = assignStripPixelFrames(imgData.data, w, h, count, cuts);
         const d = imgData.data;
+
+        // Build per-frame isolated ImageData + noise-proof bounding boxes (ZERO weapon clipping!)
+        const framePixels = [];
         const boxes = [];
         let maxCellH = 1;
         let maxCellW = 1;
 
         for (let i = 0; i < count; i++) {
-          const x0 = cuts[i], x1 = cuts[i + 1];
-          const spanW = Math.max(1, x1 - x0);
-          const rowCounts = new Int32Array(h);
-          const colCounts = new Int32Array(spanW);
+          const rc = new Int32Array(h);
+          const cc = new Int32Array(w);
           for (let y = 0; y < h; y++) {
             const row = y * w;
-            for (let x = x0; x < x1; x++) {
-              if (d[((row + x) << 2) + 3] > 28) {
-                rowCounts[y]++;
-                colCounts[x - x0]++;
+            for (let x = 0; x < w; x++) {
+              if (frameOf[row + x] === i && d[((row + x) << 2) + 3] > 28) {
+                rc[y]++; cc[x]++;
               }
             }
           }
-          let minX = x1, maxX = x0, minY = h, maxY = 0;
-          for (let y = 0; y < h; y++) {
-            if (rowCounts[y] >= 3) {
-              if (y < minY) minY = y;
-              if (y > maxY) maxY = y;
-            }
-          }
-          for (let lx = 0; lx < spanW; lx++) {
-            if (colCounts[lx] >= 3) {
-              const x = x0 + lx;
-              if (x < minX) minX = x;
-              if (x > maxX) maxX = x;
-            }
-          }
+          let minX = w, maxX = 0, minY = h, maxY = 0;
+          for (let y = 0; y < h; y++) if (rc[y] >= 3) { if (y < minY) minY = y; if (y > maxY) maxY = y; }
+          for (let x = 0; x < w; x++) if (cc[x] >= 3) { if (x < minX) minX = x; if (x > maxX) maxX = x; }
           if (maxX <= minX + 4 || maxY <= minY + 4) {
-            minX = x0; maxX = x1 - 1; minY = 0; maxY = h - 1;
+            minX = cuts[i]; maxX = cuts[i + 1] - 1; minY = 0; maxY = h - 1;
           }
           const cw = maxX - minX + 1;
           const ch = maxY - minY + 1;
           if (ch > maxCellH) maxCellH = ch;
           if (cw > maxCellW) maxCellW = cw;
           boxes.push({ minX, minY, cw, ch });
+          // Extract strictly pixels belonging to Frame `i` (so overhanging neighbor weapons never bleed in!)
+          const isolated = new Uint8ClampedArray(cw * ch * 4);
+          for (let ly = 0; ly < ch; ly++) {
+            const sy = minY + ly;
+            const sRow = sy * w;
+            const dRow = ly * cw;
+            for (let lx = 0; lx < cw; lx++) {
+              const sx = minX + lx;
+              if (frameOf[sRow + sx] === i) {
+                const so = (sRow + sx) << 2;
+                const doff = (dRow + lx) << 2;
+                isolated[doff] = d[so];
+                isolated[doff + 1] = d[so + 1];
+                isolated[doff + 2] = d[so + 2];
+                isolated[doff + 3] = d[so + 3];
+              }
+            }
+          }
+          framePixels.push(isolated);
         }
 
         // Normalize all 5 frames onto an identical foot-aligned canvas box (`normW × normH`)
-        // so swapping frames at 10 FPS keeps feet locked squarely on the arena floor, AND record
+        // so swapping frames keeps feet locked squarely on the arena floor, AND record
         // `scaleBoost` (`normH / refStandingH`) so overhead weapons/slash arcs NEVER shrink the fighter!
         const pad = 4;
         const normW = maxCellW + pad * 2;
         const normH = maxCellH + pad * 2;
         const refStandingH = Math.max(1, boxes[0]?.ch || maxCellH);
-        const frames = boxes.map((b) => {
+        const frames = boxes.map((b, idx) => {
           const cell = document.createElement("canvas");
           cell.width = normW;
           cell.height = normH;
           const cctx = cell.getContext("2d");
+          const tmp = document.createElement("canvas");
+          tmp.width = b.cw;
+          tmp.height = b.ch;
+          const tctx = tmp.getContext("2d");
+          const idata = tctx.createImageData(b.cw, b.ch);
+          idata.data.set(framePixels[idx]);
+          tctx.putImageData(idata, 0, 0);
           const dx = Math.round((normW - b.cw) * 0.5);
           const dy = normH - pad - b.ch; // Bottom-align boots on exact shared ground baseline!
-          cctx.drawImage(sheet, b.minX, b.minY, b.cw, b.ch, dx, dy, b.cw, b.ch);
+          cctx.drawImage(tmp, dx, dy);
           return cell;
         });
         frames.scaleBoost = Math.max(1, Math.min(1.5, normH / refStandingH));
