@@ -14,13 +14,19 @@ import { ACTION_MOTION_SPECS, motionSpecFor } from "../src/content/fight-motion-
 import {
   ENEMY_ISEKAI_IDS,
   CHIBI_ASSET_IDS,
+  COMBAT_STRIP_IDS,
+  CHIBI_STRIP_IDS,
+  CHARACTER_FACING,
   isekaiPortraitPath,
   chibiSpritePath,
+  combatStripPath,
+  chibiStripPath,
   facingSignFor,
   keyStudioBackdropRGBA,
+  findStripCutColumns,
 } from "../src/platform/isekai-sprite.js";
-import { CINEMA_STORYBOARDS, evaluateCinemaState } from "../src/presentation/cinema-rig.js";
-import { computeChibiStride } from "../src/presentation/chibi-doll.js";
+import { CINEMA_STORYBOARDS, evaluateCinemaState, selectCombatStripFrame } from "../src/presentation/cinema-rig.js";
+import { computeChibiStride, selectChibiWalkFrame } from "../src/presentation/chibi-doll.js";
 import { createRoam, PLAYER_SPEED, PLAYER_SPRINT_SPEED } from "../src/domain/roam.js";
 import {
   CAMERA_PRESET_CURVES,
@@ -184,37 +190,93 @@ test("PROPERTY (Issue #179): Card Mode face-to-face orientation, 1.4s–4.8s Cin
   }
 });
 
-test("PROPERTY: keyStudioBackdropRGBA removes corner-connected studio backdrop while preserving dark interior sprite pixels", () => {
-  const w = 16, h = 16;
+test("PROPERTY: keyStudioBackdropRGBA preserves cel-shaded black ink outlines & dark charcoal pants/hair with 100% opacity", () => {
+  const w = 24, h = 24;
   const data = new Uint8ClampedArray(w * h * 4);
   // Fill entire image with studio dark slate (#10191b, alpha 255)
   for (let i = 0; i < w * h; i++) {
     const o = i * 4;
     data[o] = 0x10; data[o + 1] = 0x19; data[o + 2] = 0x1b; data[o + 3] = 255;
   }
-  // Draw a bright anime rim outline box at x in [4..11], y in [4..11]
-  // with dark hair/clothing interior (#12181a) at x in [6..9], y in [6..9]
-  for (let y = 4; y <= 11; y++) {
-    for (let x = 4; x <= 11; x++) {
+  // Draw a cel-shaded character with BLACK ink outline (#0a0d0f) enclosing DARK charcoal pants/hair (#1e2629)
+  // (This exact pattern caused Zhao Yun's & Guan Yu's dark pants/hair to turn transparent before the ink-barrier fix!)
+  for (let y = 4; y <= 19; y++) {
+    for (let x = 5; x <= 18; x++) {
       const o = (y * w + x) * 4;
-      const isInner = x >= 6 && x <= 9 && y >= 6 && y <= 9;
-      if (isInner) {
-        data[o] = 0x12; data[o + 1] = 0x18; data[o + 2] = 0x1a; data[o + 3] = 255;
+      const onBorder = x === 5 || x === 18 || y === 4 || y === 19;
+      if (onBorder) {
+        data[o] = 0x0a; data[o + 1] = 0x0d; data[o + 2] = 0x0f; data[o + 3] = 255;
       } else {
-        data[o] = 0x80; data[o + 1] = 0xe8; data[o + 2] = 0xd8; data[o + 3] = 255;
+        data[o] = 0x1e; data[o + 1] = 0x26; data[o + 2] = 0x29; data[o + 3] = 255;
       }
     }
   }
   keyStudioBackdropRGBA(data, w, h);
-  // Corner backdrop pixels must become fully transparent
-  assert.equal(data[3], 0, "top-left corner must be transparent");
-  assert.equal(data[((h - 1) * w + (w - 1)) * 4 + 3], 0, "bottom-right corner must be transparent");
-  // Bright outline must remain opaque
-  assert.equal(data[(4 * w + 4) * 4 + 3], 255, "character rim outline must stay opaque");
-  // Dark interior hair/outfit enclosed inside the silhouette must NOT be punched out!
-  assert.equal(data[(7 * w + 7) * 4 + 3], 255, "enclosed dark interior pixels must remain opaque");
-  // Tiny/null inputs must never throw
+  assert.equal(data[3], 0, "top-left studio corner must be transparent");
+  assert.equal(data[((h - 1) * w + (w - 1)) * 4 + 3], 0, "bottom-right studio corner must be transparent");
+  for (let y = 4; y <= 19; y++) {
+    for (let x = 5; x <= 18; x++) {
+      assert.equal(
+        data[(y * w + x) * 4 + 3],
+        255,
+        `cel-shaded ink/dark-pants pixel (${x},${y}) must remain 100% opaque`,
+      );
+    }
+  }
   assert.equal(keyStudioBackdropRGBA(null, 0, 0), null);
+});
+
+test("PROPERTY: 10 FPS (5 sprites / 0.5s) combat & chibi strip selectors + valley slicer + visually audited 53/53 facing", () => {
+  // 1. All 8 combat strips & 4 chibi walk strips exist on disk as valid JPEGs
+  assert.equal(COMBAT_STRIP_IDS.length, 8);
+  assert.equal(CHIBI_STRIP_IDS.length, 4);
+  for (const id of COMBAT_STRIP_IDS) {
+    const p = combatStripPath(id);
+    assert.ok(p && existsSync(p), `combat strip exists: ${p}`);
+  }
+  for (const id of CHIBI_STRIP_IDS) {
+    const p = chibiStripPath(id);
+    assert.ok(p && existsSync(p), `chibi walk strip exists: ${p}`);
+  }
+
+  // 2. 10 FPS density: 5 distinct frames fire across 0.5s (every 100ms) for both combat & chibi walk!
+  const combatFrames = new Set();
+  const chibiFrames = new Set();
+  for (let i = 0; i < 5; i++) {
+    const t = i * 0.1 + 0.01;
+    combatFrames.add(selectCombatStripFrame({ weaponSwing: 0.6 }, t, { frameCount: 5, fps: 10, active: true }));
+    chibiFrames.add(selectChibiWalkFrame({ moving: true, sprinting: false, timeS: t, frameCount: 5 }));
+  }
+  assert.equal(combatFrames.size, 5, "combat animation must cycle all 5 distinct sprites per 0.5s (10 FPS)");
+  assert.equal(chibiFrames.size, 5, "chibi walking must cycle all 5 distinct sprites per 0.5s (10 FPS)");
+
+  // 3. Valley-cut strip slicer finds clean empty columns between 5 frames
+  const sw = 100, sh = 20;
+  const rgba = new Uint8ClampedArray(sw * sh * 4);
+  for (let f = 0; f < 5; f++) {
+    const xStart = f * 20 + 3, xEnd = f * 20 + 16;
+    for (let y = 2; y < 18; y++) {
+      for (let x = xStart; x <= xEnd; x++) rgba[(y * sw + x) * 4 + 3] = 255;
+    }
+  }
+  const cuts = findStripCutColumns(rgba, sw, sh, 5);
+  assert.equal(cuts.length, 6);
+  assert.equal(cuts[0], 0);
+  assert.equal(cuts[5], sw);
+  for (let k = 1; k < 5; k++) {
+    assert.ok(cuts[k] > (k - 1) * 20 + 16 && cuts[k] < k * 20 + 3, `cut ${k} (${cuts[k]}) lands cleanly in empty gap`);
+  }
+
+  // 4. Visually audited facing invariants: all 53 characters explicitly mapped & right-side rivals face LEFT!
+  assert.equal(Object.keys(CHARACTER_FACING).length, 53);
+  assert.equal(facingSignFor("guan-yu", "left"), 1, "Guan Yu portrait naturally faces left -> no flip on right side!");
+  assert.equal(facingSignFor("zhao-yun", "right"), -1, "Zhao Yun portrait naturally faces left -> flip on left side to face right!");
+  assert.equal(facingSignFor("hu-sanniang", "right"), 1, "Hu Sanniang naturally faces right -> no flip on left side!");
+  assert.equal(facingSignFor("skiff-archer", "left"), -1, "Skiff Archer naturally faces right -> flip on right side to face left!");
+  assert.equal(facingSignFor("archer", "left"), 1, "Pass Watcher Archer naturally faces left -> no flip on right side!");
+  assert.equal(facingSignFor("warden", "left"), 1, "Ashen Warden naturally faces left -> no flip on right side!");
+  assert.equal(facingSignFor("guan-yu", "left", { strip: true }), -1, "Right-facing 5-frame strip flips on right side to face left!");
+  assert.equal(facingSignFor("zhao-yun", "right", { strip: true }), 1, "Right-facing 5-frame strip keeps +1 on left side to face right!");
 });
 
 test("PROPERTY: fight-motion-kit cameraEase, micro-frames, cuts & phase vars stay finite for 1,000 random samples", () => {

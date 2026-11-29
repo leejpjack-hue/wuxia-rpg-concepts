@@ -9,9 +9,12 @@ import { motionSpecFor } from "../content/fight-motion-choreography.js";
 import { motionKitPhaseVars } from "../platform/motion-kit-runtime.js";
 import {
   isekaiPortraitPath,
+  combatStripPath,
   applyIsekaiCutoutToImg,
   getCutoutCanvasSync,
   getCutoutCanvas,
+  getSpriteStripFramesSync,
+  getSpriteStripFrames,
   facingSignFor,
 } from "../platform/isekai-sprite.js";
 import {
@@ -256,6 +259,8 @@ export class DuelCinematic {
       // Route directly to 17–18 isekai cutouts & warm Canvas puppet sprites.
       const heroIsekai = isekaiPortraitPath(hero);
       const enemyIsekai = isekaiPortraitPath(enemy);
+      const heroStripSrc = combatStripPath(hero);
+      const enemyStripSrc = combatStripPath(enemy);
       if (heroIsekai) {
         applyIsekaiCutoutToImg(filmHero, heroIsekai);
         getCutoutCanvas(heroIsekai);
@@ -268,6 +273,8 @@ export class DuelCinematic {
         const enemyGhost = node.querySelector?.(".film-enemy-ghost");
         if (enemyGhost) applyIsekaiCutoutToImg(enemyGhost, enemyIsekai);
       }
+      if (heroStripSrc) getSpriteStripFrames(heroStripSrc, 5);
+      if (enemyStripSrc) getSpriteStripFrames(enemyStripSrc, 5);
       // Face-to-face CSS signs (Hero faces Right →, Enemy faces ← Left)
       node.style.setProperty("--hero-face", String(facingSignFor(hero, "right")));
       node.style.setProperty("--enemy-face", String(facingSignFor(enemy, "left")));
@@ -305,8 +312,12 @@ export class DuelCinematic {
 
     const heroSrc = isekaiPortraitPath(hero);
     const enemySrc = isekaiPortraitPath(enemy);
+    const heroStripSrc = combatStripPath(hero);
+    const enemyStripSrc = combatStripPath(enemy);
     const heroFace = facingSignFor(hero, "right");
     const enemyFace = facingSignFor(enemy, "left");
+    const heroStripFace = facingSignFor(hero, "right", { strip: true });
+    const enemyStripFace = facingSignFor(enemy, "left", { strip: true });
     const heroColor = hero.isekai?.auraColor || hero.color || "#7cf5e2";
     const rivalColor = this.rivalIdentity?.color || "#ff9c90";
     const stance = result?.stance || hero.stance || "jade";
@@ -348,32 +359,42 @@ export class DuelCinematic {
 
       const heroSprite = getCutoutCanvasSync(heroSrc);
       const enemySprite = getCutoutCanvasSync(enemySrc);
+      const heroStrip = heroStripSrc ? getSpriteStripFramesSync(heroStripSrc, 5) : null;
+      const enemyStrip = enemyStripSrc ? getSpriteStripFramesSync(enemyStripSrc, 5) : null;
+      const heroActive = !counterActive && action !== "guard" && action !== "tea";
+      const enemyActive = counterActive || (action === "parry" && state.t >= 0.22 && state.t < 0.58);
+      const effectiveHeroFace = heroStrip ? heroStripFace : heroFace;
+      const effectiveEnemyFace = enemyStrip ? enemyStripFace : enemyFace;
 
       // Draw motion-smear afterimage ghosts first
-      if (heroSprite && state.hero.ghosts?.length) {
+      if ((heroSprite || heroStrip) && state.hero.ghosts?.length) {
         for (const g of state.hero.ghosts) {
           drawArticulatedFighter(ctx, heroSprite, { ...state.hero, x: g.x, y: g.y ?? state.hero.y, alpha: g.alpha }, {
-            cx: w * g.x, footY, heightPx, faceSign: heroFace, color: heroColor, timeS, stance, isGhost: true,
+            cx: w * g.x, footY, heightPx, faceSign: effectiveHeroFace, color: heroColor, timeS, stance, isGhost: true,
+            stripFrames: heroStrip, activeCombat: heroActive,
           });
         }
       }
-      if (enemySprite && state.enemy.ghosts?.length) {
+      if ((enemySprite || enemyStrip) && state.enemy.ghosts?.length) {
         for (const g of state.enemy.ghosts) {
           drawArticulatedFighter(ctx, enemySprite, { ...state.enemy, x: g.x, y: g.y ?? state.enemy.y, alpha: g.alpha }, {
-            cx: w * g.x, footY, heightPx, faceSign: enemyFace, color: rivalColor, timeS, stance: "jade", isGhost: true,
+            cx: w * g.x, footY, heightPx, faceSign: effectiveEnemyFace, color: rivalColor, timeS, stance: "jade", isGhost: true,
+            stripFrames: enemyStrip, activeCombat: enemyActive,
           });
         }
       }
 
-      // Draw both articulated fighters face-to-face!
-      if (enemySprite) {
+      // Draw both articulated fighters face-to-face at 10 FPS (5 weapon/hand/leg sprites per 0.5s)!
+      if (enemySprite || enemyStrip) {
         drawArticulatedFighter(ctx, enemySprite, state.enemy, {
-          cx: w * state.enemy.x, footY, heightPx, faceSign: enemyFace, color: rivalColor, timeS, stance: "jade",
+          cx: w * state.enemy.x, footY, heightPx, faceSign: effectiveEnemyFace, color: rivalColor, timeS, stance: "jade",
+          stripFrames: enemyStrip, activeCombat: enemyActive,
         });
       }
-      if (heroSprite) {
+      if (heroSprite || heroStrip) {
         drawArticulatedFighter(ctx, heroSprite, state.hero, {
-          cx: w * state.hero.x, footY, heightPx, faceSign: heroFace, color: heroColor, timeS, stance,
+          cx: w * state.hero.x, footY, heightPx, faceSign: effectiveHeroFace, color: heroColor, timeS, stance,
+          stripFrames: heroStrip, activeCombat: heroActive,
         });
       }
       ctx.restore();

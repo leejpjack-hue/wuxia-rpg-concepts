@@ -12,7 +12,14 @@ import { RoamView } from "./src/presentation/roam-view.js";
 import { FirstRunTutor } from "./src/presentation/first-run-tutor.js";
 import { HEROES } from "./src/content/heroes.js";
 import { roamScene } from "./src/content/roam-scenes.js";
-import { isekaiPortraitPath, chibiSpritePath, getCutoutCanvas } from "./src/platform/isekai-sprite.js";
+import {
+  isekaiPortraitPath,
+  chibiSpritePath,
+  combatStripPath,
+  chibiStripPath,
+  getCutoutCanvas,
+  getSpriteStripFrames,
+} from "./src/platform/isekai-sprite.js";
 import assetManifest from "./docs/asset-manifest.json" with { type: "json" };
 
 let storage = null;
@@ -61,22 +68,30 @@ function warmSceneAssets() {
     const file = manifestById.get(id);
     if (file) assets.load(id, file).catch(() => {});
   }
-  // Warm transparent cutouts for active hero, party followers, and enemies.
+  // Warm transparent cutouts + 5-frame (10 FPS) combat & chibi strips for active hero, followers, and enemies.
   if (g.p) {
     const pSrc = isekaiPortraitPath(g.p);
     const cSrc = chibiSpritePath(g.p);
+    const csSrc = combatStripPath(g.p);
+    const wsSrc = chibiStripPath(g.p);
     if (pSrc) getCutoutCanvas(pSrc).catch(() => {});
     if (cSrc) getCutoutCanvas(cSrc).catch(() => {});
+    if (csSrc) getSpriteStripFrames(csSrc, 5).catch(() => {});
+    if (wsSrc) getSpriteStripFrames(wsSrc, 5).catch(() => {});
   }
   for (const fid of g.party?.followers || []) {
     const cSrc = chibiSpritePath(fid);
+    const wsSrc = chibiStripPath(fid);
     if (cSrc) getCutoutCanvas(cSrc).catch(() => {});
+    if (wsSrc) getSpriteStripFrames(wsSrc, 5).catch(() => {});
   }
   for (const enemy of [...(g.enemies || []), ...(g.roam?.field || [])].slice(0, 8)) {
     const eSrc = isekaiPortraitPath(enemy);
     const ecSrc = chibiSpritePath(enemy);
+    const ecsSrc = combatStripPath(enemy);
     if (eSrc) getCutoutCanvas(eSrc).catch(() => {});
     if (ecSrc) getCutoutCanvas(ecSrc).catch(() => {});
+    if (ecsSrc) getSpriteStripFrames(ecsSrc, 5).catch(() => {});
   }
 }
 

@@ -10,9 +10,11 @@ import { specialArtsFor, stanceById, EXTRA_ACTION_KEYS } from "../content/specia
 import { characterArt } from "./character-art.js";
 import {
   isekaiPortraitPath,
+  combatStripPath,
   applyIsekaiCutoutToImg,
   getCutoutCanvasSync,
   getCutoutCanvas,
+  getSpriteStripFramesSync,
   facingSignFor,
 } from "../platform/isekai-sprite.js";
 import { drawArticulatedFighter, drawAmbientActParticles } from "./cinema-rig.js";
@@ -192,8 +194,12 @@ export class DuelView {
       const heroMeta = heroById(p.id) || p;
       const heroSrc = isekaiPortraitPath(heroMeta);
       const enemySrc = isekaiPortraitPath(enemy);
+      const heroStripSrc = combatStripPath(heroMeta);
+      const enemyStripSrc = combatStripPath(enemy);
       const heroSprite = getCutoutCanvasSync(heroSrc);
       const enemySprite = getCutoutCanvasSync(enemySrc);
+      const heroStrip = heroStripSrc ? getSpriteStripFramesSync(heroStripSrc, 5) : null;
+      const enemyStrip = enemyStripSrc ? getSpriteStripFramesSync(enemyStripSrc, 5) : null;
       const stance = d.stance || p.stance || "jade";
       const intent = this.session.combat?.intent?.() || { kind: "strike" };
       const heroColor = heroMeta?.isekai?.auraColor || p.color || "#7cf5e2";
@@ -214,8 +220,8 @@ export class DuelView {
       const footY = h * 0.90;
       const heightPx = h * 0.80;
 
-      // Hero stands on LEFT facing RIGHT →
-      if (heroSprite) {
+      // Hero stands on LEFT facing RIGHT → (with 10 FPS combat strip idle/ready animation!)
+      if (heroSprite || heroStrip) {
         drawArticulatedFighter(ctx, heroSprite, {
           x: 0.25, y: 0, crouch: stance === "gale" ? 0.08 : 0.02,
           torsoTwist: stance === "gale" ? 7 : stance === "mirror" ? -5 : 2,
@@ -224,13 +230,14 @@ export class DuelView {
           charged: d.charged ? 1 : 0,
         }, {
           cx: w * 0.32, footY, heightPx,
-          faceSign: facingSignFor(heroMeta, "right"),
+          faceSign: heroStrip ? facingSignFor(heroMeta, "right", { strip: true }) : facingSignFor(heroMeta, "right"),
           color: heroColor, timeS, stance,
+          stripFrames: heroStrip,
         });
       }
 
-      // Rival stands on RIGHT facing ← LEFT (with live intent telegraph aura!)
-      if (enemySprite) {
+      // Rival stands on RIGHT facing ← LEFT (with live intent telegraph aura & 10 FPS ready stance!)
+      if (enemySprite || enemyStrip) {
         const intentAura = intent.special ? "special"
           : intent.kind === "heavy" ? "heavy"
           : intent.kind === "guard" ? "guard"
@@ -243,8 +250,9 @@ export class DuelView {
           shield: intent.kind === "guard" ? 0.65 : 0,
         }, {
           cx: w * 0.68, footY, heightPx,
-          faceSign: facingSignFor(enemy, "left"),
+          faceSign: enemyStrip ? facingSignFor(enemy, "left", { strip: true }) : facingSignFor(enemy, "left"),
           color: rivalColor, timeS, stance: "jade", intentAura,
+          stripFrames: enemyStrip,
         });
       }
 

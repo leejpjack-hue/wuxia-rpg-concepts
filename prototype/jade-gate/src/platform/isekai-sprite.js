@@ -1,10 +1,12 @@
 /**
- * Universal Isekai 17–18 character art, facing normalization, Q-Mode Chibi art,
- * and flicker-free transparent cutout sprite cache.
+ * Universal Isekai 17–18 character art, visually verified facing normalization,
+ * 5-frame (10 FPS) combat & Q-mode chibi action strip slicing, and ink-barrier
+ * transparent cutout sprite cache.
  *
  * Maps EVERY hero (all 36) AND every rival/enemy archetype (all 16 + merchant = 53 total)
- * to its 17–18 isekai anime illustration under `assets/isekai/` and cute 2-head chibi
- * doll under `assets/chibi/`.
+ * to its 17–18 isekai anime illustration under `assets/isekai/`, cute 2-head chibi doll
+ * under `assets/chibi/`, 5-frame combat strips under `assets/isekai-sprites/`, and
+ * 5-frame chibi walk strips under `assets/chibi-strips/`.
  */
 
 export const ENEMY_ISEKAI_IDS = Object.freeze([
@@ -62,45 +64,98 @@ export const CHIBI_ASSET_IDS = Object.freeze([
 const CHIBI_ASSET_SET = new Set(CHIBI_ASSET_IDS);
 
 /**
- * Natural horizontal facing of each 17–18 isekai portrait so Card Mode and Cinema Mode
- * ALWAYS orient Hero facing RIGHT (→) and Rival facing LEFT (←) toward each other.
+ * Characters with dedicated 5-frame horizontal combat animation strips (`assets/isekai-sprites/<id>-combat.jpg`).
+ * All combat strips face RIGHT in every frame (`10 FPS` = 5 frames per 0.5s: Guard -> Windup -> Lunge -> Slash -> Follow-through).
+ */
+export const COMBAT_STRIP_IDS = Object.freeze([
+  "zhao-yun",
+  "guan-yu",
+  "hu-sanniang",
+  "lu-zhishen",
+  "lu-bu",
+  "guard",
+  "archer",
+  "warden",
+]);
+
+const COMBAT_STRIP_SET = new Set(COMBAT_STRIP_IDS);
+
+/**
+ * Characters with dedicated 5-frame horizontal Q-Mode chibi walking strips (`assets/chibi-strips/<id>-walk.jpg`).
+ * All chibi strips face RIGHT in every frame (`10 FPS` walking / `14 FPS` Qinggong sprint).
+ */
+export const CHIBI_STRIP_IDS = Object.freeze([
+  "zhao-yun",
+  "hu-sanniang",
+  "guan-yu",
+  "lu-zhishen",
+]);
+
+const CHIBI_STRIP_SET = new Set(CHIBI_STRIP_IDS);
+
+/**
+ * 100% VISUALLY VERIFIED natural horizontal facing of all 53 isekai portraits (`assets/isekai/<id>.jpg`).
+ * Ensures Hero on the LEFT always faces RIGHT (→) and Rival on the RIGHT always faces LEFT (←).
  */
 export const CHARACTER_FACING = Object.freeze({
-  // Playable heroes whose pose/weapon angles slightly left -> flip on Hero side so weapon aims right toward rival.
+  // ── 16 Playable Heroes (all visually audited) ──
   "zhao-yun": "left",
-  "lu-zhishen": "right",
+  "lu-zhishen": "left",
   "hu-sanniang": "right",
-  "lu-bu": "right",
-  "guan-yu": "right",
-  "wu-song": "right",
-  "mu-guiying": "right",
+  "lu-bu": "left",
+  "guan-yu": "left",
+  "wu-song": "left",
+  "mu-guiying": "left",
   "liang-hongyu": "right",
-  "nie-yinniang": "right",
-  "sun-shangxiang": "right",
+  "nie-yinniang": "left",
+  "sun-shangxiang": "left",
   "gu-dasao": "right",
-  "qin-liangyu": "right",
-  "bao-sanniang": "right",
-  "dian-wei": "right",
-  "yang-zhi": "right",
-  "venom-adept": "right",
-  // Newly generated enemy rivals explicitly posed in left-facing 3/4 combat stance.
+  "qin-liangyu": "left",
+  "bao-sanniang": "left",
+  "dian-wei": "left",
+  "yang-zhi": "left",
+  "venom-adept": "left",
+
+  // ── 20 Unlockable / Hidden Heroes (all visually audited) ──
+  "zhao-min": "left",
+  "lin-daiyu": "left",
+  diaochan: "right",
+  "wang-xifeng": "right",
+  "bao-zheng": "left",
+  "di-renjie": "left",
+  "empress-yixiu": "left",
+  "fan-jin": "right",
+  "hua-fei": "right",
+  "jia-yuanchun": "right",
+  "jia-yucun": "right",
+  "jia-zheng": "right",
+  "kuang-zhong": "right",
+  "lu-su": "left",
+  "song-jiang": "left",
+  "wu-yong": "right",
+  "xue-baochai": "right",
+  "xun-yu": "right",
+  "yang-yuhuan": "right",
+  "zhen-huan": "right",
+
+  // ── 17 Enemies & NPCs (all visually audited) ──
+  guard: "right",
+  archer: "left",
   bandit: "left",
   pugilist: "left",
   "ashen-priest": "left",
   "gate-shield": "left",
   halberdier: "left",
-  // Existing front/right-leaning enemies -> flip when on enemy side so blade points left toward hero.
-  guard: "right",
-  archer: "right",
-  warden: "right",
+  warden: "left",
   "shadow-assassin": "right",
   "skiff-archer": "right",
   "night-heron": "right",
-  "canglan-monk": "right",
-  "lu-bu-rival": "right",
-  "jade-sentinel": "right",
-  "meridian-acolyte": "right",
-  sovereign: "right",
+  "canglan-monk": "left",
+  "lu-bu-rival": "left",
+  "jade-sentinel": "left",
+  "meridian-acolyte": "left",
+  sovereign: "left",
+  merchant: "left",
 });
 
 /** Chibi doll natural facing (all hero chibis step right; enemy chibis step left). */
@@ -137,6 +192,31 @@ export function isekaiPortraitPath(ref) {
   return `assets/isekai/${id}.jpg`;
 }
 
+/** Return the 5-frame combat action strip path (`assets/isekai-sprites/<id>-combat.jpg`) if available, else null. */
+export function combatStripPath(ref) {
+  const id = isekaiAssetIdFor(ref);
+  if (!id) return null;
+  if (COMBAT_STRIP_SET.has(id)) return `assets/isekai-sprites/${id}-combat.jpg`;
+  const alias = {
+    "lu-bu-rival": "lu-bu",
+    bandit: "guard",
+    "gate-shield": "guard",
+    halberdier: "warden",
+    "skiff-archer": "archer",
+    "canglan-monk": "lu-zhishen",
+  }[id];
+  if (alias && COMBAT_STRIP_SET.has(alias)) return `assets/isekai-sprites/${alias}-combat.jpg`;
+  return null;
+}
+
+/** Return the 5-frame Q-Mode chibi walk strip path (`assets/chibi-strips/<id>-walk.jpg`) if available, else null. */
+export function chibiStripPath(ref) {
+  const id = isekaiAssetIdFor(ref);
+  if (!id) return null;
+  if (CHIBI_STRIP_SET.has(id)) return `assets/chibi-strips/${id}-walk.jpg`;
+  return null;
+}
+
 /** Return the `assets/chibi/<id>.jpg` path when a dedicated Q-Mode chibi doll exists, else null. */
 export function chibiSpritePath(ref) {
   const id = isekaiAssetIdFor(ref);
@@ -166,8 +246,10 @@ export function isEnemyIsekaiId(id) {
  * Compute horizontal scaleX (`1` or `-1`) so a fighter faces the requested direction:
  *  - `desiredDir = "right"` (Hero standing on the left facing right →)
  *  - `desiredDir = "left"`  (Rival standing on the right facing ← left)
+ *  - `strip = true` for 5-frame combat/chibi strips which are ALL drawn facing RIGHT natively!
  */
-export function facingSignFor(ref, desiredDir = "right", { chibi = false } = {}) {
+export function facingSignFor(ref, desiredDir = "right", { chibi = false, strip = false } = {}) {
+  if (strip) return desiredDir === "left" ? -1 : 1;
   const id = isekaiAssetIdFor(ref);
   const natural = chibi
     ? (CHIBI_FACING[id] || "right")
@@ -177,11 +259,18 @@ export function facingSignFor(ref, desiredDir = "right", { chibi = false } = {})
 }
 
 /**
- * Edge-connected flood-fill backdrop keyer (pure pixel math, testable in Node & browser).
- * Removes flat studio backdrop pixels connected to the 4 image borders while preserving
- * dark interior hair/boots/outfits and decontaminating rim feather pixels to prevent dark halos.
+ * Ink-Barrier Edge-Connected Studio Backdrop Keyer (pure pixel math, testable in Node & browser).
+ *
+ * Fixes the dark-clothing/hair transparency bug:
+ *  1. Strict per-channel + Euclidean studio match (`|dr|,|dg|,|db| <= maxChan`, `dist <= threshold`)
+ *     so dark charcoal pants/hair/boots never match `#10191b` studio pixels.
+ *  2. Black cel-shaded ink-outline barrier: when studio backdrop luminance `br+bg+bb >= 50`,
+ *     darker ink-line pixels (`r+g+b <= bgLuma - 14`) are HARD-BLOCKED from BFS traversal and
+ *     NEVER become transparent, sealing the entire character silhouette cleanly.
+ *  3. 1-pixel rim anti-aliasing pass ONLY on immediate neighbors of removed backdrop pixels
+ *     (never propagating BFS through soft pixels), preventing any leak into character interiors.
  */
-export function keyStudioBackdropRGBA(data, width, height, { threshold = 34, feather = 26 } = {}) {
+export function keyStudioBackdropRGBA(data, width, height, { threshold = 17, feather = 14, maxChan = 12 } = {}) {
   const n = width * height;
   if (!data || data.length < n * 4 || width < 4 || height < 4) return data;
 
@@ -199,6 +288,8 @@ export function keyStudioBackdropRGBA(data, width, height, { threshold = 34, fea
   br = (br / 4) | 0;
   bg = (bg / 4) | 0;
   bb = (bb / 4) | 0;
+  const bgLuma = br + bg + bb;
+  const inkBarrier = bgLuma >= 50 ? bgLuma - 14 : -1;
 
   const hardSq = threshold * threshold;
   const softLimit = threshold + feather;
@@ -207,18 +298,23 @@ export function keyStudioBackdropRGBA(data, width, height, { threshold = 34, fea
   const queue = new Int32Array(n);
   let head = 0, tail = 0;
 
-  const distSqAt = (idx) => {
+  const isBackdropCore = (idx) => {
     const o = idx << 2;
-    const dr = data[o] - br;
-    const dg = data[o + 1] - bg;
-    const db = data[o + 2] - bb;
-    return dr * dr + dg * dg + db * db;
+    const r = data[o], g = data[o + 1], b = data[o + 2];
+    if (inkBarrier >= 0 && (r + g + b) <= inkBarrier) return false;
+    const dr = r - br;
+    const dg = g - bg;
+    const db = b - bb;
+    if (dr > maxChan || dr < -maxChan || dg > maxChan || dg < -maxChan || db > maxChan || db < -maxChan) {
+      return false;
+    }
+    return (dr * dr + dg * dg + db * db) <= hardSq;
   };
 
   const trySeed = (x, y) => {
     const idx = y * width + x;
     if (visited[idx]) return;
-    if (distSqAt(idx) <= softSq) {
+    if (isBackdropCore(idx)) {
       visited[idx] = 1;
       queue[tail++] = idx;
     }
@@ -233,40 +329,120 @@ export function keyStudioBackdropRGBA(data, width, height, { threshold = 34, fea
     trySeed(width - 1, y);
   }
 
+  // Pass 1: BFS strictly over flat studio backdrop pixels (stops cold at black ink outlines!)
   while (head < tail) {
     const idx = queue[head++];
-    const o = idx << 2;
-    const d2 = distSqAt(idx);
-    if (d2 <= hardSq) {
-      data[o + 3] = 0;
-    } else {
-      const d = Math.sqrt(d2);
-      const t = Math.max(0, Math.min(1, (d - threshold) / Math.max(1, feather)));
-      const alpha = t * t;
-      data[o + 3] = Math.round(data[o + 3] * alpha);
-      // Mild color decontamination on soft edge pixels so dark studio slate doesn't leave a grey halo.
-      if (alpha > 0.15 && alpha < 0.95) {
-        const inv = 1 / alpha;
-        data[o] = Math.max(0, Math.min(255, Math.round((data[o] - br * (1 - alpha)) * inv)));
-        data[o + 1] = Math.max(0, Math.min(255, Math.round((data[o + 1] - bg * (1 - alpha)) * inv)));
-        data[o + 2] = Math.max(0, Math.min(255, Math.round((data[o + 2] - bb * (1 - alpha)) * inv)));
+    data[(idx << 2) + 3] = 0;
+    const x = idx % width;
+    const y = (idx / width) | 0;
+    if (x > 0 && !visited[idx - 1] && isBackdropCore(idx - 1)) { visited[idx - 1] = 1; queue[tail++] = idx - 1; }
+    if (x + 1 < width && !visited[idx + 1] && isBackdropCore(idx + 1)) { visited[idx + 1] = 1; queue[tail++] = idx + 1; }
+    if (y > 0 && !visited[idx - width] && isBackdropCore(idx - width)) { visited[idx - width] = 1; queue[tail++] = idx - width; }
+    if (y + 1 < height && !visited[idx + width] && isBackdropCore(idx + width)) { visited[idx + width] = 1; queue[tail++] = idx + width; }
+  }
+
+  // Pass 2: Safe 1-pixel rim anti-aliasing ONLY on immediate outer edge adjacent to removed backdrop.
+  // Never recurses and never touches dark ink outlines, so interior dark clothing/hair stays 100% opaque.
+  for (let y = 1; y < height - 1; y++) {
+    const row = y * width;
+    for (let x = 1; x < width - 1; x++) {
+      const idx = row + x;
+      if (visited[idx]) continue;
+      if (!visited[idx - 1] && !visited[idx + 1] && !visited[idx - width] && !visited[idx + width]) continue;
+      const o = idx << 2;
+      const r = data[o], g = data[o + 1], b = data[o + 2];
+      if (inkBarrier >= 0 && (r + g + b) <= inkBarrier) continue;
+      const dr = r - br, dg = g - bg, db = b - bb;
+      const d2 = dr * dr + dg * dg + db * db;
+      if (d2 <= softSq) {
+        const d = Math.sqrt(d2);
+        const t = Math.max(0, Math.min(1, (d - threshold) / Math.max(1, feather)));
+        const alpha = t * t;
+        data[o + 3] = Math.round(data[o + 3] * alpha);
+        if (alpha > 0.2 && alpha < 0.95) {
+          const inv = 1 / alpha;
+          data[o] = Math.max(0, Math.min(255, Math.round((r - br * (1 - alpha)) * inv)));
+          data[o + 1] = Math.max(0, Math.min(255, Math.round((g - bg * (1 - alpha)) * inv)));
+          data[o + 2] = Math.max(0, Math.min(255, Math.round((b - bb * (1 - alpha)) * inv)));
+        }
       }
-    }
-    if (d2 <= softSq) {
-      const x = idx % width;
-      const y = (idx / width) | 0;
-      if (x > 0 && !visited[idx - 1] && distSqAt(idx - 1) <= softSq) { visited[idx - 1] = 1; queue[tail++] = idx - 1; }
-      if (x + 1 < width && !visited[idx + 1] && distSqAt(idx + 1) <= softSq) { visited[idx + 1] = 1; queue[tail++] = idx + 1; }
-      if (y > 0 && !visited[idx - width] && distSqAt(idx - width) <= softSq) { visited[idx - width] = 1; queue[tail++] = idx - width; }
-      if (y + 1 < height && !visited[idx + width] && distSqAt(idx + width) <= softSq) { visited[idx + width] = 1; queue[tail++] = idx + width; }
     }
   }
   return data;
 }
 
+/**
+ * Remove any stray thin full-width horizontal baseline line drawn beneath a multi-frame strip
+ * (e.g., 1–3px dark line spanning > 72% of strip width right below all 5 pairs of boots).
+ */
+export function stripHorizontalBaselineRGBA(data, width, height) {
+  if (!data || width < 20 || height < 20) return data;
+  const startY = Math.floor(height * 0.65);
+  for (let y = startY; y < height; y++) {
+    let opaque = 0;
+    const row = y * width;
+    for (let x = 0; x < width; x++) {
+      if (data[((row + x) << 2) + 3] > 20) opaque++;
+    }
+    if (opaque / width > 0.72) {
+      let aboveOpaque = 0;
+      const aboveRow = Math.max(0, y - 3) * width;
+      for (let x = 0; x < width; x++) {
+        if (data[((aboveRow + x) << 2) + 3] > 20) aboveOpaque++;
+      }
+      if (aboveOpaque / width < 0.56) {
+        for (let x = 0; x < width; x++) data[((row + x) << 2) + 3] = 0;
+      }
+    }
+  }
+  return data;
+}
+
+/**
+ * Pure valley-finding horizontal strip slicer (Node & browser testable).
+ * Finds exact minimum-opacity cut columns between `count` frames so long spears or
+ * crescent slash arcs never get clipped by blind equal division.
+ */
+export function findStripCutColumns(data, width, height, count = 5) {
+  const cuts = [0];
+  if (!data || width < count * 8 || height < 4) {
+    for (let k = 1; k < count; k++) cuts.push(Math.round((k * width) / count));
+    cuts.push(width);
+    return cuts;
+  }
+  const colCounts = new Int32Array(width);
+  for (let y = 0; y < height; y++) {
+    const row = y * width;
+    for (let x = 0; x < width; x++) {
+      if (data[((row + x) << 2) + 3] > 24) colCounts[x]++;
+    }
+  }
+  const searchRadius = Math.max(6, Math.round(width * 0.065));
+  for (let k = 1; k < count; k++) {
+    const nom = Math.round((k * width) / count);
+    const lo = Math.max(cuts[k - 1] + 8, nom - searchRadius);
+    const hi = Math.min(width - 8, nom + searchRadius);
+    let bestX = nom;
+    let bestScore = Infinity;
+    for (let x = lo; x <= hi; x++) {
+      // Strongly prefer empty studio columns, breaking ties closest to nominal cut
+      const score = colCounts[x] * 1000 + Math.abs(x - nom);
+      if (score < bestScore) {
+        bestScore = score;
+        bestX = x;
+      }
+    }
+    cuts.push(bestX);
+  }
+  cuts.push(width);
+  return cuts;
+}
+
 const cutoutUrlCache = new Map();
 const cutoutCanvasCache = new Map();
 const cutoutPending = new Map();
+const stripFramesCache = new Map();
+const stripPending = new Map();
 
 function isCrossOriginUrl(src) {
   if (!/^https?:\/\//i.test(src)) return false;
@@ -279,9 +455,8 @@ function isCrossOriginUrl(src) {
 
 /**
  * Browser-only async loader: loads `src`, keys out its flat `#10191b` backdrop
- * on an offscreen canvas, trims tight to alpha bounds, and caches BOTH the
- * HTMLCanvasElement (for zero-GC 60fps Cinema/Chibi Canvas rendering) AND a PNG data URL.
- * Avoids `crossOrigin = "anonymous"` on local/same-origin URLs so it never breaks on static hosts.
+ * on an offscreen canvas with ink-barrier protection, trims tight to alpha bounds,
+ * and caches BOTH the HTMLCanvasElement AND a PNG data URL.
  */
 function buildCutoutEntry(src) {
   if (!src || typeof document === "undefined" || typeof Image === "undefined") {
@@ -344,7 +519,6 @@ function buildCutoutEntry(src) {
         cutoutUrlCache.set(src, outUrl);
         resolve({ url: outUrl, canvas: finalCanvas });
       } catch {
-        // Fallback: keep loaded Image itself so Canvas renderer can still draw it cleanly.
         resolve({ url: src, canvas: img });
       }
     };
@@ -354,6 +528,116 @@ function buildCutoutEntry(src) {
 
   cutoutPending.set(src, job);
   return job;
+}
+
+/**
+ * Load a 5-frame horizontal sprite strip, key its `#10191b` studio backdrop cleanly with
+ * ink-barrier protection, valley-slice all 5 frames, and normalize every frame onto a
+ * uniform foot-aligned canvas height so 10 FPS playback (5 sprites / 0.5s) has ZERO jitter!
+ */
+function buildStripFrames(src, count = 5) {
+  if (!src || typeof document === "undefined" || typeof Image === "undefined") {
+    return Promise.resolve(null);
+  }
+  const key = `${src}#${count}`;
+  if (stripFramesCache.has(key)) return Promise.resolve(stripFramesCache.get(key));
+  if (stripPending.has(key)) return stripPending.get(key);
+
+  const job = new Promise((resolve) => {
+    const img = new Image();
+    if (isCrossOriginUrl(src)) img.crossOrigin = "anonymous";
+    img.onload = () => {
+      try {
+        const maxW = 1400;
+        const natW = img.naturalWidth || img.width || 1;
+        const natH = img.naturalHeight || img.height || 1;
+        const scale = Math.min(1, maxW / Math.max(1, natW));
+        const w = Math.max(count * 8, Math.round(natW * scale));
+        const h = Math.max(8, Math.round(natH * scale));
+        const sheet = document.createElement("canvas");
+        sheet.width = w;
+        sheet.height = h;
+        const sctx = sheet.getContext("2d", { willReadFrequently: true });
+        if (!sctx) { resolve(null); return; }
+        sctx.drawImage(img, 0, 0, w, h);
+        const imgData = sctx.getImageData(0, 0, w, h);
+        keyStudioBackdropRGBA(imgData.data, w, h);
+        stripHorizontalBaselineRGBA(imgData.data, w, h);
+        sctx.putImageData(imgData, 0, 0);
+
+        const cuts = findStripCutColumns(imgData.data, w, h, count);
+        const d = imgData.data;
+        const boxes = [];
+        let maxCellH = 1;
+        let maxCellW = 1;
+
+        for (let i = 0; i < count; i++) {
+          const x0 = cuts[i], x1 = cuts[i + 1];
+          let minX = x1, maxX = x0, minY = h, maxY = 0;
+          for (let y = 0; y < h; y++) {
+            const row = y * w;
+            for (let x = x0; x < x1; x++) {
+              if (d[((row + x) << 2) + 3] > 24) {
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+              }
+            }
+          }
+          if (maxX <= minX + 4 || maxY <= minY + 4) {
+            minX = x0; maxX = x1 - 1; minY = 0; maxY = h - 1;
+          }
+          const cw = maxX - minX + 1;
+          const ch = maxY - minY + 1;
+          if (ch > maxCellH) maxCellH = ch;
+          if (cw > maxCellW) maxCellW = cw;
+          boxes.push({ minX, minY, cw, ch });
+        }
+
+        // Normalize all 5 frames onto an identical foot-aligned canvas box (`normW × normH`)
+        // so swapping frames at 10 FPS keeps feet locked cleanly to the arena floor with zero scale pop!
+        const pad = 4;
+        const normW = maxCellW + pad * 2;
+        const normH = maxCellH + pad * 2;
+        const frames = boxes.map((b) => {
+          const cell = document.createElement("canvas");
+          cell.width = normW;
+          cell.height = normH;
+          const cctx = cell.getContext("2d");
+          const dx = Math.round((normW - b.cw) * 0.5);
+          const dy = normH - pad - b.ch; // Bottom-align feet on exact shared baseline!
+          cctx.drawImage(sheet, b.minX, b.minY, b.cw, b.ch, dx, dy, b.cw, b.ch);
+          return cell;
+        });
+
+        stripFramesCache.set(key, frames);
+        resolve(frames);
+      } catch {
+        resolve(null);
+      }
+    };
+    img.onerror = () => resolve(null);
+    img.src = src;
+  }).finally(() => stripPending.delete(key));
+
+  stripPending.set(key, job);
+  return job;
+}
+
+export function getSpriteStripFrames(src, count = 5) {
+  return buildStripFrames(src, count);
+}
+
+/** Synchronous cache read + async warm for 10 FPS (5 frames / 0.5s) Canvas combat & chibi strips. */
+export function getSpriteStripFramesSync(src, count = 5) {
+  if (!src) return null;
+  const key = `${src}#${count}`;
+  if (stripFramesCache.has(key)) return stripFramesCache.get(key);
+  if (typeof document !== "undefined" && typeof Image !== "undefined") {
+    buildStripFrames(src, count);
+  }
+  return null;
 }
 
 export function getTransparentIsekaiSprite(src) {

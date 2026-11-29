@@ -1,0 +1,27 @@
+{
+  "summary": {
+    "totalFindings": 0,
+    "bySeverity": {
+      "CRITICAL": 0,
+      "HIGH": 0,
+      "MEDIUM": 0,
+      "LOW": 0
+    },
+    "assetsAudited": {
+      "isekaiCount": 53,
+      "chibiCount": 23,
+      "combatStripCount": 8,
+      "chibiStripCount": 4,
+      "dimensions": {
+        "848x1264 (0.671)": 53
+      }
+    },
+    "browserCanvasStats": {
+      "draws": 148,
+      "nanDraws": 0,
+      "zeroSizeDraws": 0,
+      "clearRects": 137
+    }
+  },
+  "findings": []
+}

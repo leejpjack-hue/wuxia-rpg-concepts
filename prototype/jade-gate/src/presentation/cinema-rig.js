@@ -723,21 +723,57 @@ export function evaluateCinemaState(action, elapsedMs, result = {}, { counterAct
 }
 
 /**
- * Draws a single articulated 4-band anime character onto a 2D Canvas context:
- *  - Legs & boots (0.58..1.00): stance squash/crouch
- *  - Waist & sash (0.44..0.64): cape/coat flutter
- *  - Torso & arms (0.24..0.50): breathing + aggressive strike lunge twist
- *  - Head & hair  (0.00..0.30): eye-lock counter-rotation + hair sway
- *
- * Guarantees genuine dynamic motion at 60fps for EVERY character in the 53-character roster!
+ * Pure deterministic 10 FPS (5 frames per 0.5s) combat action frame selector.
+ * Maps live combat pose & elapsed time onto the 5 horizontal strip poses:
+ *   0 = Combat Guard, 1 = Windup Coil, 2 = Forward Lunge Stride,
+ *   3 = Full Power Weapon Slash, 4 = Follow-Through Flourish.
+ */
+export function selectCombatStripFrame(pose = {}, timeS = 0, { frameCount = 5, fps = 10, active = false } = {}) {
+  const count = Math.max(1, frameCount | 0);
+  const swing = pose.weaponSwing || 0;
+  const crouch = pose.crouch || 0;
+  const twist = Math.abs(pose.torsoTwist || 0);
+  const step = Math.floor(Math.max(0, timeS) * fps);
+
+  // Active attack / combo / dash: full 10 FPS (5 frames per 0.5s) weapon + hand + leg cycle!
+  if (active || swing > 0.08 || twist > 16 || (pose.ghosts && pose.ghosts.length > 0)) {
+    if (swing > 0.85) return Math.min(count - 1, 3 + (step % 2)); // Rapid slash/flourish peak at 10 FPS
+    return step % count;
+  }
+  // Windup crouch coil before lunge
+  if (crouch > 0.14) {
+    return step % 2 === 0 ? 1 : Math.min(count - 1, 2);
+  }
+  // Charged / heavy telegraph idle: dynamic martial ready bounce at 5 FPS
+  if ((pose.charged || 0) > 0 || (pose.aura || 0) > 0.55) {
+    const readySeq = [0, 1, 0, 2, 1];
+    return readySeq[step % readySeq.length] % count;
+  }
+  // Calm combat guard stance (subtle 2-frame weapon poise breathe)
+  return Math.floor(Math.max(0, timeS) * 2.5) % 2 === 0 ? 0 : Math.min(count - 1, 0);
+}
+
+/**
+ * Draws a single articulated anime fighter onto a 2D Canvas context:
+ *  - When a 5-frame combat action strip (`stripFrames`) is available, plays genuine
+ *    multi-pose weapon/hand/leg frames at 10 FPS (5 sprites per 0.5s)!
+ *  - For characters without a bespoke strip yet, drives 10 FPS stepped sakuga motion
+ *    with animated swinging elemental weapon arc + dynamic footstep dust so EVERY
+ *    character in the 53-character roster moves dynamically with ZERO seam tearing!
  */
 export function drawArticulatedFighter(ctx, sprite, pose, {
   cx, footY, heightPx, faceSign = 1, color = "#7cf5e2",
   timeS = 0, stance = "jade", isGhost = false, intentAura = null,
+  stripFrames = null, activeCombat = false,
 } = {}) {
-  if (!ctx || !sprite) return;
-  const sw = sprite.width || sprite.naturalWidth || 1;
-  const sh = sprite.height || sprite.naturalHeight || 1;
+  const hasStrip = Array.isArray(stripFrames) && stripFrames.length >= 2;
+  const frameIdx = hasStrip
+    ? selectCombatStripFrame(pose, timeS, { frameCount: stripFrames.length, fps: 10, active: activeCombat })
+    : (Math.floor(Math.max(0, timeS) * 10) % 5);
+  const activeSprite = hasStrip ? (stripFrames[frameIdx] || sprite) : sprite;
+  if (!ctx || !activeSprite) return;
+  const sw = activeSprite.width || activeSprite.naturalWidth || 1;
+  const sh = activeSprite.height || activeSprite.naturalHeight || 1;
   if (sw < 2 || sh < 2) return;
   const aspect = sw / sh;
   const dw = heightPx * aspect;
@@ -749,6 +785,9 @@ export function drawArticulatedFighter(ctx, sprite, pose, {
   const torsoAngle = ((pose.torsoTwist || 0) * Math.PI) / 180 + breath * 0.018;
   const headAngle = ((pose.headTilt || 0) * Math.PI) / 180 - torsoAngle * 0.35 + sway * 0.02;
   const rootRot = ((pose.rotDeg || 0) * Math.PI) / 180;
+  // 10 FPS stepped micro-kinetic cadence (5 poses / 0.5s) enhances hand/weapon/leg drive even without a strip!
+  const stepPhases = [0, -0.55, 0.35, 1.0, 0.45];
+  const stepPulse = (!hasStrip && (activeCombat || (pose.weaponSwing || 0) > 0.08)) ? stepPhases[frameIdx % 5] : 0;
 
   ctx.save();
   ctx.globalAlpha = Math.max(0, Math.min(1, pose.alpha ?? 1));
@@ -809,8 +848,9 @@ export function drawArticulatedFighter(ctx, sprite, pose, {
     ctx.restore();
   }
 
-  // 3. Draw whole-sprite continuous C¹ anime squash-stretch + pivot tilt + dynamic shear (ZERO horizontal seam tearing!)
-  ctx.translate(cx, footY + (pose.y || 0));
+  // 3. Draw whole-sprite (or 10 FPS 5-frame combat strip pose!) with continuous C¹ squash-stretch + shear (ZERO seam tearing!)
+  const stepHop = Math.abs(stepPulse) * dh * 0.035;
+  ctx.translate(cx, footY + (pose.y || 0) - stepHop);
   ctx.rotate(rootRot);
   ctx.scale(faceSign, 1);
 
@@ -825,37 +865,49 @@ export function drawArticulatedFighter(ctx, sprite, pose, {
   }
 
   const crouch = pose.crouch || 0;
-  const twist = pose.torsoTwist || 0;
-  const breathSy = 1 + breath * 0.022 - crouch * 0.15;
-  const breathSx = 1 - breath * 0.012 + crouch * 0.11;
-  const tiltRad = ((twist * 0.42) * Math.PI) / 180 + sway * 0.014;
-  // Horizontal shear leans the upper body & weapon smoothly forward/back without slicing lineart!
-  const shearX = Math.max(-0.26, Math.min(0.26, -twist * 0.0065));
+  const twist = (pose.torsoTwist || 0) + stepPulse * 14;
+  // When playing genuine 5-frame combat strip, keep deformation subtle so hand-drawn limb poses shine cleanly!
+  const deformMul = hasStrip ? 0.35 : 1.0;
+  const breathSy = 1 + breath * 0.022 - crouch * 0.15 * deformMul;
+  const breathSx = 1 - breath * 0.012 + crouch * 0.11 * deformMul;
+  const tiltRad = ((twist * 0.42 * deformMul) * Math.PI) / 180 + sway * 0.014;
+  const shearX = Math.max(-0.26, Math.min(0.26, -twist * 0.0065 * deformMul));
 
   ctx.save();
   ctx.rotate(tiltRad);
   ctx.transform(breathSx, 0, shearX, breathSy, 0, 0);
-  ctx.drawImage(sprite, -dw * 0.5, -dh, dw, dh);
+  ctx.drawImage(activeSprite, -dw * 0.5, -dh, dw, dh);
   ctx.restore();
 
-  // 4. Active Weapon Glow Arc during strike swing
+  // 4. 10 FPS Active Weapon Glow Arc + Dynamic Footstep Dust during strike swings!
   if (!isGhost && (pose.weaponSwing || 0) > 0.05) {
     ctx.save();
     ctx.filter = "none";
     ctx.globalCompositeOperation = "lighter";
+    const swingSweep = (frameIdx % 5) * 0.24 - 0.35;
     ctx.strokeStyle = color;
     ctx.shadowColor = color;
     ctx.shadowBlur = 22;
-    ctx.lineWidth = 12 * pose.weaponSwing;
-    ctx.globalAlpha = 0.85 * pose.weaponSwing;
+    ctx.lineWidth = (hasStrip ? 8 : 13) * pose.weaponSwing;
+    ctx.globalAlpha = (hasStrip ? 0.65 : 0.9) * pose.weaponSwing;
     ctx.beginPath();
-    ctx.arc(dw * 0.25, -dh * 0.52, dh * 0.48, -Math.PI * 0.72, Math.PI * 0.28);
+    ctx.arc(dw * 0.22, -dh * 0.52, dh * 0.48, -Math.PI * 0.72 + swingSweep, Math.PI * 0.28 + swingSweep);
     ctx.stroke();
     ctx.strokeStyle = "#ffffff";
     ctx.lineWidth = 4 * pose.weaponSwing;
     ctx.beginPath();
-    ctx.arc(dw * 0.25, -dh * 0.52, dh * 0.48, -Math.PI * 0.65, Math.PI * 0.22);
+    ctx.arc(dw * 0.22, -dh * 0.52, dh * 0.48, -Math.PI * 0.65 + swingSweep, Math.PI * 0.22 + swingSweep);
     ctx.stroke();
+    // Footstep kick-off burst dust synced to 10 FPS leg stride!
+    ctx.fillStyle = "#fff4d6";
+    ctx.globalAlpha = 0.42 * pose.weaponSwing;
+    for (let d = 0; d < 3; d++) {
+      const dx = -dw * (0.16 + d * 0.11) - (frameIdx % 5) * 6;
+      const dy = -4 - d * 5;
+      ctx.beginPath();
+      ctx.arc(dx, dy, 6 + d * 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   }
 

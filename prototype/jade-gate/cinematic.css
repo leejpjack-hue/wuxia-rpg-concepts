@@ -455,8 +455,8 @@
   pointer-events: none; mix-blend-mode: screen;
 }
 .film-cutin {
-  position: absolute; z-index: 8; left: 0; right: 0; top: 20%; height: 34%;
-  display: flex; align-items: center; overflow: hidden;
+  position: absolute; z-index: 8; left: 0; right: 0; top: 17%; height: 34%;
+  display: flex; align-items: stretch; overflow: hidden;
   background: linear-gradient(100deg, #061014ee 0%, color-mix(in srgb, var(--isekai-aura, #7cf5e2) 28%, #0a141c) 52%, #061014ee 100%);
   border-top: 3px solid var(--isekai-aura, #7cf5e2);
   border-bottom: 3px solid var(--isekai-aura, #7cf5e2);
@@ -471,12 +471,15 @@
   box-shadow: 0 0 36px color-mix(in srgb, var(--rival-color, #ff8d7a) 65%, transparent);
 }
 .film-cutin-img {
-  width: 48%; height: 185%; object-fit: cover; object-position: 50% 18%;
+  width: 46%; height: 100%; align-self: stretch;
+  object-fit: cover; object-position: 50% 11%;
   filter: contrast(1.15) saturate(1.25) drop-shadow(0 0 18px var(--isekai-aura, #7cf5e2));
-  transform: skewY(3.5deg) scale(1.12);
+  transform: skewY(3.5deg) scale(1.32);
+  transform-origin: 50% 24%;
 }
 .film-cutin-copy {
-  flex: 1; padding: 0 24px; transform: skewY(3.5deg);
+  flex: 1; display: flex; flex-direction: column; justify-content: center;
+  padding: 0 24px; transform: skewY(3.5deg);
   text-shadow: 0 3px 16px #000;
 }
 .film-cutin-copy small {
