@@ -17,6 +17,9 @@ import {
   applySheetFrame,
   clearSheetFrame,
 } from "../platform/sheet-anim.js";
+import { isekaiPortraitPath, applyIsekaiCutoutToImg } from "../platform/isekai-sprite.js";
+
+const isBrowserRuntime = () => typeof Image !== "undefined" && typeof document !== "undefined";
 const KEYS = {
   KeyW: "up",
   ArrowUp: "up",
@@ -270,6 +273,11 @@ export class RoamView {
     } else if (hero.getAttribute("src") !== src && !hero.classList?.contains?.("sheet-anim")) {
       hero.src = src;
     }
+    if (isBrowserRuntime()) {
+      clearSheetFrame(hero);
+      const heroIsekai = isekaiPortraitPath(g.p);
+      if (heroIsekai) applyIsekaiCutoutToImg(hero, heroIsekai);
+    }
     hero.alt = this.t(g.p.name);
     for (const [id, node] of this.sprites)
       if (!g.roam.field.some((enemy) => enemy.id === id)) {
@@ -289,6 +297,10 @@ export class RoamView {
         node.src = `assets/${enemy.art}.png`;
         this.$("roam-arena").appendChild(node);
         this.sprites.set(enemy.id, node);
+      }
+      if (isBrowserRuntime()) {
+        const enemyIsekai = isekaiPortraitPath(enemy);
+        if (enemyIsekai) applyIsekaiCutoutToImg(node, enemyIsekai);
       }
       node.alt = this.t(enemy.name);
       node.hidden = false;
@@ -316,6 +328,11 @@ export class RoamView {
       node.alt = follower.id;
       node.hidden = false;
       if (node.dataset) node.dataset.stillSrc = `assets/${follower.id}-sprite.png`;
+      if (isBrowserRuntime()) {
+        clearSheetFrame(node);
+        const followerIsekai = isekaiPortraitPath(follower);
+        if (followerIsekai) applyIsekaiCutoutToImg(node, followerIsekai);
+      }
       // WU-PARTY-07: followers face with the lead (belt-and-suspenders with domain dx).
       node.style.setProperty("--face", g.p.dx < 0 ? "-1" : "1");
     }
@@ -632,6 +649,15 @@ export class RoamView {
    */
   applyActorSheet(node, heroId, moving) {
     if (!node) return;
+    if (isBrowserRuntime()) {
+      // Browser runtime displays transparent 17–18 isekai anime cutout sprites
+      // with smooth anime stride animation instead of legacy realistic sheets.
+      clearSheetFrame(node);
+      node.style.setProperty?.("--foot-x", "50%");
+      node.style.setProperty?.("--foot-y", "96%");
+      node.classList?.toggle?.("isekai-stride", !!moving);
+      return;
+    }
     const sheet = this.sheetFor(heroId);
     node.classList?.toggle?.("original-walk", !sheet && heroId === "hu-sanniang" && moving);
     const cell = moving && sheet?.anims.walk ? sampleAnim(sheet.anims.walk, this.animTime) : null;

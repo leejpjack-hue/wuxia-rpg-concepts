@@ -8,7 +8,8 @@ import { specialArtByKey, stanceById, STANCE_IDS } from "../content/special-arts
 export const ASSIST_DAMAGE = 8;
 
 const VALID_ACTIONS = new Set([
-  "attack", "guard", "technique", "tea", "signature", "burst", "parry", "ultimate",
+  "attack", "guard", "technique", "tea", "signature",
+  "burst", "parry", "ultimate", "aerial", "awaken", "breaker", "mirage",
 ]);
 
 /** Pure, synchronous turns. No timers, DOM, random hit chance, or background damage.
@@ -27,7 +28,7 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
     heavy:   { hits: 1, scale: 1.8,  name: "Heavy strike",
       describe: (total) => `${total} damage next. Guard to reduce it by 80%.` },
     guard:   { hits: 0, scale: 0,    name: "Iron guard",
-      describe: () => "Blocks half of a normal attack. Techniques pierce guard." },
+      describe: () => "Blocks half of a normal attack. Techniques and Guard-Break pierce guard." },
     double:  { hits: 2, scale: 0.65, name: "Twin strike",
       describe: (total) => `Two rapid hits, ${total} total. Guard blunts each one.` },
     bleed:   { hits: 1, scale: 1,    name: "Rending slash", heroBleed: { turns: 2, amount: 3 },
@@ -54,8 +55,7 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
     return true;
   }
 
-  /** One duel per contacted rival; tea and progress persist within the encounter.
-   *  `elite` hardens open-field duels whose area encounter was an elite node. */
+  /** One duel per contacted rival; tea and progress persist within the encounter. */
   function begin(kind, id = `${encounter.id}-card`, opening = false, elite = false) {
     const rival = DUEL_ENEMIES[kind];
     if (!rival) throw new Error(`Unknown rival: ${kind}`);
@@ -74,8 +74,6 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
         reward: Math.round(rival.reward * (encounter.elite ? 1.5 : 1)),
         phase: 0,
         move: 0,
-        // A named legend has watched the hero cut through the pass: their art
-        // opens half-gathered, so the special lands the moment it is due.
         focus: isNamedRivalKind(kind) ? 1 : 0,
         specialAt: specialFor(kind)?.focus || 3,
       },
@@ -87,6 +85,7 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
       defeated: g.roam?.defeated ?? g.duel?.defeated ?? 0,
       tea: g.duel?.tea ?? g.p.teaPots ?? 1,
       stance: g.p?.stance || g.duel?.stance || "jade",
+      combo: 0,
       log: [],
       lastAction: null,
       lastDamage: 0,
@@ -96,14 +95,13 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
       pendantUsed: false,
       sashUsed: false,
       charged: 0,
-      // WU-PARTY-09I: one free assist strike per duel (no Flow; no follower HP).
       assistUses: 0,
       assistReady: false,
       assistLimit: 1 + (g.assistLimitBonus || 0),
       openingStun: opening,
       status: {
         hero: { bleed: null, poison: null, stunned: false },
-        enemy: { bleed: null, poison: null },
+        enemy: { bleed: null, poison: null, vulnerable: null },
       },
     };
     bus.emit("card:changed");
@@ -111,7 +109,6 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
 
   function intent(enemy = g.enemies[0], ahead = 0) {
     if (!enemy) return null;
-    // Focus full: the rival's telegraphed special replaces its next intent.
     const special = specialFor(enemy.kind);
     if (special && ahead === 0 && (enemy.focus || 0) >= (enemy.specialAt || special.focus || 3)) {
       const each = Math.round(enemy.damage * special.scale * (enemy.phase ? 1.2 : 1));
@@ -130,15 +127,13 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
         hits: special.hits || 1,
         each,
         name: special.name,
-        description: `SPECIAL — ${damage} damage${effects ? `, ${effects}` : ""}. A technique or ambush breaks the gathering.`,
+        description: `SPECIAL — ${damage} damage${effects ? `, ${effects}` : ""}. A technique or Guard-Break shatters the gathering.`,
         special: true,
       };
     }
     const kind = enemy.pattern[(enemy.move + ahead) % enemy.pattern.length];
     const spec = INTENTS[kind] || INTENTS.strike;
-    const each = Math.round(
-      enemy.damage * spec.scale * (enemy.phase ? 1.2 : 1),
-    );
+    const each = Math.round(enemy.damage * spec.scale * (enemy.phase ? 1.2 : 1));
     const damage = spec.hits ? each * spec.hits : 0;
     return {
       kind,
@@ -170,7 +165,6 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
     bus.emit("duel:won");
   }
 
-  /** The rival's telegraphed reply, resolved from its intent spec. */
   function enemyReply(enemy, next, protect, rivalStunned) {
     const p = g.p, d = g.duel;
     const clampedProtect = Math.max(0, Math.min(1, protect));
@@ -183,7 +177,6 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
       log(`${enemy.name} is stunned and cannot reply.`);
       return;
     }
-    // First blood or a sneak ambush on the pass: the duel opens reeling.
     if (d.openingStun) {
       d.openingStun = false;
       log(`${enemy.name} reels from your ambush and cannot reply.`);
@@ -220,32 +213,39 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
           ? `${enemy.name} holds a defensive stance.`
           : `${enemy.name} uses ${next.name.toLowerCase()}: ${d.lastIncoming} damage.`,
     );
-    if (spec.heroBleed) {
+    if (spec.heroBleed && clampedProtect < 1) {
       d.status.hero.bleed = { ...spec.heroBleed, fresh: true };
       log("The wound keeps bleeding.");
     }
-    if (spec.heroPoison) {
+    if (spec.heroPoison && clampedProtect < 1) {
       d.status.hero.poison = { ...spec.heroPoison, fresh: true };
       log("Venom creeps through your veins.");
     }
-    if (spec.drain) {
+    if (spec.drain && clampedProtect < 1) {
       p.flow = Math.max(0, p.flow - spec.drain);
       log(`${enemy.name} siphons ${spec.drain} Flow.`);
     }
-    if (spec.stun) {
+    if (spec.stun && clampedProtect < 1) {
       d.status.hero.stunned = true;
       log("The blow rattles you — next turn is lost.");
     }
   }
 
-  /** End-of-turn status damage; a strong enough tick can finish either side. */
   function tickStatuses() {
     const p = g.p, d = g.duel;
+    // Decay enemy Vulnerable mark at end of turn (skipping its fresh application turn).
+    const vuln = d.status.enemy.vulnerable;
+    if (vuln) {
+      if (vuln.fresh) vuln.fresh = false;
+      else {
+        vuln.turns--;
+        if (vuln.turns <= 0) d.status.enemy.vulnerable = null;
+      }
+    }
     for (const side of ["hero", "enemy"]) {
       for (const kind of ["bleed", "poison"]) {
         const status = d.status[side][kind];
         if (!status || status.turns <= 0) continue;
-        // Statuses land after their applying turn; they tick from the next one.
         if (status.fresh) {
           status.fresh = false;
           continue;
@@ -271,6 +271,12 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
     if (enemy && enemy.hp <= 0) defeatRival(enemy);
   }
 
+  /** Shared damage multiplier for enemy Vulnerable mark. */
+  function vulnMult(d) {
+    const v = d.status?.enemy?.vulnerable;
+    return v && v.turns > 0 ? 1 + (v.bonus || 0.35) : 1;
+  }
+
   function preview(action) {
     if (g.mode !== "playing" || !g.duel || !g.enemies.length || g.encounterDone || !VALID_ACTIONS.has(action))
       return null;
@@ -286,17 +292,19 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
 
     if (d.status.hero.stunned) {
       const incoming = d.openingStun ? 0 : Math.min(p.hp, next.damage);
-      return { damage: 0, incoming, lethal: false, heal: 0, stunned: false, intent: next.kind };
+      return { damage: 0, incoming, lethal: false, heal: 0, stunned: false, intent: next.kind, stance: stance.id, combo: 0 };
     }
 
     const base = p.damage * p.power;
+    const vm = vulnMult(d);
     let damage = 0, protect = 0, healAmt = 0, vanish = false, stunned = false;
     if (action === "attack") {
       damage = Math.round(base * stance.damageMult * (next.kind === "guard" ? 0.5 : 1));
       if (d.charged) damage = Math.round(damage * d.charged);
       if (has("twin-irons") && (d.strikes + 1) % 3 === 0) damage = Math.round(damage * 1.5);
+      if (vm !== 1) damage = Math.round(damage * vm);
     } else if (action === "technique") {
-      damage = Math.round(base * stance.damageMult * technique.multiplier);
+      damage = Math.round(base * stance.damageMult * technique.multiplier * vm);
       protect = technique.protect || 0;
       if (has("shadow-sash") && !d.sashUsed) protect = Math.max(protect, 0.5);
       healAmt = technique.heal || 0;
@@ -309,35 +317,45 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
     } else if (action === "signature") {
       const a = signature.archetype;
       if (a === "counter") {
-        damage = Math.round(base * (signature.damage || 0) * stance.counterMult);
+        damage = Math.round(base * (signature.damage || 0) * stance.counterMult * vm);
         protect = Math.min(0.95, (signature.power || 0) + Math.max(0, stance.guardBonus));
         healAmt = signature.heal || 0;
       } else if (a === "focusGuard") {
         protect = Math.min(0.95, (signature.power || 0) + Math.max(0, stance.guardBonus));
         healAmt = signature.heal || 0;
       } else if (a === "bleedCut" || a === "drainStrike") {
-        damage = Math.round(base * (signature.damage || 0) * stance.damageMult);
+        damage = Math.round(base * (signature.damage || 0) * stance.damageMult * vm);
       } else if (a === "execute") {
         const statused = !!(d.status?.enemy?.bleed || d.status?.enemy?.poison);
-        damage = Math.round(base * (signature.damage || 0) * stance.damageMult * (statused ? 1 + (signature.bonus || 0) : 1));
+        damage = Math.round(base * (signature.damage || 0) * stance.damageMult * (statused ? 1 + (signature.bonus || 0) : 1) * vm);
         protect = signature.power || 0;
       } else if (a === "charged") {
         protect = signature.power || 0;
       } else if (a === "cleanse") {
         healAmt = signature.heal || 0;
       } else if (a === "doubleSig") {
-        damage = Math.round(base * (signature.damage || 0) * stance.damageMult) * (signature.hits || 2);
+        damage = Math.round(base * (signature.damage || 0) * stance.damageMult * vm) * (signature.hits || 2);
       } else if (a === "vanish") {
         vanish = true;
         protect = 1;
       }
     } else if (extraArt) {
-      const guardMult = next.kind === "guard" && !extraArt.pierceGuard ? 0.5 : 1;
+      const guardMult = next.kind === "guard"
+        ? (extraArt.guardBonusMult || (extraArt.pierceGuard ? 1 : 0.5))
+        : 1;
       const offenseMult = action === "parry" ? stance.counterMult : stance.damageMult;
-      damage = Math.round(base * (extraArt.multiplier || 0) * offenseMult * guardMult);
-      protect = extraArt.protect
-        ? Math.max(0, Math.min(0.95, extraArt.protect + (action === "parry" ? stance.guardBonus : 0)))
+      const chargeMult = action === "burst" && d.charged ? d.charged : 1;
+      damage = extraArt.multiplier
+        ? Math.round(base * extraArt.multiplier * offenseMult * guardMult * chargeMult * vm)
         : 0;
+      if (extraArt.vanish) {
+        vanish = true;
+        protect = 1;
+      } else {
+        protect = extraArt.protect
+          ? Math.max(0, Math.min(0.95, extraArt.protect + (action === "parry" ? stance.guardBonus : 0)))
+          : 0;
+      }
       healAmt = extraArt.heal || 0;
       stunned = !!extraArt.stun;
     }
@@ -352,7 +370,14 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
         rawIncoming += Math.round(next.each * (1 - clampedProtect));
     }
     const incoming = Math.min(p.hp + heal, rawIncoming);
-    return { damage: clampedDamage, incoming, lethal, heal, stunned, intent: next.kind, stance: stance.id };
+    const nextCombo = clampedDamage > 0 ? (d.combo || 0) + 1 : 0;
+    return {
+      damage: clampedDamage, incoming, lethal, heal, stunned,
+      intent: next.kind, stance: stance.id, combo: nextCombo,
+      evaded: !!vanish && (next.hits || 0) > 0 && !lethal,
+      guardBroken: !!(extraArt?.guardBonusMult && next.kind === "guard"),
+      hits: extraArt?.hits || (action === "signature" && signature?.hits) || 1,
+    };
   }
 
   function act(action, { silent = false } = {}) {
@@ -369,14 +394,15 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
     if (extraArt && p.flow < extraArt.flow) return false;
 
     const stance = getStance();
+    const vm = vulnMult(d);
     let damage = 0, protect = 0, stunned = false;
     d.lastAction = action;
     d.lastIncoming = 0;
     g.turns++;
 
-    // A concussion from the rival steals this whole turn; it answers freely.
     if (d.status.hero.stunned) {
       d.status.hero.stunned = false;
+      d.combo = 0;
       log("You reel, senses scattered — the turn is lost.");
       enemyReply(enemy, next, 0, false);
       enemy.move++;
@@ -400,6 +426,7 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
         damage = Math.round(damage * 1.5);
         log("The twin irons ring — a heavy follow-through!");
       }
+      if (vm !== 1) damage = Math.round(damage * vm);
       if (has("rending-fang") && d.fangStrikes % 4 === 0 && enemy.hp > damage) {
         d.status.enemy.bleed = { turns: 2, amount: 3, fresh: true };
         log("The rending fang opens a bleeding wound.");
@@ -427,13 +454,12 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
       log(`Healing tea restores ${healed} health${cleansed.length ? ` and clears ${cleansed.join(" and ")}` : ""}. The enemy still takes its turn.`);
       if (!silent) bus.emit("audio:sfx", { type: "heal" });
     } else if (action === "signature") {
-      // Hero signature: a fifth, Flow-gated action shaped by its archetype.
       p.flow -= signature.flow;
       const base = p.damage * p.power;
       const statused = !!(d.status.enemy.bleed || d.status.enemy.poison);
       if (signature.archetype === "counter") {
         protect = Math.min(0.95, signature.power + Math.max(0, stance.guardBonus));
-        damage = Math.round(base * signature.damage * stance.counterMult);
+        damage = Math.round(base * signature.damage * stance.counterMult * vm);
         if (signature.heal) p.hp = Math.min(p.maxHp, p.hp + signature.heal);
         log(`${p.skill !== signature.name ? signature.name : "Your counter"}: ${signature.cn} — strike and brace.`);
       } else if (signature.archetype === "focusGuard") {
@@ -442,11 +468,11 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
         if (signature.heal) p.hp = Math.min(p.maxHp, p.hp + signature.heal);
         log("The roar scatters the rival's gathering power.");
       } else if (signature.archetype === "bleedCut") {
-        damage = Math.round(base * signature.damage * stance.damageMult);
+        damage = Math.round(base * signature.damage * stance.damageMult * vm);
         d.status.enemy.bleed = { ...signature.bleed, fresh: true };
         log("The cut leaves a bleeding wound.");
       } else if (signature.archetype === "execute") {
-        damage = Math.round(base * signature.damage * stance.damageMult * (statused ? 1 + signature.bonus : 1));
+        damage = Math.round(base * signature.damage * stance.damageMult * (statused ? 1 + signature.bonus : 1) * vm);
         protect = signature.power || 0;
         if (statused) log("The wound opens wide — the marked cut bites deep!");
       } else if (signature.archetype === "charged") {
@@ -460,11 +486,11 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
         if (signature.refreshAssist) d.assistUses = 0;
         log("The signal rallies the line — wounds steadied, allies ready.");
       } else if (signature.archetype === "drainStrike") {
-        damage = Math.round(base * signature.damage * stance.damageMult);
+        damage = Math.round(base * signature.damage * stance.damageMult * vm);
         p.flow = Math.min(100, p.flow + signature.drain);
         log(`The grapple returns ${signature.drain} Flow to you.`);
       } else if (signature.archetype === "doubleSig") {
-        damage = Math.round(base * signature.damage * stance.damageMult) * (signature.hits || 2);
+        damage = Math.round(base * signature.damage * stance.damageMult * vm) * (signature.hits || 2);
         log(`Both beats land — ${signature.hits || 2} strikes in one turn.`);
       } else if (signature.archetype === "vanish") {
         protect = 1;
@@ -473,35 +499,47 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
       }
       if (!silent) bus.emit("audio:sfx", { type: "special", param: p.id });
     } else if (extraArt) {
-      // Expanded special motions: Burst (6), Parry-Riposte (7), Overdrive Ultimate (8).
       p.flow -= extraArt.flow;
       const base = p.damage * p.power;
-      const guardMult = next.kind === "guard" && !extraArt.pierceGuard ? 0.5 : 1;
+      const guardMult = next.kind === "guard"
+        ? (extraArt.guardBonusMult || (extraArt.pierceGuard ? 1 : 0.5))
+        : 1;
       const offenseMult = action === "parry" ? stance.counterMult : stance.damageMult;
-      damage = Math.round(base * (extraArt.multiplier || 0) * offenseMult * guardMult);
-      protect = extraArt.protect
-        ? Math.max(0, Math.min(0.95, extraArt.protect + (action === "parry" ? stance.guardBonus : 0)))
+      const chargeMult = action === "burst" && d.charged ? d.charged : 1;
+      if (action === "burst" && d.charged) d.charged = 0;
+      damage = extraArt.multiplier
+        ? Math.round(base * extraArt.multiplier * offenseMult * guardMult * chargeMult * vm)
         : 0;
+      if (extraArt.vanish) {
+        protect = 1;
+      } else {
+        protect = extraArt.protect
+          ? Math.max(0, Math.min(0.95, extraArt.protect + (action === "parry" ? stance.guardBonus : 0)))
+          : 0;
+      }
       stunned = !!extraArt.stun;
       if (extraArt.heal) p.hp = Math.min(p.maxHp, p.hp + extraArt.heal);
       if (extraArt.flowGain) p.flow = Math.min(100, p.flow + extraArt.flowGain);
+      if (extraArt.charged) d.charged = Math.max(d.charged || 0, extraArt.charged);
       if (extraArt.bleed && enemy.hp > damage) {
         d.status.enemy.bleed = { ...extraArt.bleed, fresh: true };
+      }
+      if (extraArt.vulnerable && enemy.hp > damage) {
+        d.status.enemy.vulnerable = { ...extraArt.vulnerable, fresh: true };
       }
       if (extraArt.breakFocus && enemy.focus) {
         enemy.focus = Math.max(0, enemy.focus - extraArt.breakFocus);
         if (enemy.focus === 0) log(`${extraArt.name} shatters the rival's gathering!`);
       }
       log(`${extraArt.name} (${extraArt.cn}) unleashes!`);
-      if (!silent) bus.emit("audio:sfx", { type: action === "parry" ? "dodge" : "special", param: p.id });
+      if (!silent) bus.emit("audio:sfx", { type: action === "parry" || action === "mirage" ? "dodge" : action === "awaken" ? "heal" : "special", param: p.id });
     } else {
       const technique = HERO_TECHNIQUES[p.id];
       p.flow -= cost;
-      damage = Math.round(p.damage * p.power * stance.damageMult * technique.multiplier);
+      damage = Math.round(p.damage * p.power * stance.damageMult * technique.multiplier * vm);
       p.hp = Math.min(p.maxHp, p.hp + technique.heal);
       protect = technique.protect;
       stunned = technique.stun;
-      // Landing a technique breaks a gathering special.
       if (enemy.focus) {
         enemy.focus = 0;
         log("Your technique breaks the rival's gathering!");
@@ -525,10 +563,12 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
     d.lastDamage = Math.min(enemy.hp, damage);
     enemy.hp = Math.max(0, enemy.hp - damage);
     if (damage) {
+      d.combo = (d.combo || 0) + 1;
       const label = action === "technique" ? p.skill : extraArt ? extraArt.name : "Your strike";
       log(`${label} deals ${d.lastDamage} damage.`);
-      // Assist unlocks after lead deals outgoing damage this duel.
       d.assistReady = true;
+    } else {
+      d.combo = 0;
     }
     if (enemy.hp <= 0) {
       defeatRival(enemy);
@@ -549,10 +589,6 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
     return true;
   }
 
-  /**
-   * WU-PARTY-09I: once-per-duel free assist strike from first party follower.
-   * Pure damage flavor — no Flow cost, no follower HP, no tag-in.
-   */
   function assistStrike() {
     if (g.mode !== "playing" || !g.duel || !g.enemies.length || g.encounterDone) return false;
     const d = g.duel;
@@ -563,7 +599,6 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
     const follower = heroById(followerId);
     if (!follower) return false;
     const enemy = g.enemies[0];
-    // Oath bonds: fielding an oath pair empowers the assist.
     const oath = oathFor([g.p.id, ...(g.party?.followers || [])]);
     const multiplier = oath ? oath.assistMultiplier : 1;
     let dealt = Math.min(enemy.hp, Math.round(ASSIST_DAMAGE * multiplier));

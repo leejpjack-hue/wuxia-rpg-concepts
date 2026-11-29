@@ -185,7 +185,7 @@
             <p class="status-line" id="hero-status"></p>
           </div>
         </article>
-        <div class="duel-versus"><span id="duel-number"></span><b>對</b><span id="round-number"></span><small data-i18n="YOUR TURN">あなたの番</small></div>
+        <div class="duel-versus"><span id="duel-number"></span><b>對</b><span id="round-number"></span><span id="duel-combo-badge" class="duel-combo-badge" hidden></span><small data-i18n="YOUR TURN">あなたの番</small></div>
         <article class="fighter-card rival" id="enemy-card" aria-labelledby="enemy-name">
           <div class="card-cap"><span data-i18n="YOUR RIVAL">対戦相手</span><span id="enemy-phase"></span></div>
           <div class="fighter-art"><img id="enemy-image" alt="" /><img id="enemy-special-art" class="special-art" alt="" aria-hidden="true" hidden /><span class="art-sigil" aria-hidden="true">武</span></div>
@@ -225,6 +225,10 @@
           <button id="card-burst" data-action="burst"><span><kbd>6</kbd> <b id="burst-name"></b></span><small id="burst-detail"></small></button>
           <button id="card-parry" data-action="parry"><span><kbd>7</kbd> <b id="parry-name"></b></span><small id="parry-detail"></small></button>
           <button id="card-ultimate" data-action="ultimate"><span><kbd>8</kbd> <b id="ultimate-name"></b></span><small id="ultimate-detail"></small></button>
+          <button id="card-aerial" data-action="aerial"><span><kbd>9</kbd> <b id="aerial-name"></b></span><small id="aerial-detail"></small></button>
+          <button id="card-awaken" data-action="awaken"><span><kbd>0</kbd> <b id="awaken-name"></b></span><small id="awaken-detail"></small></button>
+          <button id="card-breaker" data-action="breaker"><span><kbd>Q</kbd> <b id="breaker-name"></b></span><small id="breaker-detail"></small></button>
+          <button id="card-mirage" data-action="mirage"><span><kbd>R</kbd> <b id="mirage-name"></b></span><small id="mirage-detail"></small></button>
           <button type="button" id="card-assist" hidden disabled>
             <span><img id="assist-oath-icon" class="action-icon" alt="" aria-hidden="true" hidden /><span id="assist-name" data-i18n="Assist">援護</span></span>
             <small id="assist-detail"></small>

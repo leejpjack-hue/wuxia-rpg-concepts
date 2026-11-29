@@ -686,20 +686,11 @@ export const HEROES = [
   },
 ];
 
-const ISEKAI_PORTRAIT_IDS = new Set([
-  "zhao-yun", "lu-zhishen", "hu-sanniang", "lu-bu",
-  "guan-yu", "wu-song", "mu-guiying", "liang-hongyu",
-  "nie-yinniang", "sun-shangxiang", "gu-dasao", "qin-liangyu",
-  "bao-sanniang", "dian-wei", "yang-zhi", "venom-adept",
-]);
-
 for (const hero of HEROES) {
   const isekai = isekaiProfileFor(hero, HEROES);
   hero.age = isekai.age;
   hero.isekai = isekai;
-  if (ISEKAI_PORTRAIT_IDS.has(hero.id)) {
-    hero.isekaiArt = `assets/isekai/${hero.id}.jpg`;
-  }
+  hero.isekaiArt = `assets/isekai/${hero.id}.jpg`;
 }
 
 export const HERO_IDS = HEROES.map((hero) => hero.id);

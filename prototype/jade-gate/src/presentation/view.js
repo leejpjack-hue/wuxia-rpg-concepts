@@ -11,6 +11,9 @@ import { DUEL_ENEMIES } from "../content/duels.js";
 import { signatureArtFor, expansionArtAvailable } from "../content/expansion-art.js";
 import { createSpeaker, portraitFor } from "../platform/speech.js";
 import { characterArt } from "./character-art.js";
+import { isekaiPortraitPath } from "../platform/isekai-sprite.js";
+
+const isBrowserRuntime = () => typeof Image !== "undefined" && typeof document !== "undefined";
 export class GameView {
   constructor(session, document, onGesture = () => {}) {
     this.session = session;
@@ -331,9 +334,10 @@ export class GameView {
         const art = hero?.cinematicArt || hero?.keyArt
           ? characterArt(hero, "duel")
           : { src: `assets/${artId}.png`, fit: "cover", position: "26% 22%" };
-        img.src = art.src;
-        img.style.objectFit = art.fit;
-        img.style.objectPosition = art.position;
+        const isekaiSrc = isBrowserRuntime() ? isekaiPortraitPath(hero || artId) : null;
+        img.src = isekaiSrc || art.src;
+        img.style.objectFit = isekaiSrc ? "cover" : art.fit;
+        img.style.objectPosition = isekaiSrc ? "50% 18%" : art.position;
         img.alt = this.t(line.speaker);
         caption.textContent = this.t(line.speaker);
         portrait.hidden = false;
@@ -393,7 +397,8 @@ export class GameView {
         `${g.score} Renown to spend. ${carried ? `Carried curios: ${this.t(carried)}. ` : ""}The road is long.`,
       );
       const portrait = this.document.createElement("img");
-      portrait.src = "assets/merchant.png"; portrait.alt = this.t("The pass merchant");
+      portrait.src = isBrowserRuntime() ? "assets/isekai/merchant.jpg" : "assets/merchant.png";
+      portrait.alt = this.t("The pass merchant");
       portrait.className = "merchant-portrait";
       this.$("choices").appendChild(portrait);
       for (const entry of map.shop.stock) {

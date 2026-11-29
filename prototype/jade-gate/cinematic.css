@@ -435,4 +435,118 @@
 @keyframes mk-zoom-smash { 0%{transform:scale(.6);opacity:.95} 100%{transform:scale(1.45);opacity:0} }
 @keyframes mk-whip-bar { 0%{transform:translateX(-60%)} 100%{transform:translateX(65%);opacity:0} }
 @keyframes mk-invert-hitstop { 0%,45%{filter:invert(1) contrast(1.65)} 50%,100%{filter:none} }
-.film-reduced .film-mood, .film-reduced .film-cut-fx { display:none!important; }
+
+/* Live fight-motion-kit camera curves + Canvas FX + Anime Smear Ghosts + 4 New Card Mode Actions */
+.strike-film[data-mk-impact]:not(.film-reduced):not(.film-intro) .film-camera {
+  transform: translate(calc(var(--mk-cam-x, 0px) * 0.28), calc(var(--mk-cam-y, 0px) * 0.28))
+    scale(var(--mk-cam-s, 1.06))
+    rotate(var(--mk-cam-r, 0deg));
+}
+.film-fx-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4;
+  pointer-events: none; mix-blend-mode: screen;
+}
+.film-hero-ghost, .film-enemy-ghost {
+  opacity: 0; pointer-events: none; z-index: 0;
+  filter: brightness(1.4) saturate(1.8) blur(2px) drop-shadow(0 0 18px var(--isekai-aura, var(--strike-color)));
+}
+.film-hero-ghost { left: 4%; transform: translateX(-18%); }
+.film-enemy-ghost { right: 4%; transform: translateX(18%) scaleX(-1); }
+:is([data-phase=strike],[data-phase=impact]):not(.action-guard):not(.action-tea):not(.action-awaken) .film-hero-ghost {
+  opacity: .52;
+  transform: translateX(34%) translate(calc(var(--mk-mf-dx, 10px) * -1.4), calc(var(--mk-mf-dy, 0px) * 0.8)) skewX(-16deg) scale(1.04, .96);
+  transition: transform .18s cubic-bezier(.1,.9,.2,1), opacity .22s ease-out;
+}
+:is([data-phase=counter],[data-phase=counter-impact]) .film-enemy-ghost {
+  opacity: .52;
+  transform: translateX(-34%) scaleX(-1) skewX(-16deg) scale(1.04, .96);
+  filter: brightness(1.4) saturate(1.8) blur(2px) drop-shadow(0 0 18px var(--rival-color));
+  transition: transform .18s cubic-bezier(.1,.9,.2,1), opacity .22s ease-out;
+}
+
+.film-combo {
+  position: absolute; z-index: 9; right: 5%; top: 15%;
+  padding: 5px 14px; border-radius: 999px;
+  font: 900 clamp(14px, 2.4vw, 26px) system-ui, sans-serif;
+  letter-spacing: .12em; color: #fff8dc;
+  background: linear-gradient(135deg, #d84b2a, #ff9b40);
+  border: 2px solid #fff3c0; box-shadow: 0 0 24px #ff6d30aa;
+  transform: rotate(-4deg);
+  animation: number-slam .36s cubic-bezier(.2,1.5,.4,1) both;
+}
+.film-combo[hidden] { display: none; }
+
+/* Action 9: Sky-Step Aerial Launcher */
+.action-aerial[data-phase=focus] .film-hero {
+  transform: translateX(8%) translateY(-10%) scale(1.05);
+  filter: brightness(1.3) drop-shadow(0 12px 24px #56e8ff);
+}
+.action-aerial[data-phase=strike] .film-hero {
+  animation: mk-aerial-dive .42s cubic-bezier(.15,.85,.25,1) both;
+  filter: brightness(1.35) drop-shadow(-20px 18px 8px #56e8ffaa);
+}
+.action-aerial[data-phase=impact] .film-enemy {
+  transform: translateX(22%) translateY(-18%) scaleX(-1) rotate(-22deg);
+  filter: brightness(1.9) drop-shadow(0 0 26px #56e8ff);
+}
+@keyframes mk-aerial-dive {
+  0% { transform: translateX(10%) translateY(-28%) rotate(-14deg) scale(1.04); }
+  55% { transform: translateX(74%) translateY(-34%) rotate(8deg) skewX(-10deg) scale(1.08); }
+  100% { transform: translateX(64%) translateY(-8%) rotate(12deg); }
+}
+
+/* Action 0: Spirit Awaken (Qi Surge) */
+.action-awaken[data-phase=focus] .film-aura,
+.action-awaken[data-phase=strike] .film-aura { opacity: 1; }
+.action-awaken[data-phase=focus] .film-hero,
+.action-awaken[data-phase=strike] .film-hero,
+.action-awaken[data-phase=impact] .film-hero {
+  transform: translateX(4%) translateY(-6%) scale(1.1);
+  filter: brightness(1.5) saturate(1.35) drop-shadow(0 0 28px #ffe484) drop-shadow(0 0 54px var(--isekai-aura, #56e8ff));
+}
+.action-awaken[data-phase=impact] .film-ring {
+  left: 12%; border-color: #ffe484; border-width: 10px;
+  box-shadow: 0 0 42px #ffe484, inset 0 0 24px #ffffff;
+}
+.action-awaken[data-phase=impact] .film-enemy { transform: scaleX(-1); filter: none; animation: none; }
+
+/* Action Q: Guard-Break Crusher */
+.action-breaker[data-phase=focus] .film-hero {
+  transform: translateX(-14%) rotate(-18deg) scale(1.06);
+  filter: brightness(1.35) drop-shadow(0 0 24px #ff5c40);
+}
+.action-breaker[data-phase=strike] .film-hero {
+  transform: translateX(74%) translate(var(--mk-mf-dx, 18px), var(--mk-mf-dy, -6px)) rotate(14deg) scale(1.14, .92);
+  filter: brightness(1.4) drop-shadow(-32px 0 8px #ff5c40bb);
+}
+.action-breaker[data-phase=impact] .film-slash {
+  height: 10px; background: linear-gradient(90deg, transparent, #ffe9b8 14%, #ff5c40 50%, #ffe9b8 86%, transparent);
+  box-shadow: 0 0 24px #ff5c40, 0 0 60px #ff3300;
+}
+.action-breaker[data-phase=impact] .film-enemy {
+  animation: struck .52s linear both;
+  filter: brightness(2.1) drop-shadow(0 0 32px #ff5c40);
+}
+
+/* Action R: Phantom Mirage Step */
+.action-mirage[data-phase=strike] .film-hero {
+  animation: mk-mirage-blink .38s ease-out both;
+}
+.action-mirage[data-phase=strike] .film-hero-ghost,
+.action-mirage[data-phase=impact] .film-hero-ghost {
+  opacity: .72; transform: translateX(8%) skewX(-14deg);
+  filter: hue-rotate(40deg) brightness(1.5) blur(1px) drop-shadow(0 0 22px #c8a2ff);
+}
+.action-mirage[data-phase=impact] .film-hero {
+  transform: translateX(82%) skewX(-10deg); opacity: .9;
+  filter: drop-shadow(-34px 0 6px #c8a2ff99);
+}
+@keyframes mk-mirage-blink {
+  0% { transform: translateX(0); opacity: 1; }
+  30% { transform: translateX(26%); opacity: .12; }
+  65% { transform: translateX(92%) skewX(-14deg); opacity: .62; }
+  100% { transform: translateX(82%) skewX(-8deg); opacity: .95; }
+}
+
+.film-reduced .film-mood, .film-reduced .film-cut-fx, .film-reduced .film-fx-canvas,
+.film-reduced .film-hero-ghost, .film-reduced .film-enemy-ghost, .film-reduced .film-combo { display:none!important; }

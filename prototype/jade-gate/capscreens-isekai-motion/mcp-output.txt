@@ -1,7 +1,7 @@
 {
   "ok": true,
   "heroesVerified": 36,
-  "totalChoreographySpecsVerified": 1080,
+  "totalChoreographySpecsVerified": 1512,
   "mcpValidateOk": true,
   "mcpExportHtmlOk": true
 }

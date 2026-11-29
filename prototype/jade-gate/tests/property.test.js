@@ -6,11 +6,16 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { HEROES, heroById } from "../src/content/heroes.js";
 import { isekaiProfileFor } from "../src/content/isekai-profiles.js";
-import { specialArtsFor, COMBAT_STANCES, STANCE_IDS } from "../src/content/special-arts.js";
+import { specialArtsFor, EXTRA_ACTION_KEYS, COMBAT_STANCES, STANCE_IDS } from "../src/content/special-arts.js";
 import { ACTION_MOTION_SPECS, motionSpecFor } from "../src/content/fight-motion-choreography.js";
+import {
+  ENEMY_ISEKAI_IDS,
+  isekaiPortraitPath,
+  keyStudioBackdropRGBA,
+} from "../src/platform/isekai-sprite.js";
 import {
   CAMERA_PRESET_CURVES,
   VALID_EASES,
@@ -44,8 +49,18 @@ function mulberry32(seed) {
 const pick = (rng, list) => list[Math.floor(rng() * list.length)];
 const randInt = (rng, lo, hi) => lo + Math.floor(rng() * (hi - lo + 1));
 
-test("PROPERTY: all 36 heroes satisfy 17–18 isekai character redesign invariants", () => {
+test("PROPERTY: all 48 character assets (36 heroes + 11 rivals + merchant) satisfy 17–18 isekai anime invariants", () => {
   assert.equal(HEROES.length, 36);
+  const assertRealJpeg = (relPath, label) => {
+    const fileUrl = new URL(`../${relPath}`, import.meta.url);
+    assert.ok(existsSync(fileUrl), `${label} missing at ${relPath}`);
+    const bytes = readFileSync(fileUrl);
+    assert.ok(bytes.length > 10_000, `${label} too small (${bytes.length} bytes)`);
+    assert.equal(bytes[0], 0xff, `${label} JPEG magic[0]`);
+    assert.equal(bytes[1], 0xd8, `${label} JPEG magic[1]`);
+    assert.equal(bytes[2], 0xff, `${label} JPEG magic[2]`);
+  };
+
   for (const hero of HEROES) {
     assert.equal(heroById(hero.id), hero, `O(1) heroById must match ${hero.id}`);
     assert.ok(hero.age === 17 || hero.age === 18, `${hero.id} age must be 17 or 18 (got ${hero.age})`);
@@ -56,16 +71,56 @@ test("PROPERTY: all 36 heroes satisfy 17–18 isekai character redesign invarian
     assert.ok(profile.isekaiClassJa.length >= 2, `${hero.id} needs a Japanese isekaiClassJa`);
     assert.match(profile.auraColor, /^#[0-9a-fA-F]{6}$/, `${hero.id} auraColor must be hex`);
     assert.ok(profile.promptSpec && profile.promptSpec.includes(String(hero.age)), `${hero.id} promptSpec must encode age`);
-    if (!hero.hidden) {
-      assert.ok(hero.isekaiArt, `${hero.id} playable hero must carry isekaiArt`);
-      assert.ok(existsSync(new URL(`../${hero.isekaiArt}`, import.meta.url)), `${hero.id} isekaiArt missing on disk`);
-    }
+    // EVERY hero (all 16 playable + all 20 hidden) must have a real 17–18 isekai JPEG portrait.
+    assert.equal(hero.isekaiArt, `assets/isekai/${hero.id}.jpg`);
+    assertRealJpeg(hero.isekaiArt, `hero ${hero.id}`);
     const arts = specialArtsFor(hero.id);
-    for (const key of ["burst", "parry", "ultimate"]) {
+    for (const key of EXTRA_ACTION_KEYS) {
       assert.ok(arts[key]?.name, `${hero.id} missing ${key} special art`);
-      assert.ok(arts[key].flow >= 5 && arts[key].flow <= 80, `${hero.id}.${key} flow out of bounds`);
+      assert.ok(arts[key].flow >= 0 && arts[key].flow <= 80, `${hero.id}.${key} flow out of bounds`);
     }
   }
+
+  // EVERY non-hero rival/boss + wandering merchant must have a real 17–18 isekai JPEG portrait.
+  assert.equal(ENEMY_ISEKAI_IDS.length, 12);
+  for (const enemyId of ENEMY_ISEKAI_IDS) {
+    const path = isekaiPortraitPath(enemyId);
+    assert.equal(path, `assets/isekai/${enemyId}.jpg`);
+    assertRealJpeg(path, `enemy/npc ${enemyId}`);
+  }
+});
+
+test("PROPERTY: keyStudioBackdropRGBA removes corner-connected studio backdrop while preserving dark interior sprite pixels", () => {
+  const w = 16, h = 16;
+  const data = new Uint8ClampedArray(w * h * 4);
+  // Fill entire image with studio dark slate (#10191b, alpha 255)
+  for (let i = 0; i < w * h; i++) {
+    const o = i * 4;
+    data[o] = 0x10; data[o + 1] = 0x19; data[o + 2] = 0x1b; data[o + 3] = 255;
+  }
+  // Draw a bright anime rim outline box at x in [4..11], y in [4..11]
+  // with dark hair/clothing interior (#12181a) at x in [6..9], y in [6..9]
+  for (let y = 4; y <= 11; y++) {
+    for (let x = 4; x <= 11; x++) {
+      const o = (y * w + x) * 4;
+      const isInner = x >= 6 && x <= 9 && y >= 6 && y <= 9;
+      if (isInner) {
+        data[o] = 0x12; data[o + 1] = 0x18; data[o + 2] = 0x1a; data[o + 3] = 255;
+      } else {
+        data[o] = 0x80; data[o + 1] = 0xe8; data[o + 2] = 0xd8; data[o + 3] = 255;
+      }
+    }
+  }
+  keyStudioBackdropRGBA(data, w, h);
+  // Corner backdrop pixels must become fully transparent
+  assert.equal(data[3], 0, "top-left corner must be transparent");
+  assert.equal(data[((h - 1) * w + (w - 1)) * 4 + 3], 0, "bottom-right corner must be transparent");
+  // Bright outline must remain opaque
+  assert.equal(data[(4 * w + 4) * 4 + 3], 255, "character rim outline must stay opaque");
+  // Dark interior hair/outfit enclosed inside the silhouette must NOT be punched out!
+  assert.equal(data[(7 * w + 7) * 4 + 3], 255, "enclosed dark interior pixels must remain opaque");
+  // Tiny/null inputs must never throw
+  assert.equal(keyStudioBackdropRGBA(null, 0, 0), null);
 });
 
 test("PROPERTY: fight-motion-kit cameraEase, micro-frames, cuts & phase vars stay finite for 1,000 random samples", () => {
@@ -118,14 +173,18 @@ test("PROPERTY: fight-motion-kit cameraEase, micro-frames, cuts & phase vars sta
   }
 });
 
-test("PROPERTY: randomized card-combat fuzzing (300 duels × all 36 heroes × all 8 actions + 3 stances + curios) preserves invariants & preview accuracy", () => {
+test("PROPERTY: randomized card-combat fuzzing (320 duels × all 36 heroes × all 12 actions + 3 stances + curios) preserves invariants & preview accuracy", () => {
   setQuickplayHorde(1);
   const rng = mulberry32(991731);
-  const allActions = ["attack", "guard", "technique", "tea", "signature", "burst", "parry", "ultimate", "invalid-action"];
+  const allActions = [
+    "attack", "guard", "technique", "tea", "signature",
+    "burst", "parry", "ultimate", "aerial", "awaken", "breaker", "mirage",
+    "invalid-action",
+  ];
   const curioPool = ["jade-pendant", "twin-irons", "qiang-feather", "monk-beads", "river-charm", "shadow-sash", "venom-vial", "rending-fang"];
   let totalValidTurns = 0;
 
-  for (let trial = 0; trial < 300; trial++) {
+  for (let trial = 0; trial < 320; trial++) {
     const hero = pick(rng, HEROES);
     const g = new GameSession(new SaveStore(memoryStorage()), { combatFactory: createCardCombat });
     if (hero.recruitedOnly) g.profile.recruits.push(hero.id);
@@ -200,7 +259,10 @@ test("PROPERTY: randomized card-combat fuzzing (300 duels × all 36 heroes × al
 
 test("PROPERTY: DuelCinematic random-beat cancellation never leaks callbacks, poses, or motion-kit attributes", () => {
   const rng = mulberry32(424242);
-  const actions = ["attack", "guard", "tea", "technique", "signature", "burst", "parry", "ultimate"];
+  const actions = [
+    "attack", "guard", "tea", "technique", "signature",
+    "burst", "parry", "ultimate", "aerial", "awaken", "breaker", "mirage",
+  ];
 
   function makeFakeDom() {
     const makeNode = () => {
@@ -399,5 +461,49 @@ test("PROPERTY: expanded special motions (burst/parry/ultimate) and combat stanc
     assert.equal(g.combat.act("ultimate", { silent: true }), true);
     assert.equal(g.g.duel.lastDamage, ultPrev.damage);
     assert.ok(g.g.enemies[0].focus <= 1, "ultimate shatters rival focus");
+
+    // Awaken costs 0 Flow (usable even at 0 Flow), refills Flow, charges next Strike
+    g.g.p.flow = 0;
+    g.g.p.hp = Math.max(10, g.g.p.maxHp - 20);
+    const hpBeforeAwaken = g.g.p.hp;
+    const awakenPrev = g.combat.preview("awaken");
+    assert.ok(awakenPrev && awakenPrev.heal > 0, `${heroId}: awaken must be ready at 0 Flow`);
+    assert.equal(g.combat.act("awaken", { silent: true }), true);
+    assert.ok(g.g.p.flow >= 30, `${heroId}: awaken must surge Flow`);
+    assert.ok(g.g.duel.charged >= 1.4, `${heroId}: awaken must set charged multiplier`);
+    assert.ok(g.g.p.hp > hpBeforeAwaken - 10, `${heroId}: awaken heals & braces`);
+
+    // Aerial launcher inflicts Vulnerable (+35% damage amplification on next hit)
+    g.g.p.flow = 40;
+    g.g.duel.charged = 0;
+    g.g.enemies[0].move = 0; // weapon strike
+    const baseStrike = g.combat.preview("attack").damage;
+    assert.equal(g.combat.act("aerial", { silent: true }), true);
+    assert.ok(g.g.duel.status.enemy.vulnerable, `${heroId}: aerial must inflict Vulnerable`);
+    const vulnStrike = g.combat.preview("attack").damage;
+    assert.ok(vulnStrike > baseStrike, `${heroId}: Vulnerable must amplify next strike (${vulnStrike} > ${baseStrike})`);
+
+    // Guard-Break Crusher deals 2x damage vs Guard intent and shatters focus
+    g.g.duel.status.enemy.vulnerable = null;
+    g.g.p.flow = 50;
+    g.g.enemies[0].focus = 2;
+    g.g.enemies[0].move = 0; // strike intent
+    const normalBreaker = g.combat.preview("breaker").damage;
+    g.g.enemies[0].move = 2; // guard intent (focus < specialAt so guard is telegraphed)
+    const guardBreaker = g.combat.preview("breaker");
+    assert.equal(guardBreaker.guardBroken, true, `${heroId}: breaker flags guardBroken vs guard`);
+    assert.ok(guardBreaker.damage >= Math.round(normalBreaker * 1.9), `${heroId}: breaker doubles vs guard`);
+    assert.equal(g.combat.act("breaker", { silent: true }), true);
+    assert.ok(g.g.enemies[0].focus <= 1, `${heroId}: breaker shatters rival focus (got ${g.g.enemies[0].focus})`);
+
+    // Phantom Mirage Step dodges 100% of incoming damage (0 incoming) and inflicts Bleed
+    g.g.p.flow = 40;
+    g.g.enemies[0].move = 1; // heavy strike
+    const miragePrev = g.combat.preview("mirage");
+    assert.equal(miragePrev.incoming, 0, `${heroId}: mirage must take 0 incoming damage`);
+    assert.equal(miragePrev.evaded, true, `${heroId}: mirage sets evaded flag`);
+    assert.equal(g.combat.act("mirage", { silent: true }), true);
+    assert.equal(g.g.duel.lastIncoming, 0, `${heroId}: actual incoming damage on mirage is 0`);
+    assert.ok(g.g.duel.status.enemy.bleed, `${heroId}: mirage inflicts bleed`);
   }
 });

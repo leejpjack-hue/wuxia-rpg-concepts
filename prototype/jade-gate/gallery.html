@@ -9,10 +9,31 @@ localizeDocument(document,language);
 import {HEROES, SPRITE_HEROES, TURNAROUND_HEROES} from './core.js';
 const byId=id=>HEROES.find(h=>h.id===id);
 const listed=HEROES.filter(h=>!h.hidden);
-const groups=[['The legends',listed.map(h=>[h.id,h.name])],['Gameplay sprites',SPRITE_HEROES.map(id=>[`${id}-sprite`,byId(id).name])],['Modeling reference sheets',TURNAROUND_HEROES.map(id=>[`${id}-turnaround`,`${byId(id).name} · front / side / back`])],['The Ashen Banner',[['guard-sprite','Ashen guard'],['archer-sprite','Ashen archer'],['warden-sprite','The Ashen Warden']]],['The mountain pass',[['arena','Jade Gate courtyard'],['bamboo-roam','Bamboo river ford'],['bamboo-crossing-ground','Moonlit bamboo ground'],['bamboo-maze-natural','Natural forest trail'],['canglan-terrace-ground','Canglan stone terrace'],['mount-canglan','Mount Canglan terrace']]],['Act II & III rivals',[['shadow-assassin-sprite','Shadow Assassin'],['skiff-archer-sprite','Skiff Archer'],['night-heron-sprite','The Night Heron'],['canglan-monk-sprite','Canglan Iron Monk'],['lu-bu-rival-sprite','Lü Bu · Ashen Oath']]]];
+const hiddenLegends=HEROES.filter(h=>h.hidden);
+const isekaiRivals=[
+  ['isekai/guard.jpg','Ashen Guard (17–18 Isekai)'],
+  ['isekai/archer.jpg','Ashen Archer (17–18 Isekai)'],
+  ['isekai/warden.jpg','The Ashen Warden (17–18 Isekai)'],
+  ['isekai/shadow-assassin.jpg','Shadow Assassin (17–18 Isekai)'],
+  ['isekai/skiff-archer.jpg','Skiff Archer (17–18 Isekai)'],
+  ['isekai/night-heron.jpg','The Night Heron (17–18 Isekai)'],
+  ['isekai/canglan-monk.jpg','Canglan Iron Monk (17–18 Isekai)'],
+  ['isekai/lu-bu-rival.jpg','Lü Bu · Ashen Oath (17–18 Isekai)'],
+  ['isekai/jade-sentinel.jpg','Jade Sentinel (17–18 Isekai)'],
+  ['isekai/meridian-acolyte.jpg','Meridian Acolyte (17–18 Isekai)'],
+  ['isekai/sovereign.jpg','The Ashen Sovereign (17–18 Isekai)'],
+  ['isekai/merchant.jpg','Wandering Merchant (17–18 Isekai)'],
+];
+const groups=[
+  ['The legends (17–18 Isekai Anime)',listed.map(h=>[`isekai/${h.id}.jpg`,h.name])],
+  ['Hall of Twenty Legends (17–18 Isekai Anime)',hiddenLegends.map(h=>[`isekai/${h.id}.jpg`,h.name])],
+  ['Rivals, Bosses & Merchant (17–18 Isekai Anime)',isekaiRivals],
+  ['The mountain pass',[['arena.png','Jade Gate courtyard'],['bamboo-roam.png','Bamboo river ford'],['bamboo-crossing-ground.png','Moonlit bamboo ground'],['bamboo-maze-natural.png','Natural forest trail'],['canglan-terrace-ground.png','Canglan stone terrace'],['mount-canglan.png','Mount Canglan terrace']]],
+  ['Modeling reference sheets',TURNAROUND_HEROES.map(id=>[`${id}-turnaround.png`,`${byId(id).name} · front / side / back`])],
+];
 const expansionLabels = { 'sig-counter': 'Counter-cut emblem', 'sig-bleedCut': 'Crimson blade emblem', merchant: 'Wandering merchant', 'meridian-citadel': 'The Imperial Meridian Citadel', 'jade-sentinel-sprite': 'Jade Sentinel', 'meridian-acolyte-sprite': 'Meridian Acolyte' };
-const shown = new Set(groups.flatMap(([,items])=>items.map(([id])=>id)));
-groups.push(['Expansion artwork',assetManifest.filter(row=>row.expansion && !shown.has(row.id)).map(row=>[row.id,expansionLabels[row.id] || row.id.replaceAll('-',' ')])]);
+const shown = new Set(groups.flatMap(([,items])=>items.map(([id])=>id.replace(/\.(png|jpg)$/,'').replace(/^isekai\//,''))));
+groups.push(['Expansion artwork',assetManifest.filter(row=>row.expansion && !shown.has(row.id) && !row.id.endsWith('-sprite') && row.id !== 'merchant').map(row=>[`${row.id}.png`,expansionLabels[row.id] || row.id.replaceAll('-',' ')])]);
 document.getElementById('asset-count').textContent=groups.reduce((total,[,items])=>total+items.length,0);
-document.getElementById('collection').innerHTML=groups.map(([title,items])=>`<h2 style="font:26px Georgia;margin-top:40px">${t(title)}</h2><div class="gallery-grid">${items.map(([id,name])=>`<figure><a href="assets/${id}.png" target="_blank"><img src="assets/${id}.png" alt="${t(name)}" loading="lazy"><figcaption>${t(name)} ↗</figcaption></a></figure>`).join('')}</div>`).join('');
+document.getElementById('collection').innerHTML=groups.map(([title,items])=>`<h2 style="font:26px Georgia;margin-top:40px">${t(title)}</h2><div class="gallery-grid">${items.map(([file,name])=>`<figure><a href="assets/${file}" target="_blank"><img src="assets/${file}" alt="${t(name)}" loading="lazy"><figcaption>${t(name)} ↗</figcaption></a></figure>`).join('')}</div>`).join('');
 </script></body></html>
