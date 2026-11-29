@@ -17,7 +17,14 @@ import {
   applySheetFrame,
   clearSheetFrame,
 } from "../platform/sheet-anim.js";
-import { isekaiPortraitPath, applyIsekaiCutoutToImg } from "../platform/isekai-sprite.js";
+import {
+  isekaiPortraitPath,
+  chibiSpritePath,
+  applyIsekaiCutoutToImg,
+  getCutoutCanvas,
+} from "../platform/isekai-sprite.js";
+import { drawChibiDoll, drawRoamDustAndStreaks } from "./chibi-doll.js";
+import { drawAmbientActParticles } from "./cinema-rig.js";
 
 const isBrowserRuntime = () => typeof Image !== "undefined" && typeof document !== "undefined";
 const KEYS = {
@@ -50,6 +57,10 @@ export class RoamView {
     this.onGesture = onGesture;
     this.keys = new Set();
     this.actions = [];
+    this.sprintHeld = false;
+    this.sprintToggle = false;
+    this.qMode = true;
+    this._lastMoveTap = { dir: null, at: 0 };
     this.terrain = this.$("roam-terrain")?.getContext("2d");
     this.context = this.$("roam-effects")?.getContext("2d");
     this.sprites = new Map();
@@ -98,14 +109,32 @@ export class RoamView {
         session.pause();
         return;
       }
+      if (event.code === "ShiftLeft" || event.code === "ShiftRight") {
+        if (session.mode === "exploring") {
+          this.onGesture();
+          this.sprintHeld = true;
+        }
+        return;
+      }
       const move = KEYS[event.code];
       if (move && session.mode === "exploring") {
         event.preventDefault();
         this.onGesture();
+        const now = performance.now ? performance.now() : Date.now();
+        if (this._lastMoveTap.dir === move && now - this._lastMoveTap.at < 260) {
+          this.actions.push("sprint-burst");
+          this._lastMoveTap = { dir: null, at: 0 };
+        } else {
+          this._lastMoveTap = { dir: move, at: now };
+        }
         this.keys.add(move);
       }
     };
     this.keyup = (event) => {
+      if (event.code === "ShiftLeft" || event.code === "ShiftRight") {
+        this.sprintHeld = false;
+        return;
+      }
       const move = KEYS[event.code];
       if (move) this.keys.delete(move);
     };
@@ -134,9 +163,28 @@ export class RoamView {
       button.addEventListener("contextmenu", (event) => event.preventDefault());
       this.moveButtons.push(button);
     }
-    this.clearKeys = () => { this.keys.clear(); this.actions = []; };
+    this.clearKeys = () => { this.keys.clear(); this.actions = []; this.sprintHeld = false; };
     view?.addEventListener("blur", this.clearKeys);
     document.addEventListener("visibilitychange", this.clearKeys);
+    const sprintBtn = this.$("roam-sprint");
+    if (sprintBtn) {
+      sprintBtn.onclick = () => {
+        this.onGesture();
+        this.sprintToggle = !this.sprintToggle;
+        sprintBtn.setAttribute("aria-pressed", String(this.sprintToggle));
+        if (this.sprintToggle && session.mode === "exploring") this.actions.push("sprint-burst");
+      };
+    }
+    const qmodeBtn = this.$("roam-qmode");
+    if (qmodeBtn) {
+      qmodeBtn.onclick = () => {
+        this.onGesture();
+        this.qMode = !this.qMode;
+        qmodeBtn.setAttribute("aria-pressed", String(this.qMode));
+        qmodeBtn.textContent = this.t(this.qMode ? "Q-Doll: ON" : "Q-Doll: OFF");
+        this.draw();
+      };
+    }
     this.roamActionButtons = [...document.querySelectorAll("[data-roam-action]")];
     for (const button of this.roamActionButtons) button.onclick = () => {
       this.onGesture(); this.actions.push(button.dataset.roamAction);
@@ -164,6 +212,7 @@ export class RoamView {
       actions: this.actions.splice(0),
       dx: (this.keys.has("right") ? 1 : 0) - (this.keys.has("left") ? 1 : 0),
       dy: (this.keys.has("down") ? 1 : 0) - (this.keys.has("up") ? 1 : 0),
+      sprint: this.sprintHeld || this.sprintToggle,
     };
   }
   loop(now) {
@@ -260,23 +309,26 @@ export class RoamView {
       const token = this.document.createElement("div");
       token.className = "roam-token";
       token.style.borderColor = g.p.color;
-      token.style.backgroundImage = `url("assets/${g.p.id}.png")`;
-      token.style.backgroundPosition = g.p.artFocus || "32% 30%";
+      token.style.backgroundImage = `url("${isekaiPortraitPath(g.p) || `assets/${g.p.id}.png`}")`;
+      token.style.backgroundPosition = g.p.artFocus || "50% 18%";
       this.$("roam-arena").appendChild(token);
       this.heroToken = token;
       this.draw();
     };
-    // Still path when no sheet; sheet mode is applied each draw().
-    if (!this.sheetFor(g.p.id)) {
+    if (isBrowserRuntime()) {
+      clearSheetFrame(hero);
+      const heroChibi = chibiSpritePath(g.p);
+      const heroIsekai = isekaiPortraitPath(g.p);
+      if (heroChibi) getCutoutCanvas(heroChibi);
+      if (heroIsekai) {
+        applyIsekaiCutoutToImg(hero, heroIsekai);
+        getCutoutCanvas(heroIsekai);
+      }
+    } else if (!this.sheetFor(g.p.id)) {
       clearSheetFrame(hero);
       if (hero.getAttribute("src") !== src) hero.src = src;
     } else if (hero.getAttribute("src") !== src && !hero.classList?.contains?.("sheet-anim")) {
       hero.src = src;
-    }
-    if (isBrowserRuntime()) {
-      clearSheetFrame(hero);
-      const heroIsekai = isekaiPortraitPath(g.p);
-      if (heroIsekai) applyIsekaiCutoutToImg(hero, heroIsekai);
     }
     hero.alt = this.t(g.p.name);
     for (const [id, node] of this.sprites)
@@ -294,13 +346,18 @@ export class RoamView {
         node.onerror = () => {
           node.hidden = true;
         };
-        node.src = `assets/${enemy.art}.png`;
+        if (!isBrowserRuntime()) node.src = `assets/${enemy.art}.png`;
         this.$("roam-arena").appendChild(node);
         this.sprites.set(enemy.id, node);
       }
       if (isBrowserRuntime()) {
+        const enemyChibi = chibiSpritePath(enemy);
         const enemyIsekai = isekaiPortraitPath(enemy);
-        if (enemyIsekai) applyIsekaiCutoutToImg(node, enemyIsekai);
+        if (enemyChibi) getCutoutCanvas(enemyChibi);
+        if (enemyIsekai) {
+          applyIsekaiCutoutToImg(node, enemyIsekai);
+          getCutoutCanvas(enemyIsekai);
+        }
       }
       node.alt = this.t(enemy.name);
       node.hidden = false;
@@ -320,7 +377,7 @@ export class RoamView {
           node.hidden = true;
         };
         const still = `assets/${follower.id}-sprite.png`;
-        node.src = still;
+        if (!isBrowserRuntime()) node.src = still;
         if (node.dataset) node.dataset.stillSrc = still;
         this.$("roam-arena").appendChild(node);
         this.followers.set(follower.id, node);
@@ -330,8 +387,13 @@ export class RoamView {
       if (node.dataset) node.dataset.stillSrc = `assets/${follower.id}-sprite.png`;
       if (isBrowserRuntime()) {
         clearSheetFrame(node);
+        const followerChibi = chibiSpritePath(follower);
         const followerIsekai = isekaiPortraitPath(follower);
-        if (followerIsekai) applyIsekaiCutoutToImg(node, followerIsekai);
+        if (followerChibi) getCutoutCanvas(followerChibi);
+        if (followerIsekai) {
+          applyIsekaiCutoutToImg(node, followerIsekai);
+          getCutoutCanvas(followerIsekai);
+        }
       }
       // WU-PARTY-07: followers face with the lead (belt-and-suspenders with domain dx).
       node.style.setProperty("--face", g.p.dx < 0 ? "-1" : "1");
@@ -449,12 +511,38 @@ export class RoamView {
       const oath = oathFor([g.p.id, ...(g.party?.followers || [])]);
       oathChip.hidden = !oath || !expansionArtAvailable(`oath-${oath.id}`);
       if (!oathChip.hidden && oathChip.dataset.oath !== oath.id) {
-        const icon = this.document.createElement("img");
-        icon.src = `assets/oath-${oath.id}.png`; icon.alt = "";
-        const label = this.document.createElement("span");
-        label.textContent = this.t(oath.name);
-        oathChip.replaceChildren(icon, label); oathChip.dataset.oath = oath.id;
-      } else if (!oathChip.hidden) oathChip.children[1].textContent = this.t(oath.name);
+        if (isBrowserRuntime()) {
+          const seal = this.document.createElement("span");
+          seal.className = "anime-crest-chip";
+          seal.textContent = oath.cn || "誓";
+          const label = this.document.createElement("span");
+          label.textContent = this.t(oath.name);
+          oathChip.replaceChildren(seal, label); oathChip.dataset.oath = oath.id;
+        } else {
+          const icon = this.document.createElement("img");
+          icon.src = `assets/oath-${oath.id}.png`; icon.alt = "";
+          const label = this.document.createElement("span");
+          label.textContent = this.t(oath.name);
+          oathChip.replaceChildren(icon, label); oathChip.dataset.oath = oath.id;
+        }
+      } else if (!oathChip.hidden && oathChip.children[1]) oathChip.children[1].textContent = this.t(oath.name);
+    }
+    // Sync Qinggong Stamina meter & Q-Mode Doll stage flag
+    const arena = this.$("roam-arena");
+    const useQMode = isBrowserRuntime() && this.qMode;
+    arena?.classList?.toggle?.("q-mode-active", useQMode);
+    const stamBar = this.$("roam-stamina-bar");
+    const stamMeter = this.$("roam-stamina-meter");
+    if (stamBar && typeof g.roam.stamina === "number") {
+      const pct = Math.max(0, Math.min(100, (g.roam.stamina / (g.roam.maxStamina || 100)) * 100));
+      stamBar.style.width = `${pct}%`;
+      stamBar.classList?.toggle?.("exhausted", !!g.roam.sprintExhausted);
+      stamMeter?.setAttribute?.("aria-valuenow", Math.round(g.roam.stamina));
+    }
+    const sprintBtn = this.$("roam-sprint");
+    if (sprintBtn) {
+      sprintBtn.classList?.toggle?.("sprinting", !!g.roam.sprinting);
+      sprintBtn.setAttribute?.("aria-pressed", String(this.sprintHeld || this.sprintToggle));
     }
     // The maze replaces the painted-stone props: thicket art and spawn marks
     // would float inside hedges, so they step aside for the labyrinth.
@@ -549,19 +637,82 @@ export class RoamView {
         paintMazeWalls(terrain, maze, cam, wallImage, scene);
       }
       this.drawShrines(terrain, g, to);
-      terrain.fillStyle = "#06141088";
-      const drawShadow = (actor) => {
-        const sx = actor.x - cam.x, sy = actor.y - cam.y;
-        if (sx < -48 || sx > VIEWPORT.width + 48 || sy < -32 || sy > VIEWPORT.height + 32) return;
-        terrain.beginPath();
-        terrain.ellipse(sx, sy, 32, 9, 0, 0, Math.PI * 2);
-        terrain.fill();
-      };
-      drawShadow(g.p);
-      const followers = g.roam.followers;
-      if (followers) for (let i = 0; i < followers.length; i++) drawShadow(followers[i]);
-      const field = g.roam.field;
-      for (let i = 0; i < field.length; i++) drawShadow(field[i]);
+      const useQMode = isBrowserRuntime() && this.qMode;
+      if (!useQMode) {
+        terrain.fillStyle = "#06141088";
+        const drawShadow = (actor) => {
+          const sx = actor.x - cam.x, sy = actor.y - cam.y;
+          if (sx < -48 || sx > VIEWPORT.width + 48 || sy < -32 || sy > VIEWPORT.height + 32) return;
+          terrain.beginPath();
+          terrain.ellipse(sx, sy, 32, 9, 0, 0, Math.PI * 2);
+          terrain.fill();
+        };
+        drawShadow(g.p);
+        const followers = g.roam.followers;
+        if (followers) for (let i = 0; i < followers.length; i++) drawShadow(followers[i]);
+        const field = g.roam.field;
+        for (let i = 0; i < field.length; i++) drawShadow(field[i]);
+      }
+    }
+    // Per-act ambient drifting bamboo leaves / petals / embers + Qinggong footstep dust
+    if (isBrowserRuntime()) {
+      drawAmbientActParticles(c, VIEWPORT.width, VIEWPORT.height, this.session.act?.id || "jade-gate", this.animTime);
+    }
+    drawRoamDustAndStreaks(c, g.roam, to);
+
+    // Cute Q-Mode (Chibi Doll) depth-sorted 60fps Canvas actors + Qinggong sprint afterimages!
+    if (isBrowserRuntime() && this.qMode) {
+      // Sprint speed-afterimages behind the lead chibi doll
+      for (const ghost of g.roam.afterimages || []) {
+        const gp = to(ghost.x, ghost.y);
+        const ratio = Math.max(0, ghost.life / Math.max(0.01, ghost.maxLife || 0.26));
+        drawChibiDoll(c, g.p, {
+          x: gp.x, y: gp.y, sizePx: 118, moveDir: ghost.dx || 1,
+          moving: true, sprinting: true, timeS: this.animTime,
+          color: ghost.color || g.p.color || "#7cf5e2",
+          alpha: ratio * 0.45, isGhost: true,
+        });
+      }
+      const actors = [];
+      for (const enemy of g.roam.field) {
+        actors.push({ y: enemy.y, kind: "enemy", actor: enemy });
+      }
+      for (let i = 0; i < (g.roam.followers || []).length; i++) {
+        const f = g.roam.followers[i];
+        actors.push({ y: f.y, kind: "follower", actor: f, idx: i });
+      }
+      actors.push({ y: g.p.y, kind: "hero", actor: g.p });
+      actors.sort((a, b) => a.y - b.y);
+      for (const item of actors) {
+        const pt = to(item.actor.x, item.actor.y);
+        if (pt.x < -110 || pt.x > VIEWPORT.width + 110 || pt.y < -120 || pt.y > VIEWPORT.height + 140) continue;
+        if (item.kind === "hero") {
+          const heroMeta = heroById(g.p.id) || g.p;
+          drawChibiDoll(c, heroMeta, {
+            x: pt.x, y: pt.y, sizePx: 118, moveDir: g.p.dx < 0 ? -1 : 1,
+            moving: !!g.p.moving, sprinting: !!g.roam.sprinting, sneaking: !!g.roam.sneaking,
+            timeS: this.animTime, color: heroMeta?.isekai?.auraColor || g.p.color || "#7cf5e2",
+          });
+        } else if (item.kind === "follower") {
+          const fMeta = heroById(item.actor.id) || item.actor;
+          drawChibiDoll(c, fMeta, {
+            x: pt.x, y: pt.y, sizePx: 98, moveDir: g.p.dx < 0 ? -1 : 1,
+            moving: !!g.p.moving, sprinting: !!g.roam.sprinting, sneaking: !!g.roam.sneaking,
+            timeS: this.animTime, phaseOffset: (item.idx + 1) * 1.1,
+            color: fMeta?.isekai?.auraColor || fMeta?.color || "#7cf5e2", alpha: 0.94,
+          });
+        } else {
+          const enemy = item.actor;
+          drawChibiDoll(c, enemy, {
+            x: pt.x, y: pt.y, sizePx: enemy.boss ? 124 : 104,
+            moveDir: enemy.dx != null ? enemy.dx : (g.p.x < enemy.x ? -1 : 1),
+            moving: !!enemy.moving, sprinting: false, sneaking: false,
+            timeS: this.animTime, phaseOffset: (enemy.homeX || 0) * 0.03,
+            color: enemy.color || "#ff9c90",
+            alerted: !!enemy.alerted, firstBlood: !!enemy.firstBlood,
+          });
+        }
+      }
     }
     for (const e of g.roam.field) if (e.ranged) {
       const p = to(e.x, e.y);

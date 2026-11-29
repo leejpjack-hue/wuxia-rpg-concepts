@@ -12,6 +12,7 @@ import { RoamView } from "./src/presentation/roam-view.js";
 import { FirstRunTutor } from "./src/presentation/first-run-tutor.js";
 import { HEROES } from "./src/content/heroes.js";
 import { roamScene } from "./src/content/roam-scenes.js";
+import { isekaiPortraitPath, chibiSpritePath, getCutoutCanvas } from "./src/platform/isekai-sprite.js";
 import assetManifest from "./docs/asset-manifest.json" with { type: "json" };
 
 let storage = null;
@@ -37,34 +38,45 @@ const assets = new AssetStore();
 // O(1) manifest lookup map replaces repeated O(N) scans.
 const manifestById = new Map(assetManifest.map((row) => [row.id, row.file]));
 
-// Boot fast: preload only the lightweight isekai hero portraits and opening arena.
-// Act-specific backdrops, rival sprites, and duel poses warm lazily on scene transition.
+// Boot fast: preload lightweight 17–18 isekai portraits, opening chibi dolls, and arena backdrop.
+// Never waste bandwidth preloading unused legacy semi-realistic sprites or pose atlases.
 const bootArt = [
   ...HEROES.filter((hero) => !hero.hidden && hero.isekaiArt).map((hero) => [hero.id, hero.isekaiArt]),
   ["arena", manifestById.get("arena") || "assets/arena.png"],
-  ["zhao-yun-sprite", manifestById.get("zhao-yun-sprite") || "assets/zhao-yun-sprite.png"],
-  ["hu-sanniang-sprite", manifestById.get("hu-sanniang-sprite") || "assets/hu-sanniang-sprite.png"],
-  ["lu-zhishen-sprite", manifestById.get("lu-zhishen-sprite") || "assets/lu-zhishen-sprite.png"],
+  ["chibi-zhao-yun", "assets/chibi/zhao-yun.jpg"],
+  ["chibi-hu-sanniang", "assets/chibi/hu-sanniang.jpg"],
+  ["chibi-lu-zhishen", "assets/chibi/lu-zhishen.jpg"],
+  ["chibi-guard", "assets/chibi/guard.jpg"],
 ];
 
 function warmSceneAssets() {
   const g = session.g;
   if (!g) return;
   const ids = new Set();
-  if (g.p?.id) {
-    ids.add(`${g.p.id}-sprite`);
-    ids.add(`${g.p.id}-duel-poses`);
-  }
   const scene = roamScene(g.actId);
   if (scene?.art) ids.add(scene.art);
   if (scene?.blocker) ids.add(scene.blocker);
   if (session.act?.arena) ids.add(session.act.arena);
-  for (const enemy of g.enemies || []) {
-    if (enemy?.art) ids.add(enemy.art);
-  }
   for (const id of ids) {
     const file = manifestById.get(id);
     if (file) assets.load(id, file).catch(() => {});
+  }
+  // Warm transparent cutouts for active hero, party followers, and enemies.
+  if (g.p) {
+    const pSrc = isekaiPortraitPath(g.p);
+    const cSrc = chibiSpritePath(g.p);
+    if (pSrc) getCutoutCanvas(pSrc).catch(() => {});
+    if (cSrc) getCutoutCanvas(cSrc).catch(() => {});
+  }
+  for (const fid of g.party?.followers || []) {
+    const cSrc = chibiSpritePath(fid);
+    if (cSrc) getCutoutCanvas(cSrc).catch(() => {});
+  }
+  for (const enemy of [...(g.enemies || []), ...(g.roam?.field || [])].slice(0, 8)) {
+    const eSrc = isekaiPortraitPath(enemy);
+    const ecSrc = chibiSpritePath(enemy);
+    if (eSrc) getCutoutCanvas(eSrc).catch(() => {});
+    if (ecSrc) getCutoutCanvas(ecSrc).catch(() => {});
   }
 }
 

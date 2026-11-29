@@ -57,8 +57,9 @@ export class TrailerView {
     this.$('shot-kicker').textContent = scene[language][1];
     this.$('subtitle').textContent = !poster && frame.voice ? frame.voice[language] : '';
     this.$('location').textContent = locations[shot.id]?.[language] || '';
-    if (scene.id === 'duel') applyDuelPose(this.$('duel-hero'), this.heroPoses, reduced ? 'windup' : frame.pose);
-    if (scene.id === 'pass' && this.walk) applySheetFrame(this.$('wanderer'), this.walk, sampleAnim(this.walk.anims.walk, reduced ? 0 : frame.time));
+    const isBrowser = typeof Image !== 'undefined' && typeof document !== 'undefined';
+    if (!isBrowser && scene.id === 'duel') applyDuelPose(this.$('duel-hero'), this.heroPoses, reduced ? 'windup' : frame.pose);
+    if (!isBrowser && scene.id === 'pass' && this.walk) applySheetFrame(this.$('wanderer'), this.walk, sampleAnim(this.walk.anims.walk, reduced ? 0 : frame.time));
     this.sparks.forEach((spark,i) => spark.style.setProperty('--rise', (i * 37 + frame.time * (35 + i % 5 * 12)) % 650));
     const time = poster ? 0 : frame.time;
     const display = `00:${String(Math.floor(time)).padStart(2,'0')} / 00:10`;

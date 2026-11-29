@@ -530,9 +530,16 @@ export class GameView {
         );
         b.className = "upgrade codex-entry";
         if (entry.signatureArt && expansionArtAvailable(entry.signatureArt)) {
-          const icon = this.document.createElement("img");
-          icon.src = `assets/${entry.signatureArt}.png`; icon.alt = ""; icon.className = "action-icon";
-          b.appendChild(icon);
+          if (isBrowserRuntime()) {
+            const crest = this.document.createElement("span");
+            crest.className = "anime-crest-chip";
+            crest.textContent = entry.cn || "奥";
+            b.appendChild(crest);
+          } else {
+            const icon = this.document.createElement("img");
+            icon.src = `assets/${entry.signatureArt}.png`; icon.alt = ""; icon.className = "action-icon";
+            b.appendChild(icon);
+          }
         }
       }
     }

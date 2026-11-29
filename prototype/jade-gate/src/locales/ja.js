@@ -456,4 +456,9 @@ export const messages = {
   'Phantom Mirage Step': '幻影瞬歩',
   'Keys 1–4 choose an action · 6–0, Q, R special arts · Esc pauses · Only your action advances the duel.': '1～4キーで基本行動 · 6～0・Q・Rで特殊奥義 · Escで一時停止 · 行動を選ぶまで決闘は進みません。',
   'Keys 1–4 choose an action · 6–8 special arts · Esc pauses · Only your action advances the duel.': '1～4キーで基本行動 · 6～8で特殊奥義 · Escで一時停止 · 行動を選ぶまで決闘は進みません。',
+  'Sprint · Shift': '疾走 · Shift',
+  'Qinggong stamina': '軽功スタミナ',
+  'Q-Doll: ON': 'Qドール: 入',
+  'Q-Doll: OFF': 'Qドール: 切',
+  'Skip ⏭': 'スキップ ⏭',
 };
