@@ -1,0 +1,336 @@
+{
+  "mcpServer": "fight-motion-kit-mcp (leejpjack-hue/fight-motion-kit)",
+  "verifiedAt": "2026-11-29T03:05:07.763Z",
+  "heroesVerified": 36,
+  "actionsVerified": 10,
+  "stancesVerified": 3,
+  "totalChoreographySpecsVerified": 1080,
+  "mcpPatchOk": true,
+  "mcpValidateOk": true,
+  "mcpValidateErrors": [],
+  "mcpExportHtmlOk": true,
+  "mcpExportHtmlBytes": 16453219,
+  "sampleValidatedSpecs": {
+    "zhao-yun:burst:gale": {
+      "id": "zhao-yun:burst:gale",
+      "camera": {
+        "preset": "whip_A_to_B",
+        "ease": "whip",
+        "intensity": 1.38
+      },
+      "cut": {
+        "preset": "slash_wipe",
+        "dur_s": 0.14,
+        "dir": 1
+      },
+      "impact": {
+        "archetype": "light_jab",
+        "angle": -0.45,
+        "frames": 2,
+        "strength": 1.2,
+        "recoil": 15
+      },
+      "densityProfile": "anime_2f",
+      "microFrames": [
+        {
+          "at": "start",
+          "frames": 2,
+          "action": "smear_lunge",
+          "dir": 1,
+          "strength": 1.25
+        },
+        {
+          "at": "mid",
+          "frames": 2,
+          "action": "squash_hit",
+          "dir": 1,
+          "strength": 1.15
+        },
+        {
+          "at": "end",
+          "frames": 1,
+          "action": "recoil_snap",
+          "dir": 1,
+          "strength": 0.9
+        }
+      ],
+      "fxHooks": [
+        "hit_orange",
+        "speed_lines",
+        "smear_trail",
+        "sparks"
+      ],
+      "mood": "sunset_clash"
+    },
+    "zhao-yun:parry:mirror": {
+      "id": "zhao-yun:parry:mirror",
+      "camera": {
+        "preset": "dutch_snap",
+        "ease": "recoil_settle",
+        "intensity": 1.22,
+        "nudge": {
+          "r": -4
+        }
+      },
+      "cut": {
+        "preset": "white_flash",
+        "dur_s": 0.08,
+        "dir": 1
+      },
+      "impact": {
+        "archetype": "blade_parry",
+        "angle": -0.6,
+        "frames": 2,
+        "strength": 1.35,
+        "recoil": 16
+      },
+      "densityProfile": "anime_2f",
+      "microFrames": [
+        {
+          "at": "start",
+          "frames": 2,
+          "action": "anticipation",
+          "dir": -1,
+          "strength": 1.1
+        },
+        {
+          "at": "mid",
+          "frames": 2,
+          "action": "recoil_snap",
+          "dir": 1,
+          "strength": 1.2
+        }
+      ],
+      "fxHooks": [
+        "impact_white",
+        "sparks",
+        "flash_orange"
+      ],
+      "mood": "cold_steel"
+    },
+    "zhao-yun:ultimate:jade": {
+      "id": "zhao-yun:ultimate:jade",
+      "camera": {
+        "preset": "whip_A_to_B",
+        "ease": "whip",
+        "intensity": 1.35,
+        "nudge": {
+          "r": -6
+        }
+      },
+      "cut": {
+        "preset": "impact_invert_cut",
+        "dur_s": 0.12,
+        "dir": 1
+      },
+      "impact": {
+        "archetype": "ko_finisher",
+        "angle": 0,
+        "frames": 4,
+        "strength": 1.85,
+        "recoil": 28
+      },
+      "densityProfile": "sakuga_dense",
+      "microFrames": [
+        {
+          "at": "start",
+          "frames": 2,
+          "action": "anticipation",
+          "dir": 1,
+          "strength": 1.35
+        },
+        {
+          "at": "mid",
+          "frames": 2,
+          "action": "smear_lunge",
+          "dir": 1,
+          "strength": 1.5
+        },
+        {
+          "at": "end",
+          "frames": 2,
+          "action": "squash_hit",
+          "dir": 1,
+          "strength": 1.45
+        }
+      ],
+      "fxHooks": [
+        "hit_pink",
+        "impact_white",
+        "exposure_warm_crush",
+        "speed_lines",
+        "smear_trail",
+        "sparks"
+      ],
+      "mood": "night_neon"
+    },
+    "hu-sanniang:ultimate:jade": {
+      "id": "hu-sanniang:ultimate:jade",
+      "camera": {
+        "preset": "eye_orbit",
+        "ease": "spring",
+        "intensity": 1.32,
+        "nudge": {
+          "r": -6
+        }
+      },
+      "cut": {
+        "preset": "impact_invert_cut",
+        "dur_s": 0.12,
+        "dir": 1
+      },
+      "impact": {
+        "archetype": "ko_finisher",
+        "angle": 0,
+        "frames": 4,
+        "strength": 1.85,
+        "recoil": 28
+      },
+      "densityProfile": "sakuga_dense",
+      "microFrames": [
+        {
+          "at": "start",
+          "frames": 2,
+          "action": "anticipation",
+          "dir": 1,
+          "strength": 1.35
+        },
+        {
+          "at": "mid",
+          "frames": 2,
+          "action": "smear_lunge",
+          "dir": 1,
+          "strength": 1.5
+        },
+        {
+          "at": "end",
+          "frames": 2,
+          "action": "squash_hit",
+          "dir": 1,
+          "strength": 1.45
+        }
+      ],
+      "fxHooks": [
+        "hit_pink",
+        "impact_white",
+        "exposure_warm_crush",
+        "speed_lines",
+        "smear_trail",
+        "sparks"
+      ],
+      "mood": "crimson_fury"
+    },
+    "lu-zhishen:ultimate:jade": {
+      "id": "lu-zhishen:ultimate:jade",
+      "camera": {
+        "preset": "high_dive",
+        "ease": "punch_in",
+        "intensity": 1.4,
+        "nudge": {
+          "r": -6
+        }
+      },
+      "cut": {
+        "preset": "impact_invert_cut",
+        "dur_s": 0.12,
+        "dir": 1
+      },
+      "impact": {
+        "archetype": "heavy_slam",
+        "angle": 1.25,
+        "frames": 3,
+        "strength": 1.6,
+        "recoil": 24
+      },
+      "densityProfile": "sakuga_dense",
+      "microFrames": [
+        {
+          "at": "start",
+          "frames": 2,
+          "action": "anticipation",
+          "dir": 1,
+          "strength": 1.35
+        },
+        {
+          "at": "mid",
+          "frames": 2,
+          "action": "smear_lunge",
+          "dir": 1,
+          "strength": 1.5
+        },
+        {
+          "at": "end",
+          "frames": 2,
+          "action": "squash_hit",
+          "dir": 1,
+          "strength": 1.45
+        }
+      ],
+      "fxHooks": [
+        "hit_pink",
+        "impact_white",
+        "exposure_warm_crush",
+        "speed_lines",
+        "smear_trail",
+        "sparks"
+      ],
+      "mood": "sunset_clash"
+    },
+    "lu-bu:ultimate:jade": {
+      "id": "lu-bu:ultimate:jade",
+      "camera": {
+        "preset": "dutch_spiral",
+        "ease": "whip",
+        "intensity": 1.5,
+        "nudge": {
+          "r": -6
+        }
+      },
+      "cut": {
+        "preset": "impact_invert_cut",
+        "dur_s": 0.12,
+        "dir": 1
+      },
+      "impact": {
+        "archetype": "ko_finisher",
+        "angle": 1.25,
+        "frames": 4,
+        "strength": 1.85,
+        "recoil": 28
+      },
+      "densityProfile": "sakuga_dense",
+      "microFrames": [
+        {
+          "at": "start",
+          "frames": 2,
+          "action": "anticipation",
+          "dir": 1,
+          "strength": 1.35
+        },
+        {
+          "at": "mid",
+          "frames": 2,
+          "action": "smear_lunge",
+          "dir": 1,
+          "strength": 1.5
+        },
+        {
+          "at": "end",
+          "frames": 2,
+          "action": "squash_hit",
+          "dir": 1,
+          "strength": 1.45
+        }
+      ],
+      "fxHooks": [
+        "hit_pink",
+        "impact_white",
+        "exposure_warm_crush",
+        "speed_lines",
+        "smear_trail",
+        "sparks"
+      ],
+      "mood": "crimson_fury"
+    }
+  }
+}

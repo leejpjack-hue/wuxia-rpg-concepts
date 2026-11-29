@@ -1093,3 +1093,28 @@ html[lang=ja] .film-title { letter-spacing:.08em; }
 .hero-card.party-lead .lead-chip {
   display: inline-block;
 }
+
+
+/* ─── Isekai 17–18 anime hero card visual redesign ─── */
+.hero-card.isekai-card {
+  border-color: color-mix(in srgb, var(--isekai-aura, #8ce1c3) 45%, #344244);
+  box-shadow: 0 10px 26px #0007, inset 0 0 24px color-mix(in srgb, var(--isekai-aura, #8ce1c3) 14%, transparent);
+}
+.hero-card.isekai-card:hover,
+.hero-card.isekai-card.selected {
+  border-color: var(--isekai-aura, #8ce1c3);
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--isekai-aura, #8ce1c3) 28%, #000a),
+              inset 0 0 28px color-mix(in srgb, var(--isekai-aura, #8ce1c3) 24%, transparent);
+}
+.hero-card.isekai-card img {
+  filter: saturate(1.12) contrast(1.04);
+}
+.isekai-card-badge {
+  position: absolute; left: 10px; top: 36px; z-index: 3;
+  padding: 2px 8px; border-radius: 999px;
+  font-size: 9px; font-weight: 700; letter-spacing: 0.6px;
+  color: #061619;
+  background: linear-gradient(120deg, var(--isekai-aura, #8ce1c3), #f2feff);
+  box-shadow: 0 2px 10px #0008;
+  pointer-events: none;
+}

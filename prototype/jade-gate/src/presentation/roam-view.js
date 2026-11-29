@@ -1,4 +1,4 @@
-import { HEROES } from "../content/heroes.js";
+import { heroById } from "../content/heroes.js";
 import { translate } from "../locales/i18n.js";
 import { curioById, techniqueCost } from "../content/curios.js";
 import { WEATHERS, oathFor } from "../content/expansion.js";
@@ -35,7 +35,15 @@ export class RoamView {
     this.session = session;
     this.t = text => translate(text, session.profile.settings.language);
     this.document = document;
-    this.$ = (id) => document.getElementById(id);
+    this._domCache = new Map();
+    this.$ = (id) => {
+      if (this._domCache.has(id)) return this._domCache.get(id);
+      const el = document.getElementById(id);
+      if (el) this._domCache.set(id, el);
+      return el;
+    };
+    this._lastCamKey = "";
+    this._lastWeatherKey = "";
     this.onGesture = onGesture;
     this.keys = new Set();
     this.actions = [];
@@ -126,15 +134,27 @@ export class RoamView {
     this.clearKeys = () => { this.keys.clear(); this.actions = []; };
     view?.addEventListener("blur", this.clearKeys);
     document.addEventListener("visibilitychange", this.clearKeys);
-    for (const button of document.querySelectorAll("[data-roam-action]")) button.onclick = () => {
+    this.roamActionButtons = [...document.querySelectorAll("[data-roam-action]")];
+    for (const button of this.roamActionButtons) button.onclick = () => {
       this.onGesture(); this.actions.push(button.dataset.roamAction);
     };
     this.off = [session.bus.on("settings:changed", () => this.sync()), session.bus.on("state:changed", () => { this.clearKeys(); this.sync(); }),
       session.bus.on("roam:rival-defeated", () => this.sync())];
-    this.sync();
     // Bind once: requestAnimationFrame must not receive an unbound method.
     this.tick = (now) => this.loop(now);
-    if (this.request) this.frame = this.request(this.tick);
+    this.sync();
+  }
+  startLoop() {
+    if (!this.frame && this.request) {
+      this.last = 0;
+      this.frame = this.request(this.tick);
+    }
+  }
+  stopLoop() {
+    if (this.frame && this.cancel) {
+      this.cancel(this.frame);
+    }
+    this.frame = 0;
   }
   axes() {
     return {
@@ -144,12 +164,16 @@ export class RoamView {
     };
   }
   loop(now) {
+    if (this.session.mode !== "exploring") {
+      this.frame = 0;
+      return;
+    }
     this.frame = this.request(this.tick);
-    const dt = Math.min(0.1, (now - this.last) / 1000 || 0);
+    const dt = this.last ? Math.min(0.1, (now - this.last) / 1000) : 0;
     this.last = now;
     this.dt = dt;
     this.animTime += dt;
-    if (this.session.mode !== "exploring" || this.document.hidden) return;
+    if (this.document.hidden) return;
     this.session.step(dt, this.axes());
     if (this.session.mode === "exploring") this.draw();
   }
@@ -190,7 +214,12 @@ export class RoamView {
     // map, waystation) holds the screen. Keep the roam HUD in step there, or
     // it lags one fight behind the duel HUD and reads like a renown drop.
     if (session.g?.roam) this.$("roam-score").textContent = this.t(session.g.score);
-    if (!active || !session.g?.roam) return;
+    if (!active || !session.g?.roam) {
+      this.stopLoop?.();
+      return;
+    }
+    this.startLoop?.();
+    this._lastCamKey = "";
     const g = session.g;
     // New explore (createRoam) or hero swap → snap soft cam next draw.
     if (this.camRoam !== g.roam || this.camHeroId !== g.p?.id) {
@@ -296,7 +325,7 @@ export class RoamView {
   /** Lead vitals are live; cosmetic followers always display catalog health. */
   drawPartyHud(g) {
     const members = [g.p, ...(g.party?.followers || []).map(id => {
-      const hero = HEROES.find(hero => hero.id === id);
+      const hero = heroById(id);
       return { id: hero.id, name: hero.name, hp: hero.hp, maxHp: hero.hp };
     })];
     const hud = this.$("roam-health");
@@ -391,9 +420,12 @@ export class RoamView {
     const weatherOverlay = this.$("roam-weather-overlay");
     if (weatherOverlay) {
       const id = g.weather?.id || "clear";
-      weatherOverlay.hidden = id === "clear" || !expansionArtAvailable(`weather-${id}`);
-      weatherOverlay.dataset.weather = id;
-      weatherOverlay.style.backgroundImage = weatherOverlay.hidden ? "none" : `url("assets/weather-${id}.png")`;
+      if (this._lastWeatherKey !== id) {
+        this._lastWeatherKey = id;
+        weatherOverlay.hidden = id === "clear" || !expansionArtAvailable(`weather-${id}`);
+        weatherOverlay.dataset.weather = id;
+        weatherOverlay.style.backgroundImage = weatherOverlay.hidden ? "none" : `url("assets/weather-${id}.png")`;
+      }
     }
     const oathChip = this.$("roam-oath");
     if (oathChip) {
@@ -410,18 +442,26 @@ export class RoamView {
     // The maze replaces the painted-stone props: thicket art and spawn marks
     // would float inside hedges, so they step aside for the labyrinth.
     const inMaze = !!g.roam.maze;
-    SPAWN_MARKERS.forEach((marker, index) => {
-      const node = this.spawnMarkers[index];
-      node.hidden = inMaze;
-      this.place(node, marker.x, marker.y, cam);
-    });
-    BLOCKER_ART.forEach((prop, index) => {
-      const node = this.blockerArt[index];
-      node.hidden = inMaze;
-      this.place(node, prop.x, prop.y, cam);
-      node.style.width = `${prop.size / VIEWPORT.width * 100}%`;
-      node.style.height = `${prop.size / VIEWPORT.height * 100}%`;
-    });
+    const camKey = `${Math.round(cam.x * 4)},${Math.round(cam.y * 4)},${inMaze ? 1 : 0}`;
+    if (this._lastCamKey !== camKey) {
+      this._lastCamKey = camKey;
+      for (let index = 0; index < SPAWN_MARKERS.length; index++) {
+        const marker = SPAWN_MARKERS[index];
+        const node = this.spawnMarkers[index];
+        node.hidden = inMaze;
+        if (!inMaze) this.place(node, marker.x, marker.y, cam);
+      }
+      for (let index = 0; index < BLOCKER_ART.length; index++) {
+        const prop = BLOCKER_ART[index];
+        const node = this.blockerArt[index];
+        node.hidden = inMaze;
+        if (!inMaze) {
+          this.place(node, prop.x, prop.y, cam);
+          node.style.width = `${prop.size / VIEWPORT.width * 100}%`;
+          node.style.height = `${prop.size / VIEWPORT.height * 100}%`;
+        }
+      }
+    }
     const routeCanvas = this.$("roam-route-map");
     if (this.$("roam-menu")?.open && routeCanvas?.closest("details")?.open) {
       paintRouteMap(routeCanvas.getContext("2d"), routeMapModel(g, cam), routeCanvas.width, routeCanvas.height);
@@ -432,7 +472,8 @@ export class RoamView {
     this.drawPartyHud(g);
     const sneak = this.$("roam-sneak");
     if (sneak) sneak.setAttribute("aria-pressed", String(!!g.roam.sneaking));
-    for (const button of this.document.querySelectorAll("[data-roam-action]")) {
+    const buttons = this.roamActionButtons || this.document.querySelectorAll("[data-roam-action]");
+    for (const button of buttons) {
       const action = button.dataset.roamAction;
       button.disabled = this.session.mode !== "exploring" || (action === "dodge" ? g.roam.dodgeCD > 0 : action !== "sneak" && g.roam.strikeCD > 0 || action === "technique" && g.p.flow < techniqueCost(g.p, g.curios));
     }
@@ -491,13 +532,19 @@ export class RoamView {
         paintMazeWalls(terrain, maze, cam, wallImage, scene);
       }
       this.drawShrines(terrain, g, to);
-      for (const actor of [g.p, ...(g.roam.followers || []), ...g.roam.field]) {
-        const p = to(actor.x, actor.y);
-        terrain.fillStyle = '#06141088';
+      terrain.fillStyle = "#06141088";
+      const drawShadow = (actor) => {
+        const sx = actor.x - cam.x, sy = actor.y - cam.y;
+        if (sx < -48 || sx > VIEWPORT.width + 48 || sy < -32 || sy > VIEWPORT.height + 32) return;
         terrain.beginPath();
-        terrain.ellipse(p.x, p.y, 32, 9, 0, 0, Math.PI * 2);
+        terrain.ellipse(sx, sy, 32, 9, 0, 0, Math.PI * 2);
         terrain.fill();
-      }
+      };
+      drawShadow(g.p);
+      const followers = g.roam.followers;
+      if (followers) for (let i = 0; i < followers.length; i++) drawShadow(followers[i]);
+      const field = g.roam.field;
+      for (let i = 0; i < field.length; i++) drawShadow(field[i]);
     }
     for (const e of g.roam.field) if (e.ranged) {
       const p = to(e.x, e.y);

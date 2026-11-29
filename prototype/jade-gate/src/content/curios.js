@@ -73,7 +73,8 @@ export const CURIOS = [
 ];
 
 export const CURIO_IDS = CURIOS.map((curio) => curio.id);
-export const curioById = (id) => CURIOS.find((curio) => curio.id === id);
+const CURIO_BY_ID = new Map(CURIOS.map((curio) => [curio.id, curio]));
+export const curioById = (id) => CURIO_BY_ID.get(id);
 
 /** Techniques may be discounted by the General's Feather (never below 20). */
 export function techniqueCost(p, curios = []) {

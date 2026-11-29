@@ -1,7 +1,7 @@
 import { StateMachine } from "../engine/state-machine.js";
 import { campaignActUnlocked, campaignHeroUnlocked } from "./unlocks.js";
 import { EventBus } from "../engine/events.js";
-import { HEROES } from "../content/heroes.js";
+import { HEROES, heroById } from "../content/heroes.js";
 import { UPGRADES, applyUpgrade } from "../content/disciplines.js";
 import { ACTS, BOSSES, CULTIVATIONS, actById } from "../content/campaign.js";
 import { dialogueFor } from "../content/dialogue.js";
@@ -24,6 +24,7 @@ import {
   strikeNode,
 } from "./progression.js";
 let sequence = 0;
+let defaultContentValidated = false;
 export class GameSession {
   constructor(
     store,
@@ -33,13 +34,16 @@ export class GameSession {
       combatFactory = createCombat,
     } = {},
   ) {
-    validateContent({
-      heroes: HEROES,
-      acts: ACTS,
-      bosses: BOSSES,
-      disciplines: UPGRADES,
-      cultivations: CULTIVATIONS,
-    });
+    if (!defaultContentValidated) {
+      validateContent({
+        heroes: HEROES,
+        acts: ACTS,
+        bosses: BOSSES,
+        disciplines: UPGRADES,
+        cultivations: CULTIVATIONS,
+      });
+      defaultContentValidated = true;
+    }
     this.store = store;
     this.bus = bus;
     this.makeRunId = runId;
@@ -78,7 +82,7 @@ export class GameSession {
     return this.act.encounters[this.g?.encounterIndex || 0];
   }
   get hero() {
-    return HEROES.find((h) => h.id === this.g?.p.id);
+    return heroById(this.g?.p.id);
   }
   save() {
     this.store.save(this.profile);

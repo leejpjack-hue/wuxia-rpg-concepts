@@ -1,6 +1,6 @@
 import { translate, localizeDocument } from "../locales/i18n.js";
 import { campaignActUnlocked, campaignHeroUnlocked } from "../domain/unlocks.js";
-import { HEROES } from "../content/heroes.js";
+import { HEROES, heroById } from "../content/heroes.js";
 import { UPGRADES } from "../content/disciplines.js";
 import { ACTS, CULTIVATIONS, actById } from "../content/campaign.js";
 import { meridianState } from "../domain/progression.js";
@@ -34,7 +34,9 @@ export class GameView {
     this.$("heroes").innerHTML = roster.map(
       (hero, index) => {
         const art = characterArt(hero);
-        return `<button class="hero-card" data-hero="${hero.id}" aria-pressed="false" aria-label="Choose ${hero.name}"><img src="${art.src}" alt="${hero.name} character art" style="object-position: ${art.position}"><span class="card-number">${String(index + 1).padStart(2, "0")} / ${hero.cn}</span><span class="card-check">✓</span><span class="lead-chip" hidden>Lead</span><span class="follower-chip" hidden></span><div class="card-copy"><small>${hero.title}</small><h2>${hero.name}</h2><p>${hero.weapon}</p><div class="stats">${hero.style.toUpperCase()}</div><span class="lock-note"></span><p class="card-biography" hidden></p></div></button>`;
+        const aura = hero.isekai?.auraColor || hero.color || "#8ce1c3";
+        const badge = this.language === "ja" ? (hero.isekai?.badgeJa || `${hero.age || 17}歳`) : (hero.isekai?.badge || `Age ${hero.age || 17}`);
+        return `<button class="hero-card isekai-card" data-hero="${hero.id}" style="--isekai-aura: ${aura}" aria-pressed="false" aria-label="Choose ${hero.name}"><img src="${art.src}" alt="${hero.name} character art" loading="lazy" decoding="async" style="object-position: ${art.position}"><span class="card-number">${String(index + 1).padStart(2, "0")} / ${hero.cn}</span><span class="isekai-card-badge">${badge}</span><span class="card-check">✓</span><span class="lead-chip" hidden>Lead</span><span class="follower-chip" hidden></span><div class="card-copy"><small>${hero.title}</small><h2>${hero.name}</h2><p>${hero.weapon}</p><div class="stats">${hero.style.toUpperCase()}</div><span class="lock-note"></span><p class="card-biography" hidden></p></div></button>`;
       },
     ).join("");
     for (const button of document.querySelectorAll("[data-hero]"))
@@ -181,7 +183,7 @@ export class GameView {
   }
   refreshMenu() {
     const profile = this.session.profile,
-      hero = HEROES.find((h) => h.id === this.heroId);
+      hero = heroById(this.heroId) || HEROES[0];
     for (const button of this.document.querySelectorAll("[data-hero]")) {
       const selected =
         this.runMode === "quickplay"
@@ -190,10 +192,14 @@ export class GameView {
         locked =
           this.runMode === "campaign" &&
           !campaignHeroUnlocked(profile, button.dataset.hero);
-      const cardHero = HEROES.find(h => h.id === button.dataset.hero);
+      const cardHero = heroById(button.dataset.hero);
       button.hidden = this.runMode === "campaign" && (locked || cardHero.hidden);
       button.setAttribute("aria-label", this.t(`Choose ${cardHero.name}`));
       button.querySelector("img").alt = this.t(`${cardHero.name} character art`);
+      const badgeEl = button.querySelector(".isekai-card-badge");
+      if (badgeEl && cardHero.isekai) {
+        badgeEl.textContent = this.language === "ja" ? cardHero.isekai.badgeJa : cardHero.isekai.badge;
+      }
       for (const [selector, value] of [[".card-copy small", cardHero.title], ["h2", cardHero.name], [".card-copy p", cardHero.weapon], [".stats", cardHero.style]])
         button.querySelector(selector).textContent = this.t(value);
       const biography = button.querySelector(".card-biography");

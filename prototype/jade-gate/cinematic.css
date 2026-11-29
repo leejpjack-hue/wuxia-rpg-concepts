@@ -370,3 +370,69 @@
 @keyframes blossom-thrusts-counter { 0%,35%,70%{transform:translateX(-25%) scaleX(-1) skewX(4deg)} 20%,55%,100%{transform:translateX(-85%) scaleX(-1) skewX(-8deg)} }
 @keyframes drum-crosscut-counter { 0%{transform:translateX(0) scaleX(-1) rotate(-8deg)} 35%{transform:translateX(-75%) scaleX(-1) rotate(14deg)} 65%{transform:translateX(-42%) scaleX(-1) rotate(-13deg)} 100%{transform:translateX(-80%) scaleX(-1) rotate(8deg)} }
 @keyframes shadow-crossing-counter { 0%{transform:translateX(0) scaleX(-1);opacity:1} 25%{transform:translateX(-18%) scaleX(-1);opacity:.15} 65%{transform:translateX(-92%) scaleX(-1) skewX(-8deg);opacity:.55} 100%{transform:translateX(-85%) scaleX(-1);opacity:1} }
+
+
+/* ─── Fight-Motion-Kit MCP Integration (camera curves, 24fps micro-frames, cuts & moods) ─── */
+.film-mood { position:absolute; inset:0; z-index:1; pointer-events:none; opacity:0; transition:opacity .28s ease; mix-blend-mode:screen; }
+[data-mk-mood=sunset_clash] .film-mood { opacity:.42; background:radial-gradient(circle at 60% 30%, #ff994466, #7a1c4233 65%, transparent); }
+[data-mk-mood=night_neon] .film-mood { opacity:.46; background:radial-gradient(circle at 38% 35%, #5eead466, #1b3b7a44 62%, transparent); }
+[data-mk-mood=crimson_fury] .film-mood { opacity:.52; background:radial-gradient(circle at 62% 45%, #ff3fa466, #8f0f2b44 65%, transparent); }
+[data-mk-mood=cold_steel] .film-mood { opacity:.38; background:radial-gradient(circle at 50% 25%, #9feaff55, #1d354c33 65%, transparent); }
+
+.film-cut-fx { position:absolute; inset:0; z-index:6; pointer-events:none; opacity:0; }
+[data-mk-cut=slash_wipe][data-phase=strike] .film-cut-fx,
+[data-mk-cut=slash_wipe][data-phase=impact] .film-cut-fx {
+  opacity:1;
+  background:linear-gradient(112deg, transparent 42%, #8ef5ffcc 48%, #ffffff 50%, #8ef5ffcc 52%, transparent 58%);
+  animation:mk-slash-wipe .24s cubic-bezier(.15,.9,.25,1) both;
+}
+[data-mk-cut=zoom_smash][data-phase=impact] .film-cut-fx {
+  opacity:1;
+  background:repeating-conic-gradient(from 0deg at 64% 48%, transparent 0 11deg, #ffffff44 11deg 14deg);
+  animation:mk-zoom-smash .26s ease-out both;
+}
+[data-mk-cut=impact_invert_cut][data-phase=impact] .film-camera,
+[data-mk-cut=impact_invert_cut][data-phase=counter-impact] .film-camera {
+  animation:mk-invert-hitstop .22s steps(2) both, cam-shake-heavy .55s linear .12s;
+}
+[data-mk-cut=white_flash][data-phase=impact] .film-cut-fx {
+  opacity:1; background:radial-gradient(circle at 50% 50%, #ffffff, #e8f8ffaa 65%, transparent);
+  animation:flash .16s ease-out both;
+}
+[data-mk-cut=whip_cut][data-phase=strike] .film-cut-fx {
+  opacity:.8; background:linear-gradient(90deg, transparent, #82eeff88 50%, #ffffffcc 64%, transparent);
+  animation:mk-whip-bar .18s linear both;
+}
+[data-mk-cut=iris_focus][data-phase=focus] .film-cut-fx {
+  opacity:.75; background:radial-gradient(circle at 30% 42%, transparent 24%, #060a10cc 68%);
+}
+
+/* Micro-frame 1-2f sakuga squash/stretch/smear overlay on burst, parry, ultimate */
+.action-burst[data-phase=strike] .film-hero {
+  transform:translateX(76%) translate(var(--mk-mf-dx, 14px), var(--mk-mf-dy, -4px)) scale(var(--mk-mf-sx, 1.09), var(--mk-mf-sy, .93)) skewX(-11deg);
+  filter:drop-shadow(-26px 0 2px color-mix(in srgb, var(--strike-color) 70%, transparent));
+}
+.action-parry[data-phase=focus] .film-hero {
+  transform:translateX(-4%) scale(1.04); filter:brightness(1.3) drop-shadow(0 0 20px #9feaff);
+}
+.action-parry[data-phase=strike] .film-hero {
+  transform:translateX(54%) skewX(-6deg) rotate(-5deg); filter:brightness(1.45) drop-shadow(0 0 26px #ffffff);
+}
+.action-parry[data-phase=impact] .film-ring {
+  left:42%; border-width:8px; border-color:#ffffff; box-shadow:0 0 36px #8ef5ff, inset 0 0 24px #ffffff;
+}
+.action-ultimate[data-phase=focus] .film-camera {
+  transform-origin:28% 18%; transform:scale(1.62) rotate(var(--mk-cam-r, -4deg));
+}
+.action-ultimate[data-phase=impact] .film-title {
+  color:#ffffff; text-shadow:0 0 26px var(--strike-color), 0 0 54px #ff3fa4;
+}
+.action-ultimate[data-phase=impact] .film-slash {
+  height:9px; transform:rotate(var(--mk-impact-angle, -18deg));
+}
+
+@keyframes mk-slash-wipe { 0%{transform:translateX(-55%);opacity:0} 35%{opacity:1} 100%{transform:translateX(55%);opacity:0} }
+@keyframes mk-zoom-smash { 0%{transform:scale(.6);opacity:.95} 100%{transform:scale(1.45);opacity:0} }
+@keyframes mk-whip-bar { 0%{transform:translateX(-60%)} 100%{transform:translateX(65%);opacity:0} }
+@keyframes mk-invert-hitstop { 0%,45%{filter:invert(1) contrast(1.65)} 50%,100%{filter:none} }
+.film-reduced .film-mood, .film-reduced .film-cut-fx { display:none!important; }

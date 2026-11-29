@@ -177,7 +177,7 @@
         <article class="fighter-card ally" id="hero-card" aria-labelledby="hero-name">
           <div class="card-cap"><span data-i18n="YOUR HERO">あなたの英雄</span><span id="hero-symbol"></span></div>
           <div class="fighter-art"><img id="hero-image" alt="" /><span class="art-sigil" aria-hidden="true">俠</span></div>
-          <div class="fighter-info"><p class="fighter-title" id="hero-title"></p><h2 id="hero-name"></h2>
+          <div class="fighter-info"><p class="fighter-title" id="hero-title"></p><span class="isekai-badge" id="hero-isekai-badge"></span><h2 id="hero-name"></h2>
             <div class="health-label"><span data-i18n="HEALTH">体力</span><strong id="hero-health"></strong></div>
             <div class="duel-meter" id="hero-health-meter" role="progressbar" aria-label="英雄の体力" data-i18n-aria="Hero health"><i id="hero-health-bar"></i></div>
             <div class="health-label"><span data-i18n="FLOW">気</span><strong id="hero-flow"></strong></div>
@@ -209,12 +209,22 @@
           </div>
         </aside>
         <div class="intent-badge" id="intent-badge"><span data-i18n="NEXT MOVE">敵の次の行動</span><strong id="enemy-intent"></strong><p id="intent-detail"></p><small id="intent-next"></small><small id="enemy-focus" hidden></small></div>
+        <div class="stance-picker" id="stance-picker" role="group" aria-label="戦闘構え" data-i18n-aria="Combat stance">
+          <span class="stance-label" data-i18n="STANCE">構え</span>
+          <button type="button" data-stance="jade" aria-pressed="true"><b data-i18n="Jade Balance">玉衡</b></button>
+          <button type="button" data-stance="gale" aria-pressed="false"><b data-i18n="Gale Rush">疾風</b></button>
+          <button type="button" data-stance="mirror" aria-pressed="false"><b data-i18n="Mirror Ward">鏡守</b></button>
+          <small id="stance-desc"></small>
+        </div>
         <div class="duel-actions">
           <button id="card-attack" data-action="attack"><span><kbd>1</kbd><span data-i18n="Strike">攻撃</span></span><small id="attack-detail"></small></button>
           <button id="card-guard" data-action="guard"><span><kbd>2</kbd><span data-i18n="Guard">防御</span></span><small data-i18n="Block 80% damage · +20 Flow">被ダメージ80%軽減 · 気＋20</small></button>
           <button id="card-technique" data-action="technique"><span><kbd>3</kbd> <b id="technique-name"></b></span><small id="technique-detail"></small></button>
           <button id="card-tea" data-action="tea"><span><kbd>4</kbd><span data-i18n="Healing tea">回復の茶</span></span><small id="tea-detail"></small></button>
           <button id="card-signature" data-action="signature" hidden><span><kbd>5</kbd> <img id="signature-icon" class="action-icon" alt="" aria-hidden="true" /> <b id="signature-name"></b></span><small id="signature-detail"></small></button>
+          <button id="card-burst" data-action="burst"><span><kbd>6</kbd> <b id="burst-name"></b></span><small id="burst-detail"></small></button>
+          <button id="card-parry" data-action="parry"><span><kbd>7</kbd> <b id="parry-name"></b></span><small id="parry-detail"></small></button>
+          <button id="card-ultimate" data-action="ultimate"><span><kbd>8</kbd> <b id="ultimate-name"></b></span><small id="ultimate-detail"></small></button>
           <button type="button" id="card-assist" hidden disabled>
             <span><img id="assist-oath-icon" class="action-icon" alt="" aria-hidden="true" hidden /><span id="assist-name" data-i18n="Assist">援護</span></span>
             <small id="assist-detail"></small>
