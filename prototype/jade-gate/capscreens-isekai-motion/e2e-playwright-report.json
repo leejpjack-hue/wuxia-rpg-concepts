@@ -10,10 +10,10 @@
     "mode": "exploring",
     "roamCanvasVisible": true,
     "heroPos": {
-      "x": 265,
+      "x": 591,
       "y": 500
     },
-    "stamina": 53
+    "stamina": 100
   },
   "idleCanvasStats": {
     "stageSize": {
@@ -21,40 +21,41 @@
       "h": 310
     },
     "heroCardBelowStage": true,
-    "rightOpaquePx": 78181,
-    "idlePixelChangePct": 7.86
+    "rightOpaquePx": 78793,
+    "idlePixelChangePct": 8.03
   },
   "cutsCaptured": {
     "cutinMeta": {
-      "camAngle": "low-hero-up",
+      "camAngle": "close-hero-eyes",
       "phase": "focus",
       "damageText": "",
-      "cutinVisible": false,
+      "cutinVisible": true,
       "cutinRect": {
-        "x": 0,
-        "y": 0,
-        "width": 0,
-        "height": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0,
-        "left": 0
+        "x": 170.546875,
+        "y": 588.4375,
+        "width": 819.046875,
+        "height": 63.09375,
+        "top": 588.4375,
+        "right": 989.59375,
+        "bottom": 651.53125,
+        "left": 170.546875
       },
       "imgRect": {
-        "x": 0,
-        "y": 0,
-        "width": 0,
-        "height": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0,
-        "left": 0
+        "x": 170.38687133789062,
+        "y": 588.3203125,
+        "width": 1.32000732421875,
+        "height": 1.4007568359375,
+        "top": 588.3203125,
+        "right": 171.70687866210938,
+        "bottom": 589.7210693359375,
+        "left": 170.38687133789062
       },
       "cutinIsCutout": true,
+      "sakugaEyeMode": "bespoke",
       "skipText": "スキップ ▸▸"
     },
     "lowAngleMeta": {
-      "camAngle": "split-clash",
+      "camAngle": "sky-dive",
       "phase": "strike",
       "damageText": "",
       "cutinVisible": false,
@@ -79,10 +80,11 @@
         "left": 0
       },
       "cutinIsCutout": true,
+      "sakugaEyeMode": "bespoke",
       "skipText": "スキップ ▸▸"
     },
     "splitClashMeta": {
-      "camAngle": "split-clash",
+      "camAngle": "sky-dive",
       "phase": "strike",
       "damageText": "",
       "cutinVisible": false,
@@ -107,6 +109,7 @@
         "left": 0
       },
       "cutinIsCutout": true,
+      "sakugaEyeMode": "bespoke",
       "skipText": "スキップ ▸▸"
     },
     "skyVortexMeta": {
@@ -135,10 +138,11 @@
         "left": 0
       },
       "cutinIsCutout": true,
+      "sakugaEyeMode": "bespoke",
       "skipText": "スキップ ▸▸"
     },
     "dutchImpactMeta": {
-      "camAngle": "over-shoulder-dash",
+      "camAngle": "dutch-impact",
       "phase": "counter-impact",
       "damageText": "−11",
       "cutinVisible": false,
@@ -163,6 +167,7 @@
         "left": 0
       },
       "cutinIsCutout": true,
+      "sakugaEyeMode": "bespoke",
       "skipText": "スキップ ▸▸"
     },
     "zanshinMeta": {
@@ -191,14 +196,20 @@
         "left": 0
       },
       "cutinIsCutout": true,
+      "sakugaEyeMode": "bespoke",
       "skipText": "スキップ ▸▸"
+    },
+    "sakugaEyeShots": {
+      "zhaoYun": "bespoke",
+      "huSanniang": "bespoke",
+      "muGuiyingProcedural": "procedural"
     }
   },
   "postDuel": {
     "mode": "playing",
-    "enemyHp": 408,
-    "heroHp": 120,
-    "turns": 6
+    "enemyHp": 421,
+    "heroHp": 108,
+    "turns": 1
   },
   "devtools": {
     "pageErrors": [],

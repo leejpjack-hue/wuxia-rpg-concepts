@@ -9,10 +9,13 @@ import { motionSpecFor } from "../content/fight-motion-choreography.js";
 import { motionKitPhaseVars } from "../platform/motion-kit-runtime.js";
 import {
   isekaiPortraitPath,
+  eyeCutinPath,
   combatStripPath,
   applyIsekaiCutoutToImg,
   getCutoutCanvasSync,
   getCutoutCanvas,
+  getRawImage,
+  getRawImageSync,
   getSpriteStripFramesSync,
   getSpriteStripFrames,
   facingSignFor,
@@ -21,6 +24,7 @@ import {
   evaluateCinemaState,
   drawCinemaAngleBackdrop,
   drawSplitClashOverlay,
+  drawSakugaEyeCutin,
   drawArticulatedFighter,
   drawCinemaFxLayer,
   drawAmbientActParticles,
@@ -278,6 +282,10 @@ export class DuelCinematic {
       }
       if (heroStripSrc) getSpriteStripFrames(heroStripSrc, 5);
       if (enemyStripSrc) getSpriteStripFrames(enemyStripSrc, 5);
+      const heroEyeSrc = eyeCutinPath(hero);
+      const enemyEyeSrc = eyeCutinPath(enemy);
+      if (heroEyeSrc) getRawImage(heroEyeSrc);
+      if (enemyEyeSrc) getRawImage(enemyEyeSrc);
       // Face-to-face CSS signs (Hero faces Right →, Enemy faces ← Left)
       node.style.setProperty("--hero-face", String(facingSignFor(hero, "right")));
       node.style.setProperty("--enemy-face", String(facingSignFor(enemy, "left")));
@@ -315,6 +323,8 @@ export class DuelCinematic {
 
     const heroSrc = isekaiPortraitPath(hero);
     const enemySrc = isekaiPortraitPath(enemy);
+    const heroEyeSrc = eyeCutinPath(hero);
+    const enemyEyeSrc = eyeCutinPath(enemy);
     const heroStripSrc = combatStripPath(hero);
     const enemyStripSrc = combatStripPath(enemy);
     const heroFace = facingSignFor(hero, "right");
@@ -417,22 +427,38 @@ export class DuelCinematic {
         drawSplitClashOverlay(ctx, w, h, state, heroSprite, enemySprite, heroColor, rivalColor, timeS, heroFace, enemyFace);
       }
 
+      // 3. Full-Bleed Sakuga Macro Eye-Shot (`close-hero-eyes` — obsidian ink-slashed neon glowing eye cut-in!)
+      if (state.fx.cutinAlpha > 0.04) {
+        const isEnemyCutin = state.fx.cutinSide < 0;
+        const activeEyeSrc = isEnemyCutin ? enemyEyeSrc : heroEyeSrc;
+        const activeEyeImg = activeEyeSrc ? getRawImageSync(activeEyeSrc) : null;
+        const activePortrait = isEnemyCutin ? enemySprite : heroSprite;
+        const activeColor = isEnemyCutin ? rivalColor : heroColor;
+        const activeFace = isEnemyCutin ? enemyFace : heroFace;
+        drawSakugaEyeCutin(ctx, w, h, state, activeEyeImg, activePortrait, activeColor, timeS, {
+          faceSign: activeFace,
+          isEnemy: isEnemyCutin,
+        });
+      }
+
       // Overlay high-impact Canvas FX (slashes, starbursts, shield shatter, decoy petals, Qi pillar, B&W sakuga)
       if (fxCtx) {
         fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
         drawCinemaFxLayer(fxCtx, fxCanvas.width, fxCanvas.height, state, heroColor, rivalColor, timeS);
       }
 
-      // Anime Eye-Bar Cut-In Banner for Technique / Signature / Ultimate / Rival Special!
+      // Sakuga Eye-Shot Lower-Obsidian Calligraphy Overlay for Technique / Signature / Ultimate / Rival Special!
       if (cutinEl && cutinImg) {
         const showCutin = state.fx.cutinAlpha > 0.06;
         cutinEl.hidden = !showCutin;
         if (showCutin) {
           const isEnemyCutin = state.fx.cutinSide < 0;
           const targetSrc = isEnemyCutin ? enemySrc : heroSrc;
+          const activeEyeSrc = isEnemyCutin ? enemyEyeSrc : heroEyeSrc;
           if (targetSrc) applyIsekaiCutoutToImg(cutinImg, targetSrc);
-          cutinEl.style.opacity = String(Math.min(1, state.fx.cutinAlpha * 1.35));
+          cutinEl.style.opacity = String(Math.min(1, state.fx.cutinAlpha * 1.45));
           cutinEl.dataset.side = isEnemyCutin ? "enemy" : "hero";
+          cutinEl.dataset.sakugaEye = activeEyeSrc ? "bespoke" : "procedural";
           if (cutinSmall) cutinSmall.textContent = this.t(isEnemyCutin ? enemy.title : (hero.isekai?.isekaiClass || hero.title));
           if (cutinBold) cutinBold.textContent = this.t(isEnemyCutin ? this.rivalIdentity.special : title);
         }

@@ -1481,6 +1481,233 @@ export function drawSplitClashOverlay(ctx, w, h, state, heroPortrait, enemyPortr
 }
 
 /**
+ * Full-Bleed Sakuga Macro Eye-Shot Overlay (`cam.angle === "close-hero-eyes"` / `fx.cutinAlpha > 0.04`).
+ *
+ * Matches modern award-winning anime sakuga eye-cut-ins:
+ *  - Tier 1 (Bespoke 16:9 macro eye art in `assets/isekai/eyes/<id>-eyes.jpg`): renders full-bleed
+ *    with slow hypnotic zoom-in, chromatic micro-pulse, piercing horizontal anamorphic eye flare,
+ *    animated jagged sumi-e ink slash framing bars, and drifting painterly white-hot sparks.
+ *  - Tier 2 (Universal procedural fallback for the remaining 43 characters): auto-zooms 4.4× onto
+ *    `getPortraitHeadAnchor()`'s eye line with Dutch tilt, midnight-indigo vs warm amber chiaroscuro
+ *    split lighting, twin glowing concentric neon irises + crimson/cyan chromatic lower-lash glow,
+ *    piercing horizontal anamorphic pupil flare, and double brushed black sumi-e ink slash bars!
+ */
+export function drawSakugaEyeCutin(ctx, w, h, state, eyeImg, portrait, color = "#7cf5e2", timeS = 0, {
+  faceSign = 1,
+  isEnemy = false,
+} = {}) {
+  const rawAlpha = state?.fx?.cutinAlpha || 0;
+  if (!ctx || rawAlpha <= 0.04) return;
+  const alpha = Math.min(1, rawAlpha * 1.48);
+  const pulse = 0.86 + 0.14 * Math.sin(timeS * 28);
+  const hasBespoke = !!(eyeImg && (eyeImg.naturalWidth || eyeImg.width) >= 64);
+
+  // Helper: draw one rough hand-brushed jagged black sumi-e ink slash band across the stage
+  const drawInkSlashBar = (yL, yR, thickness, jitterSeed) => {
+    ctx.save();
+    ctx.fillStyle = "#020205";
+    ctx.beginPath();
+    ctx.moveTo(-40, yL - thickness * 0.52);
+    const steps = 10;
+    for (let i = 1; i <= steps; i++) {
+      const u = i / steps;
+      const x = -40 + (w + 80) * u;
+      const jag = Math.sin(u * 19 + jitterSeed) * 3.8 + Math.cos(u * 37 + jitterSeed * 2) * 2.2;
+      ctx.lineTo(x, lerp(yL, yR, u) - thickness * 0.5 + jag);
+    }
+    for (let i = steps; i >= 0; i--) {
+      const u = i / steps;
+      const x = -40 + (w + 80) * u;
+      const jag = Math.sin(u * 23 + jitterSeed + 1.4) * 4.2 + Math.cos(u * 41 + jitterSeed) * 2.1;
+      ctx.lineTo(x, lerp(yL, yR, u) + thickness * 0.5 + jag);
+    }
+    ctx.closePath();
+    ctx.fill();
+    // Crisp dry-brush hairline ink streaks alongside the torn edge
+    ctx.strokeStyle = "#020205";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(-20, yL - thickness * 0.62);
+    ctx.lineTo(w + 20, yR - thickness * 0.58);
+    ctx.moveTo(-20, yL + thickness * 0.64);
+    ctx.lineTo(w + 20, yR + thickness * 0.60);
+    ctx.stroke();
+    ctx.restore();
+  };
+
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, alpha * 1.15);
+
+  // 1. Pitch-black obsidian stage blackout so the eyes command 100% of attention
+  ctx.fillStyle = "#020205";
+  ctx.fillRect(0, 0, w, h);
+
+  // 2. Macro Eye Artwork Layer (Tier 1 bespoke 16:9 art OR Tier 2 universal 4.4× procedural eye-zoom)
+  const zoom = 1.03 + Math.min(1, rawAlpha) * 0.085;
+  const microX = Math.sin(timeS * 17) * 2.2;
+  const microY = Math.cos(timeS * 13) * 1.4;
+  const tiltRad = ((isEnemy ? 6.5 : -6.5) * Math.PI) / 180;
+
+  ctx.save();
+  if (hasBespoke) {
+    const iw = eyeImg.naturalWidth || eyeImg.width;
+    const ih = eyeImg.naturalHeight || eyeImg.height;
+    const cover = Math.max(w / iw, h / ih) * zoom;
+    const dw = iw * cover;
+    const dh = ih * cover;
+    ctx.translate(w * 0.5 + microX, h * 0.48 + microY);
+    if (isEnemy) ctx.scale(-1, 1);
+    ctx.drawImage(eyeImg, -dw * 0.5, -dh * 0.5, dw, dh);
+    // Subtle chromatic RGB cel-vibration flash at peak intensity
+    if (rawAlpha > 0.62) {
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      ctx.globalAlpha = (rawAlpha - 0.62) * 0.36 * pulse;
+      ctx.drawImage(eyeImg, -dw * 0.5 + 5, -dh * 0.5, dw, dh);
+      ctx.restore();
+    }
+  } else if (portrait) {
+    // Universal Tier-2 Sakuga Macro Eye-Shot for all remaining characters without a dedicated eye JPEG:
+    // Lock 4.6× tight onto the character's REAL painted anime eyes (`anchor.cy + 0.048`),
+    // apply dramatic Dutch tilt, midnight-indigo vs warm amber chiaroscuro split lighting,
+    // and let the live horizontal anamorphic neon glint pierce right across their real pupils!
+    const pw = portrait.width || portrait.naturalWidth || 1;
+    const ph = portrait.height || portrait.naturalHeight || 1;
+    const anchor = getPortraitHeadAnchor(portrait);
+    const eyeCy = Math.min(0.26, anchor.cy + 0.048);
+    const scale = (h * 4.65 * zoom) / Math.max(1, ph);
+    const dw = pw * scale;
+    const dh = ph * scale;
+
+    ctx.translate(w * 0.5 + microX, h * 0.48 + microY);
+    ctx.rotate(tiltRad);
+    if (faceSign < 0) ctx.scale(-1, 1);
+    ctx.filter = "contrast(1.26) saturate(1.32)";
+    ctx.drawImage(portrait, -anchor.cx * dw, -eyeCy * dh, dw, dh);
+    ctx.filter = "none";
+    ctx.restore();
+
+    // High-contrast chiaroscuro split lighting (midnight-indigo left shadow vs blazing warm amber-peach right shaft)
+    ctx.save();
+    const shadowGrad = ctx.createLinearGradient(0, 0, w * 0.66, h * 0.35);
+    shadowGrad.addColorStop(0, "rgba(4, 10, 28, 0.86)");
+    shadowGrad.addColorStop(0.54, "rgba(8, 16, 46, 0.58)");
+    shadowGrad.addColorStop(0.72, "rgba(8, 16, 46, 0.0)");
+    ctx.fillStyle = shadowGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.globalCompositeOperation = "screen";
+    const warmGrad = ctx.createLinearGradient(w * 0.44, h * 0.12, w * 0.92, h * 0.85);
+    warmGrad.addColorStop(0, "rgba(255, 166, 76, 0)");
+    warmGrad.addColorStop(0.38, "rgba(255, 152, 68, 0.34)");
+    warmGrad.addColorStop(0.68, "rgba(255, 224, 164, 0.28)");
+    warmGrad.addColorStop(1, "rgba(255, 120, 64, 0)");
+    ctx.fillStyle = warmGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Soft horizontal neon aura sheen & crimson/cyan chromatic eye-band bloom (no guessed dot offsets!)
+    const bandGlow = ctx.createLinearGradient(0, h * 0.34, 0, h * 0.62);
+    bandGlow.addColorStop(0, "rgba(0,0,0,0)");
+    bandGlow.addColorStop(0.45, `${color}44`);
+    bandGlow.addColorStop(0.55, "rgba(255, 52, 92, 0.24)");
+    bandGlow.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = bandGlow;
+    ctx.fillRect(0, h * 0.34, w, h * 0.28);
+    ctx.restore();
+    ctx.save();
+  }
+  ctx.restore();
+
+  // 3. Live 60fps Piercing Horizontal Anamorphic Neon Eye-Glint Flare across both pupils!
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  const flareTilt = isEnemy ? 0.06 : -0.05;
+  const flareY = h * 0.47;
+  ctx.translate(w * 0.5, flareY);
+  ctx.rotate(flareTilt);
+  const flareSpan = w * (0.72 + 0.32 * alpha);
+  const outerFlare = ctx.createLinearGradient(-flareSpan * 0.5, 0, flareSpan * 0.5, 0);
+  outerFlare.addColorStop(0, "rgba(0,0,0,0)");
+  outerFlare.addColorStop(0.22, `${color}55`);
+  outerFlare.addColorStop(0.5, `${color}cc`);
+  outerFlare.addColorStop(0.78, `${color}55`);
+  outerFlare.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = outerFlare;
+  ctx.fillRect(-flareSpan * 0.5, -9 * pulse, flareSpan, 18 * pulse);
+  // Crisp chromatic crimson/magenta micro-streak offset +3px vertically
+  ctx.fillStyle = `rgba(255, 62, 118, ${0.28 * pulse})`;
+  ctx.fillRect(-flareSpan * 0.42, 3, flareSpan * 0.84, 2.2);
+  // Blazing white-hot razor core across the pupil axis
+  const coreFlare = ctx.createLinearGradient(-flareSpan * 0.46, 0, flareSpan * 0.46, 0);
+  coreFlare.addColorStop(0, "rgba(255,255,255,0)");
+  coreFlare.addColorStop(0.3, "rgba(255,255,255,0.65)");
+  coreFlare.addColorStop(0.5, "rgba(255,255,255,0.96)");
+  coreFlare.addColorStop(0.7, "rgba(255,255,255,0.65)");
+  coreFlare.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = coreFlare;
+  ctx.fillRect(-flareSpan * 0.46, -1.6 * pulse, flareSpan * 0.92, 3.2 * pulse);
+  ctx.restore();
+
+  // 4. Drifting painterly white-hot ink highlight flecks & subtle embers on the lit side
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  for (let i = 0; i < 7; i++) {
+    const u = ((i * 0.173 + timeS * 0.45) % 1);
+    const sx = w * (0.14 + ((i * 0.137 + u * 0.08) % 0.78));
+    const sy = h * (0.24 + ((i * 0.191 - u * 0.14 + 1) % 0.48));
+    const len = 10 + (i % 3) * 9;
+    ctx.strokeStyle = i % 2 === 0 ? "rgba(255, 250, 232, 0.72)" : `${color}cc`;
+    ctx.lineWidth = i % 3 === 0 ? 2.4 : 1.5;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(sx + len, sy - len * 0.55);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // 5. Dynamic Pitch-Black Obsidian Framing & Jagged Sumi-e Ink Slash Bars (top forehead & lower jaw/HUD)
+  const squeeze = (1 - Math.min(1, alpha)) * 28;
+  const topDepth = hasBespoke ? h * 0.085 : h * 0.19;
+  const botTop = hasBespoke ? h * 0.815 : h * 0.74;
+  ctx.fillStyle = "#020205";
+  // Top obsidian cap + diagonal cut
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(w, 0);
+  ctx.lineTo(w, topDepth - 14 + squeeze);
+  ctx.lineTo(0, topDepth + 24 + squeeze);
+  ctx.closePath();
+  ctx.fill();
+  // Bottom obsidian cap (clean dark bed for skill kanji calligraphy without ever touching the eyes!)
+  ctx.beginPath();
+  ctx.moveTo(0, botTop + 18 - squeeze);
+  ctx.lineTo(w, botTop - 22 - squeeze);
+  ctx.lineTo(w, h);
+  ctx.lineTo(0, h);
+  ctx.closePath();
+  ctx.fill();
+
+  // Signature jagged rough brushed black ink slash bars (like Reference #1's iconic double ink bars!)
+  drawInkSlashBar(topDepth + 24 + squeeze, topDepth - 14 + squeeze, hasBespoke ? 18 : 28, 1.3);
+  drawInkSlashBar(botTop + 16 - squeeze, botTop - 24 - squeeze, hasBespoke ? 20 : 30, 4.7);
+  if (!hasBespoke) {
+    drawInkSlashBar(botTop - 20 - squeeze, botTop - 52 - squeeze, 14, 8.2);
+  }
+  // Razor white painterly edge glint catching the bottom slash
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  ctx.strokeStyle = "rgba(255, 252, 240, 0.55)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(w * 0.56, botTop - 8 - squeeze);
+  ctx.lineTo(w * 0.82, botTop - 19 - squeeze);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.restore();
+}
+
+/**
  * Draws a single anime fighter onto a 2D Canvas context:
  *  - Uses exact phase-locked `pose.stripFrame` when a 5-frame combat strip is available (ZERO GIF looping!).
  *  - Supports foreground/background perspective depth (`scaleMul`) for low-angle & over-the-shoulder cuts.

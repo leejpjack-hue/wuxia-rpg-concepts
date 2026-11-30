@@ -10,10 +10,12 @@ import { specialArtsFor, stanceById, EXTRA_ACTION_KEYS } from "../content/specia
 import { characterArt } from "./character-art.js";
 import {
   isekaiPortraitPath,
+  eyeCutinPath,
   combatStripPath,
   applyIsekaiCutoutToImg,
   getCutoutCanvasSync,
   getCutoutCanvas,
+  getRawImage,
   getSpriteStripFramesSync,
   facingSignFor,
 } from "../platform/isekai-sprite.js";
@@ -316,6 +318,10 @@ export class DuelView {
     duelTable.style.setProperty("--arena-image", `url("assets/${this.session.act.arena}.png")`);
     if (isBrowserRuntime() && duelTable.classList) {
       duelTable.classList.add("duel-live-stage");
+      const heroEye = eyeCutinPath(heroById(p.id) || p);
+      const enemyEye = eyeCutinPath(enemy);
+      if (heroEye) getRawImage(heroEye);
+      if (enemyEye) getRawImage(enemyEye);
       if (mode === "playing" && !this.busy) this.startLiveStageLoop();
       else this.stopLiveStageLoop();
     }
