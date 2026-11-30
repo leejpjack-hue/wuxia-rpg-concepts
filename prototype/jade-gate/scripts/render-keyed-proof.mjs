@@ -16,7 +16,7 @@ import {
   keyStudioBackdropRGBA,
   stripHorizontalBaselineRGBA,
   findStripCutColumns,
-  pruneEdgeFragmentsRGBA,
+  assignStripPixelFrames,
 } from "../src/platform/isekai-sprite.js";
 
 const __dir = dirname(fileURLToPath(import.meta.url));
@@ -233,7 +233,23 @@ function trimOpaqueBox(img, x0 = 0, x1 = img.width) {
   return { minX, minY, cw: maxX - minX + 1, ch: maxY - minY + 1 };
 }
 
-function blitScaled(dst, dw, dh, src, sx, sy, sw, sh, dx, dy, targetW, targetH) {
+function trimFrameBox(img, frameOf, wantF) {
+  const { width: w, height: h, data: d } = img;
+  const rc = new Int32Array(h), cc = new Int32Array(w);
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    for (let x = 0; x < w; x++) {
+      if (frameOf[row + x] === wantF && d[((row + x) << 2) + 3] > 28) { rc[y]++; cc[x]++; }
+    }
+  }
+  let minX = w, maxX = 0, minY = h, maxY = 0;
+  for (let y = 0; y < h; y++) if (rc[y] >= 3) { if (y < minY) minY = y; if (y > maxY) maxY = y; }
+  for (let x = 0; x < w; x++) if (cc[x] >= 3) { if (x < minX) minX = x; if (x > maxX) maxX = x; }
+  if (maxX <= minX + 4 || maxY <= minY + 4) return { minX: 0, minY: 0, cw: Math.max(1, Math.round(w / 5)), ch: h };
+  return { minX, minY, cw: maxX - minX + 1, ch: maxY - minY + 1 };
+}
+
+function blitScaled(dst, dw, dh, src, sx, sy, sw, sh, dx, dy, targetW, targetH, frameOf = null, wantF = -1) {
   for (let ty = 0; ty < targetH; ty++) {
     const py = Math.round(dy + ty);
     if (py < 0 || py >= dh) continue;
@@ -242,6 +258,7 @@ function blitScaled(dst, dw, dh, src, sx, sy, sw, sh, dx, dy, targetW, targetH) 
       const px = Math.round(dx + tx);
       if (px < 0 || px >= dw) continue;
       const srcX = sx + Math.min(sw - 1, Math.floor((tx / targetW) * sw));
+      if (frameOf && frameOf[srcY * src.width + srcX] !== wantF) continue;
       const so = (srcY * src.width + srcX) << 2;
       const a = src.data[so + 3] / 255;
       if (a <= 0.02) continue;
@@ -305,9 +322,9 @@ function renderProofSheet(outPath, rows, refStandingH) {
     for (let i = 0; i < strip.width * strip.height; i++) if (strip.data[i * 4 + 3] === 0) transp++;
     const keyedPct = Number(((transp / (strip.width * strip.height)) * 100).toFixed(1));
     const cuts = findStripCutColumns(strip.data, strip.width, strip.height, 5);
-    for (let f = 0; f < 5; f++) pruneEdgeFragmentsRGBA(strip.data, strip.width, strip.height, cuts[f], cuts[f + 1]);
+    const frameOf = assignStripPixelFrames(strip.data, strip.width, strip.height, 5, cuts);
     const boxes = [];
-    for (let f = 0; f < 5; f++) boxes.push(trimOpaqueBox(strip, cuts[f], cuts[f + 1]));
+    for (let f = 0; f < 5; f++) boxes.push(trimFrameBox(strip, frameOf, f));
     const standH = Math.max(1, boxes[0].ch);
     const scale = refStandingH / standH;
 
@@ -316,7 +333,7 @@ function renderProofSheet(outPath, rows, refStandingH) {
       const tw = Math.round(b.cw * scale);
       const th = Math.round(b.ch * scale);
       const cx = (f + 1) * colW + Math.round((colW - tw) / 2);
-      blitScaled(out, W, H, strip, b.minX, b.minY, b.cw, b.ch, cx, footY - th, tw, th);
+      blitScaled(out, W, H, strip, b.minX, b.minY, b.cw, b.ch, cx, footY - th, tw, th, frameOf, f);
     }
     stats.push({ id: row.id, keyedPct, standingRatioToRef: Number((standH / strip.height).toFixed(2)), cuts });
   });
@@ -336,11 +353,23 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     { id: "archer", ref: "assets/isekai/archer.jpg", strip: "assets/isekai-sprites/archer-combat.jpg" },
     { id: "warden", ref: "assets/isekai/warden.jpg", strip: "assets/isekai-sprites/warden-combat.jpg" },
   ], 150);
+  const expandedStats = renderProofSheet("capscreens-isekai-motion/proof-combat-expanded.png", [
+    { id: "wu-song", ref: "assets/isekai/wu-song.jpg", strip: "assets/isekai-sprites/wu-song-combat.jpg" },
+    { id: "mu-guiying", ref: "assets/isekai/mu-guiying.jpg", strip: "assets/isekai-sprites/mu-guiying-combat.jpg" },
+    { id: "qin-liangyu", ref: "assets/isekai/qin-liangyu.jpg", strip: "assets/isekai-sprites/qin-liangyu-combat.jpg" },
+    { id: "gu-dasao", ref: "assets/isekai/gu-dasao.jpg", strip: "assets/isekai-sprites/gu-dasao-combat.jpg" },
+    { id: "bao-zheng", ref: "assets/isekai/bao-zheng.jpg", strip: "assets/isekai-sprites/bao-zheng-combat.jpg" },
+    { id: "diaochan", ref: "assets/isekai/diaochan.jpg", strip: "assets/isekai-sprites/diaochan-combat.jpg" },
+    { id: "night-heron", ref: "assets/isekai/night-heron.jpg", strip: "assets/isekai-sprites/night-heron-combat.jpg" },
+    { id: "sovereign", ref: "assets/isekai/sovereign.jpg", strip: "assets/isekai-sprites/sovereign-combat.jpg" },
+    { id: "halberdier", ref: "assets/isekai/halberdier.jpg", strip: "assets/isekai-sprites/halberdier-combat.jpg" },
+    { id: "ashen-priest", ref: "assets/isekai/ashen-priest.jpg", strip: "assets/isekai-sprites/ashen-priest-combat.jpg" },
+  ], 130);
   const chibiStats = renderProofSheet("capscreens-isekai-motion/proof-chibi-keyed.png", [
     { id: "zhao-yun", ref: "assets/chibi/zhao-yun.jpg", strip: "assets/chibi-strips/zhao-yun-walk.jpg" },
     { id: "guan-yu", ref: "assets/chibi/guan-yu.jpg", strip: "assets/chibi-strips/guan-yu-walk.jpg" },
     { id: "hu-sanniang", ref: "assets/chibi/hu-sanniang.jpg", strip: "assets/chibi-strips/hu-sanniang-walk.jpg" },
     { id: "lu-zhishen", ref: "assets/chibi/lu-zhishen.jpg", strip: "assets/chibi-strips/lu-zhishen-walk.jpg" },
   ], 140);
-  console.log(JSON.stringify({ combatStats, chibiStats }, null, 2));
+  console.log(JSON.stringify({ combatStats, expandedStats, chibiStats }, null, 2));
 }

@@ -300,6 +300,59 @@ try {
   const huEyeMode = await captureHeroEyeShot("hu-sanniang", "e2e-04b-hu-sanniang-eye-shot.png");
   const proceduralEyeMode = await captureHeroEyeShot("mu-guiying", "e2e-04c-procedural-eye-shot.png");
 
+  // 4. Verify newly added 5-frame combat action strips live in Card Mode (Qin Liangyu vs. Night Heron)!
+  await page.evaluate(() => {
+    const s = window.__jadeSession;
+    if (s.mode !== "menu") s.menu();
+    s.start("qin-liangyu", "quickplay", "jade-gate", { lead: "qin-liangyu", followers: ["wu-song", "mu-guiying"] });
+    s.beginDuel(0);
+    const e = s.g.enemies[0];
+    e.id = "night-heron";
+    e.heroId = "night-heron";
+    e.kind = "night-heron";
+    e.name = "Night Heron";
+    e.title = "Blind Zitherist";
+    e.art = "night-heron-sprite";
+    e.hp = e.maxHp = 500;
+    s.g.p.hp = s.g.p.maxHp;
+    s.g.p.flow = 100;
+    s.bus.emit("card:changed", s.g);
+  });
+  await page.waitForTimeout(2600);
+  await page.screenshot({ path: resolve(OUT, "e2e-10-new-combat-strips.png") });
+  const newStripsCheck = await page.evaluate(() => {
+    const entries = performance.getEntriesByType("resource").map((r) => r.name);
+    const c = document.getElementById("duel-stage-canvas");
+    const ctx = c?.getContext("2d");
+    let leftOpaque = 0, rightOpaque = 0;
+    if (c && ctx) {
+      const ld = ctx.getImageData(Math.round(c.width * 0.14), Math.round(c.height * 0.12), Math.round(c.width * 0.30), Math.round(c.height * 0.78)).data;
+      const rd = ctx.getImageData(Math.round(c.width * 0.56), Math.round(c.height * 0.12), Math.round(c.width * 0.30), Math.round(c.height * 0.78)).data;
+      for (let i = 3; i < ld.length; i += 4) if (ld[i] > 20) leftOpaque++;
+      for (let i = 3; i < rd.length; i += 4) if (rd[i] > 20) rightOpaque++;
+    }
+    return {
+      qinLiangyuStripLoaded: entries.some((n) => n.includes("qin-liangyu-combat.jpg")),
+      nightHeronStripLoaded: entries.some((n) => n.includes("night-heron-combat.jpg")),
+      leftOpaquePx: leftOpaque,
+      rightOpaquePx: rightOpaque,
+    };
+  });
+
+  // Fire a real Strike with Qin Liangyu's new 5-frame strip and capture mid-impact!
+  await page.click('[data-action="attack"]');
+  await page.waitForFunction(
+    () => {
+      const film = document.querySelector(".strike-film");
+      return film && !film.hidden && (film.dataset.phase === "impact" || film.dataset.phase === "strike");
+    },
+    null,
+    { timeout: 6000, polling: "raf" },
+  ).catch(() => {});
+  await page.screenshot({ path: resolve(OUT, "e2e-10b-new-combat-slash.png") });
+  await page.evaluate(() => document.querySelector(".film-skip-btn:not([hidden])")?.click());
+  await page.waitForTimeout(300);
+
   const postDuel = await page.evaluate(() => ({
     mode: window.__jadeSession?.mode,
     enemyHp: window.__jadeSession?.g?.enemies?.[0]?.hp,
@@ -308,10 +361,17 @@ try {
   }));
 
   const report = {
-    ok: pageErrors.length === 0 && consoleErrors.length === 0 && httpErrors.length === 0 && failedRequests.length === 0,
+    ok:
+      pageErrors.length === 0 &&
+      consoleErrors.length === 0 &&
+      httpErrors.length === 0 &&
+      failedRequests.length === 0 &&
+      newStripsCheck.qinLiangyuStripLoaded &&
+      newStripsCheck.nightHeronStripLoaded,
     menuCheck,
     roamCheck,
     idleCanvasStats,
+    newStripsCheck,
     cutsCaptured: {
       cutinMeta,
       lowAngleMeta,

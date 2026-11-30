@@ -242,8 +242,8 @@ test("PROPERTY: keyStudioBackdropRGBA preserves cel-shaded black ink outlines & 
 });
 
 test("PROPERTY: 10 FPS (5 sprites / 0.5s) combat & chibi strip selectors + valley slicer + visually audited 53/53 facing", () => {
-  // 1. All 8 combat strips & 4 chibi walk strips exist on disk as valid JPEGs
-  assert.equal(COMBAT_STRIP_IDS.length, 8);
+  // 1. All 46 combat strips & 4 chibi walk strips exist on disk as valid JPEGs
+  assert.equal(COMBAT_STRIP_IDS.length, 46);
   assert.equal(CHIBI_STRIP_IDS.length, 4);
   for (const id of COMBAT_STRIP_IDS) {
     const p = combatStripPath(id);

@@ -89,14 +89,55 @@ const EYE_CUTIN_SET = new Set(EYE_CUTIN_IDS);
  * All combat strips face RIGHT in every frame (`10 FPS` = 5 frames per 0.5s: Guard -> Windup -> Lunge -> Slash -> Follow-through).
  */
 export const COMBAT_STRIP_IDS = Object.freeze([
+  // ── Core 16 Playable Martial Heroes (16/16 complete!) ──
   "zhao-yun",
   "guan-yu",
   "hu-sanniang",
   "lu-zhishen",
   "lu-bu",
+  "wu-song",
+  "mu-guiying",
+  "liang-hongyu",
+  "nie-yinniang",
+  "sun-shangxiang",
+  "gu-dasao",
+  "qin-liangyu",
+  "bao-sanniang",
+  "dian-wei",
+  "yang-zhi",
+  "venom-adept",
+  // ── Classic Literary & Court Heroes (15/20 complete; 5 remaining after image-gen quota reset) ──
+  "jia-zheng",
+  "jia-yucun",
+  "bao-zheng",
+  "di-renjie",
+  "kuang-zhong",
+  "fan-jin",
+  "lu-su",
+  "xun-yu",
+  "song-jiang",
+  "wu-yong",
+  "jia-yuanchun",
+  "xue-baochai",
+  "lin-daiyu",
+  "wang-xifeng",
+  "diaochan",
+  // ── All 15 Distinct Combat Enemies & Story Bosses (15/15 complete! lu-bu-rival aliases lu-bu) ──
   "guard",
   "archer",
   "warden",
+  "bandit",
+  "pugilist",
+  "ashen-priest",
+  "gate-shield",
+  "halberdier",
+  "shadow-assassin",
+  "skiff-archer",
+  "night-heron",
+  "canglan-monk",
+  "jade-sentinel",
+  "meridian-acolyte",
+  "sovereign",
 ]);
 
 const COMBAT_STRIP_SET = new Set(COMBAT_STRIP_IDS);
@@ -534,7 +575,9 @@ export function assignStripPixelFrames(data, w, h, count = 5, cuts = null) {
 
   const labels = new Int32Array(n);
   const queue = new Int32Array(n);
-  const maxSingleBlobW = (w / count) * 1.48;
+  // A single lunging polearm fighter + streaming cape + forward slash crescent can span up to ~1.66× nominal cell width,
+  // whereas two physically touching silhouettes span ~1.85–2.2× cell width!
+  const maxSingleBlobW = (w / count) * 1.68;
   let nextLbl = 1;
 
   for (let i = 0; i < n; i++) {
@@ -563,10 +606,16 @@ export function assignStripPixelFrames(data, w, h, count = 5, cuts = null) {
     const blobW = maxX - minX + 1;
     if (blobW <= maxSingleBlobW) {
       // Intact fighter or weapon/effect blob -> assign whole blob cleanly to its nearest frame anchor!
-      const cx = cntLow >= 16 ? (sumLowX / cntLow) : (sumAllX / tail);
+      const isFloatingFx = cntLow < 16;
+      const cx = isFloatingFx ? (sumAllX / tail) : (sumLowX / cntLow);
       let bestF = 0, bestD = Infinity;
       for (let f = 0; f < count; f++) {
-        const d = Math.abs(cx - anchorX[f]);
+        // All combat strips face RIGHT (→): floating mid-air slash crescents extending right of Frame 4
+        // (index 3) belong to Frame 4's strike rather than Frame 5's recovery stance!
+        const bias = (isFloatingFx && count >= 5 && f === 3 && cx >= anchorX[3] && cx <= anchorX[4] - w * 0.035)
+          ? -w * 0.08
+          : 0;
+        const d = Math.abs(cx - anchorX[f]) + bias;
         if (d < bestD) { bestD = d; bestF = f; }
       }
       for (let k = 0; k < tail; k++) frameOf[queue[k]] = bestF;
@@ -662,33 +711,62 @@ export function findStripCutColumns(data, width, height, count = 5) {
     return cuts;
   }
   const colCounts = new Int32Array(width);
+  const upperCounts = new Int32Array(width);
+  const upperCutY = Math.round(height * 0.56);
   for (let y = 0; y < height; y++) {
     const row = y * width;
+    const isUpper = y < upperCutY;
     for (let x = 0; x < width; x++) {
-      if (data[((row + x) << 2) + 3] > 24) colCounts[x]++;
+      if (data[((row + x) << 2) + 3] > 24) {
+        colCounts[x]++;
+        if (isUpper) upperCounts[x]++;
+      }
     }
   }
   // Prefer the cleanest vertical valley near each nominal frame boundary (`k * width / count`).
-  // On the penultimate cut (`k === count - 1`, right after the wide Frame 4 forward slash arc),
-  // search rightward from `nom - 1.5%` to `nom + 7.5%` so we cut AFTER the crescent slash arc
-  // rather than splitting the slash arc off onto Frame 5!
-  const searchRadius = Math.max(6, Math.round(width * 0.055));
+  // On the penultimate cut (`k === count - 1`, right after Frame 4's forward slash crescent),
+  // search across `[nom - 4.5% .. nom + 7.5%]` and prefer the RIGHTMOST true valley (just before
+  // Frame 5's body) so floating Frame 4 slash arcs NEVER get split onto Frame 5, while still
+  // picking a true empty valley left of `nom` whenever Frame 5's cape/hand starts early!
+  const searchRadius = Math.max(8, Math.round(width * 0.068));
   for (let k = 1; k < count; k++) {
     const nom = Math.round((k * width) / count);
     const isPostSlashCut = count >= 5 && k === count - 1;
-    // If Frame 4's wide forward slash arc spans across the nominal cut (`colCounts[nom] > 15`),
-    // step cleanly past the slash arc (`nom + 2.5%..8%`) so the arc stays attached to Frame 4!
-    const slashSpansNom = isPostSlashCut && colCounts[nom] > Math.max(12, Math.round(height * 0.04));
+    // Only step past `nom + 3%` when Frame 4's wide forward slash arc solidly spans the UPPER/MID
+    // body across the ENTIRE `[nom - 1.5% .. nom + 2.8%]` band (no upper-body gap <= 4.5% height
+    // and no full-column gap <= 8.5% height, e.g. Zhao Yun & Qin Liangyu!).
+    // When an upper-body gap already exists near `nom` (e.g. Halberdier, Song Jiang, Wang Xifeng —
+    // where only boots/hem touch near ground), stay near `nom` so Frame 5's torso is never sliced!
+    let slashSpansNom = false;
+    if (isPostSlashCut) {
+      const checkLo = Math.max(cuts[k - 1] + 8, nom - Math.round(width * 0.015));
+      const checkHi = Math.min(width - 8, nom + Math.round(width * 0.028));
+      let minNear = Infinity;
+      let minUpperNear = Infinity;
+      for (let x = checkLo; x <= checkHi; x++) {
+        if (colCounts[x] < minNear) minNear = colCounts[x];
+        if (upperCounts[x] < minUpperNear) minUpperNear = upperCounts[x];
+      }
+      if (minNear > Math.max(24, Math.round(height * 0.085)) && minUpperNear > Math.max(16, Math.round(height * 0.045))) {
+        // Only jump past `nom + 3%` if a genuine lower/comparable valley exists past the slash arc.
+        const rightLo = Math.min(width - 8, nom + Math.round(width * 0.03));
+        const rightHi = Math.min(width - 8, nom + Math.round(width * 0.082));
+        let minRight = Infinity;
+        for (let x = rightLo; x <= rightHi; x++) if (colCounts[x] < minRight) minRight = colCounts[x];
+        slashSpansNom = minRight <= minNear * 1.65;
+      }
+    }
     const lo = Math.max(
       cuts[k - 1] + 8,
-      slashSpansNom ? nom + Math.round(width * 0.03) : nom - (isPostSlashCut ? Math.round(width * 0.012) : searchRadius),
+      slashSpansNom ? nom + Math.round(width * 0.03) : nom - (isPostSlashCut ? Math.round(width * 0.018) : searchRadius),
     );
     const hi = Math.min(width - 8, nom + (isPostSlashCut ? Math.round(width * 0.082) : searchRadius));
     let bestX = nom;
     let bestScore = Infinity;
     for (let x = lo; x <= hi; x++) {
       const dist = Math.abs(x - nom);
-      const score = colCounts[x] * 120 + dist * dist * 0.2;
+      const tieBias = isPostSlashCut ? (hi - x) * 0.45 : dist * dist * 0.08;
+      const score = colCounts[x] * 220 + tieBias;
       if (score < bestScore) {
         bestScore = score;
         bestX = x;
