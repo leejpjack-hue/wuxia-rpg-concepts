@@ -348,7 +348,10 @@ export class GameView {
     const key = `${session.dialogue?.key}:${session.dialogue?.index}:${settings.language}`;
     if (!settings.sound || key === this.spokenKey) return;
     this.spokenKey = key;
-    this.speech.speak(this.t(line.text), line.speaker, settings.language);
+    this.speech.speak(this.t(line.text), line.speaker, settings.language, {
+      voiceId: artId,
+      fallback: session.hero?.id || HEROES[0].id,
+    });
   }
   button(
     text,

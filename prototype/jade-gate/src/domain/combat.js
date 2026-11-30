@@ -108,9 +108,9 @@ export function createCombat(g, bus, { seed = 1 } = {}) {
     }
     if (finisher) {
       floating(p.x, p.y - 145, "FINISHER", p.color);
-      sfx("finisher");
+      sfx("finisher", p.id);
     } else {
-      sfx("strike", (p.combo % 3) + 1);
+      sfx("strike", { combo: (p.combo % 3) + 1, actor: p.id });
     }
   }
 
@@ -135,7 +135,7 @@ export function createCombat(g, bus, { seed = 1 } = {}) {
     p.perfectWindow = 0.12;
     p.dodgeCD = p.id === "hu-sanniang" ? 0.8 : 1.05;
     effect("ring", { x: p.x, y: p.y, r: 55, color: p.color }, 0.3);
-    sfx("dodge");
+    sfx("dodge", p.id);
   }
 
   function special() {
@@ -209,7 +209,7 @@ export function createCombat(g, bus, { seed = 1 } = {}) {
     if (takeDamage(p, amount)) {
       floating(p.x, p.y - 105, `−${amount}`, "#ffb3a3");
       g.shake = 6;
-      sfx("hurt");
+      sfx("hurt", p.id);
     }
   }
 

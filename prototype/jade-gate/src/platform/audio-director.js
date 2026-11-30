@@ -11,8 +11,19 @@
 export function resolveMusicMode(event) {
   if (!event) return "select";
   const { current, boss, dialogueKey, stage, actId } = event;
-  const bossMode = actId === "bamboo-crossing" ? "boss-heron" : actId === "mount-canglan" ? "boss-lubu" : "boss";
-  const sceneMode = boss ? bossMode : actId === "bamboo-crossing" ? "battle-bamboo" : actId === "mount-canglan" ? "battle-canglan" : "battle";
+  const bossMode =
+    actId === "bamboo-crossing" ? "boss-heron"
+    : actId === "mount-canglan" ? "boss-lubu"
+    : actId === "meridian-citadel" ? "boss-sovereign"
+    : actId === "otherworld" ? "boss-zhaomin"
+    : "boss";
+  const sceneMode = boss
+    ? bossMode
+    : actId === "bamboo-crossing" ? "battle-bamboo"
+    : actId === "mount-canglan" ? "battle-canglan"
+    : actId === "meridian-citadel" ? "battle-citadel"
+    : actId === "otherworld" ? "battle-otherworld"
+    : "battle";
 
   if (current === "playing" || current === "exploring") {
     return sceneMode;

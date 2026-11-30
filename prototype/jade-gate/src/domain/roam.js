@@ -197,7 +197,7 @@ export function createRoam(g, bus, { encounter, roster: explicitRoster, areas, a
       if (roam.dodgeCD > 0) return false;
       roam.dodgeCD = 1.2; roam.invulnerable = .3; roam.dash = .18;
       roam.afterimages.push({ x: g.p.x, y: g.p.y, dx: g.p.dx || 1, life: 0.28, color: g.p.color || '#7cf5e2' });
-      bus.emit('audio:sfx', { type: 'dodge' }); return true;
+      bus.emit('audio:sfx', { type: 'dodge', param: g.p.id }); return true;
     }
     if (action === 'sprint-burst') {
       if (roam.sprintBurst > 0 || roam.stamina < 16) return false;
@@ -205,7 +205,7 @@ export function createRoam(g, bus, { encounter, roster: explicitRoster, areas, a
       roam.sprintBurst = 0.42;
       roam.sneaking = false;
       effect('windstep', g.p.x, g.p.y, '輕功');
-      bus.emit('audio:sfx', { type: 'dodge' }); return true;
+      bus.emit('audio:sfx', { type: 'dodge', param: g.p.id }); return true;
     }
     if (action === 'sneak') {
       roam.sneaking = !roam.sneaking;
@@ -343,7 +343,7 @@ export function createRoam(g, bus, { encounter, roster: explicitRoster, areas, a
             const damage = Math.min(g.p.hp, 18);
             g.p.hp -= damage; g.p.damageTaken += damage; roam.invulnerable = .35;
             effect('hurt', g.p.x, g.p.y, `−${damage}`);
-            bus.emit('audio:sfx', {type:'hurt'});
+            bus.emit('audio:sfx', { type: 'hurt', param: g.p.id });
             if (!g.p.hp) { bus.emit('combat:defeat'); return; }
           }
           roam.pillar = null;
@@ -499,7 +499,7 @@ export function createRoam(g, bus, { encounter, roster: explicitRoster, areas, a
             bus.emit('notice', { text: 'Your nerve frays — strikes shorter, techniques cost more until you rest.' });
           }
           effect('hurt',g.p.x,g.p.y,`−${damage}`);
-          bus.emit('audio:sfx',{type:'hurt'});
+          bus.emit('audio:sfx',{type:'hurt',param:g.p.id});
           if (!g.p.hp) { bus.emit('combat:defeat'); return; }
         } else effect('evade',g.p.x,g.p.y,'EVADE');
       }

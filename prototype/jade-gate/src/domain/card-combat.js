@@ -432,7 +432,7 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
         log("The rending fang opens a bleeding wound.");
       }
       p.flow = Math.min(100, p.flow + 12 + p.flowBonus + stance.flowBonus);
-      if (!silent) bus.emit("audio:sfx", { type: "strike" });
+      if (!silent) bus.emit("audio:sfx", { type: "strike", param: p.id });
     } else if (action === "guard") {
       protect = Math.max(0, Math.min(0.95, 0.8 + stance.guardBonus));
       p.flow = Math.min(100, p.flow + 20);
@@ -443,7 +443,7 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
         p.hp += pendantHeal;
         if (pendantHeal) log(`The jade pendant glows: +${pendantHeal} health.`);
       }
-      if (!silent) bus.emit("audio:sfx", { type: "dodge" });
+      if (!silent) bus.emit("audio:sfx", { type: "dodge", param: p.id });
     } else if (action === "tea") {
       const healed = Math.min(30 + (has("river-charm") ? 15 : 0), p.maxHp - p.hp);
       p.hp += healed;
@@ -609,7 +609,7 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
       g.p.flow = Math.min(100, g.p.flow + oath.assistFlow);
       log(`${follower.name} answers the ${oath.name} (${oath.cn}): ${dealt} damage, +${oath.assistFlow} Flow.`);
     } else log(`${follower.name} assists: ${dealt} damage.`);
-    bus.emit("audio:sfx", { type: "strike" });
+    bus.emit("audio:sfx", { type: "strike", param: follower.id });
     if (enemy.hp <= 0) defeatRival(enemy);
     bus.emit("card:changed");
     bus.emit("notice", { text: `${follower.name} assists (+${dealt} damage)` });

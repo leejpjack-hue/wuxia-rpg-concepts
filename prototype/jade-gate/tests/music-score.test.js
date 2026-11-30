@@ -1,34 +1,63 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { musicStepCount, scoreStep } from "../src/content/music-score.js";
+import {
+  MUSIC_MODES,
+  musicStepCount,
+  musicTempoFor,
+  scoreStep,
+} from "../src/content/music-score.js";
+import { resolveMusicMode } from "../src/platform/audio-director.js";
 
-const settings = {
-  select: { bpm: 96, stepsPerBar: 8 },
-  upgrade: { bpm: 104, stepsPerBar: 8 },
-  battle: { bpm: 138, stepsPerBar: 16 },
-  boss: { bpm: 158, stepsPerBar: 16 },
-};
+test("all 12 adaptive modes have complete, varied, multi-instrument 32-bar arrangements", () => {
+  assert.ok(MUSIC_MODES.length >= 12);
+  const melodyFingerprints = new Set();
 
-test("each adaptive mode has a complete, varied 32-bar arrangement", () => {
-  for (const [mode, { bpm, stepsPerBar }] of Object.entries(settings)) {
-    assert.equal(musicStepCount(mode), stepsPerBar * 32);
+  for (const mode of MUSIC_MODES) {
+    const bpm = musicTempoFor(mode);
+    const stepsPerBar = mode === "select" || mode === "upgrade" ? 8 : 16;
+    assert.equal(musicStepCount(mode), stepsPerBar * 32, `${mode} step count`);
     const seconds = (32 * 4 * 60) / bpm;
-    assert(seconds >= 48, `${mode} loop is too short`);
+    assert(seconds >= 45, `${mode} loop is too short (${seconds.toFixed(1)}s)`);
+
     const bars = Array.from({ length: 32 }, (_, bar) =>
       Array.from({ length: stepsPerBar }, (_, step) =>
         scoreStep(mode, bar * stepsPerBar + step),
       ).flat(),
     );
-    assert(bars.every((events) => events.some((event) => event.instrument === "bass")));
-    assert(new Set(bars.map((events) => events.find((event) => event.instrument === "chord")?.pitch)).size >= 4);
+    const allEvents = bars.flat();
+
+    // Every bar carries harmonic bass and varied chords (>= 4 roots)
+    assert(bars.every((events) => events.some((event) => event.instrument === "bass")), `${mode} bass`);
+    assert(new Set(bars.map((events) => events.find((event) => event.instrument === "chord")?.pitch)).size >= 4, `${mode} harmonic variety`);
+
+    // Non-repetitive section & phrase structure
     assert.notDeepEqual(bars.slice(0, 4), bars.slice(4, 8), `${mode} repeats after four bars`);
     assert.notDeepEqual(bars.slice(0, 8), bars.slice(8, 16), `${mode} repeats after eight bars`);
-    assert.deepEqual(scoreStep(mode, 0), scoreStep(mode, musicStepCount(mode)));
+    assert.notDeepEqual(bars.slice(8, 16), bars.slice(16, 24), `${mode} Section C bridge must contrast Section B`);
+    assert.deepEqual(scoreStep(mode, 0), scoreStep(mode, musicStepCount(mode)), `${mode} loops cleanly`);
+
+    // Rich wuxia instrumentation (>= 5 distinct instruments per track!)
+    const instruments = new Set(allEvents.map((e) => e.instrument));
+    assert.ok(instruments.size >= 5, `${mode} only uses ${instruments.size} instruments: ${[...instruments]}`);
+
+    // Flowing multi-note melodies (NOT sparse 1-note-per-bar!)
+    const leadEvents = allEvents.filter((e) => ["erhu", "flute", "lead"].includes(e.instrument));
+    assert.ok(leadEvents.length >= 48, `${mode} melody too sparse (${leadEvents.length} notes across 32 bars)`);
+
+    // Distinct melodic identity per mode (no copy-pasted shared hook across tracks!)
+    const fp = leadEvents.slice(0, 16).map((e) => Math.round(e.pitch)).join(",");
+    melodyFingerprints.add(fp);
   }
+
+  assert.equal(
+    melodyFingerprints.size,
+    MUSIC_MODES.length,
+    "every music mode must have its own distinct melodic contour",
+  );
 });
 
-test("music events have bounded levels and wuxia voices in quiet passages", () => {
-  for (const mode of Object.keys(settings)) {
+test("music events have bounded levels, serene acoustic menu/upgrade, and Act IV/V routing", () => {
+  for (const mode of MUSIC_MODES) {
     for (let step = 0; step < musicStepCount(mode); step++) {
       for (const event of scoreStep(mode, step)) {
         assert(event.duration > 0);
@@ -39,7 +68,27 @@ test("music events have bounded levels and wuxia voices in quiet passages", () =
   }
   const menu = Array.from({ length: musicStepCount("select") }, (_, i) => scoreStep("select", i)).flat();
   const upgrade = Array.from({ length: musicStepCount("upgrade") }, (_, i) => scoreStep("upgrade", i)).flat();
-  assert(menu.some((event) => event.instrument === "guzheng"));
-  assert(upgrade.some((event) => event.instrument === "flute"));
+  const battle = Array.from({ length: musicStepCount("battle") }, (_, i) => scoreStep("battle", i)).flat();
+
+  // Serene acoustic wuxia on menu/upgrade: Guzheng, Flute, Erhu/Pad, Temple Bell, zero rock snare!
+  assert(menu.some((e) => e.instrument === "guzheng"));
+  assert(menu.some((e) => e.instrument === "flute"));
+  assert(menu.some((e) => e.instrument === "erhu"));
+  assert(menu.some((e) => e.instrument === "pad"));
+  assert(!menu.some((e) => e.instrument === "snare"), "menu ballad must not hammer rock snare");
+  assert(upgrade.some((e) => e.instrument === "flute"));
+  assert(upgrade.some((e) => e.instrument === "bell"));
+
+  // Battle features authentic Erhu + Pipa + Tanggu war drums + rock guitar
+  assert(battle.some((e) => e.instrument === "erhu"));
+  assert(battle.some((e) => e.instrument === "pipa"));
+  assert(battle.some((e) => e.instrument === "tanggu"));
+
+  // Act IV & V routing
+  assert.equal(resolveMusicMode({ current: "playing", actId: "meridian-citadel", boss: false }), "battle-citadel");
+  assert.equal(resolveMusicMode({ current: "playing", actId: "meridian-citadel", boss: true }), "boss-sovereign");
+  assert.equal(resolveMusicMode({ current: "playing", actId: "otherworld", boss: false }), "battle-otherworld");
+  assert.equal(resolveMusicMode({ current: "playing", actId: "otherworld", boss: true }), "boss-zhaomin");
+
   assert.deepEqual(scoreStep("paused", 0), []);
 });

@@ -1,4 +1,5 @@
 import { isekaiProfileFor } from "./isekai-profiles.js";
+import { voiceProfileFor } from "./voice-profiles.js";
 
 export const HEROES = [
   {
@@ -688,7 +689,10 @@ export const HEROES = [
 
 for (const hero of HEROES) {
   const isekai = isekaiProfileFor(hero, HEROES);
+  const voice = voiceProfileFor(hero.id);
   hero.age = isekai.age;
+  hero.gender = voice.gender;
+  hero.voiceProfile = voice;
   hero.isekai = isekai;
   hero.isekaiArt = `assets/isekai/${hero.id}.jpg`;
 }

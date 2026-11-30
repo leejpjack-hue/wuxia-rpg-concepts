@@ -1,0 +1,228 @@
+{
+  "ok": true,
+  "speechMatch": {
+    "femaleMatched": 19,
+    "femaleTotal": 19,
+    "maleMatched": 17,
+    "maleTotal": 17
+  },
+  "voiceSeparation": {
+    "femaleAvgCentroidHz": 1462,
+    "maleAvgCentroidHz": 915,
+    "femaleHurtCentroidHz": 1864,
+    "maleHurtCentroidHz": 1043
+  },
+  "bgmSummary": [
+    {
+      "mode": "select",
+      "label": "SELECT · Misty Jade Gate (D-min Ballad · 92 BPM)",
+      "color": "#7cf5e2",
+      "bpm": 92,
+      "instruments": [
+        "bell",
+        "chord",
+        "pad",
+        "guzheng",
+        "bass",
+        "tanggu",
+        "flute"
+      ],
+      "peak": 0.4411,
+      "rms": 0.0971,
+      "stereoWidth": 0.062,
+      "nans": 0,
+      "centroidHz": 309,
+      "highToLowRatio": 0.03
+    },
+    {
+      "mode": "battle",
+      "label": "BATTLE · Act I Wuxia-Rock (E-min · 138 BPM)",
+      "color": "#f6b26b",
+      "bpm": 138,
+      "instruments": [
+        "crash",
+        "chord",
+        "pad",
+        "pipa",
+        "bass",
+        "kick",
+        "tanggu",
+        "hat",
+        "erhu",
+        "snare"
+      ],
+      "peak": 0.5881,
+      "rms": 0.1204,
+      "stereoWidth": 0.05,
+      "nans": 0,
+      "centroidHz": 706,
+      "highToLowRatio": 0.3
+    },
+    {
+      "mode": "boss-heron",
+      "label": "BOSS · Night Heron Zither Duel (A-min · 142 BPM)",
+      "color": "#b695ff",
+      "bpm": 142,
+      "instruments": [
+        "gong",
+        "chord",
+        "pad",
+        "guzheng",
+        "bass",
+        "kick",
+        "tanggu",
+        "hat",
+        "snare"
+      ],
+      "peak": 0.7078,
+      "rms": 0.1266,
+      "stereoWidth": 0.029,
+      "nans": 0,
+      "centroidHz": 463,
+      "highToLowRatio": 0.09
+    },
+    {
+      "mode": "boss-sovereign",
+      "label": "BOSS · Act IV Sovereign Finale (C-min · 162 BPM)",
+      "color": "#ff7e97",
+      "bpm": 162,
+      "instruments": [
+        "gong",
+        "bell",
+        "chord",
+        "pad",
+        "guzheng",
+        "bass",
+        "kick",
+        "tanggu",
+        "hat",
+        "erhu",
+        "snare",
+        "pipa"
+      ],
+      "peak": 0.7293,
+      "rms": 0.1501,
+      "stereoWidth": 0.052,
+      "nans": 0,
+      "centroidHz": 1037,
+      "highToLowRatio": 0.15
+    }
+  ],
+  "voiceSummary": [
+    {
+      "id": "hu-sanniang",
+      "label": "Hu Sanniang (F · Special Cry)",
+      "kind": "special",
+      "color": "#ff7e97",
+      "gender": "female",
+      "f0Target": 334,
+      "formants": [
+        860,
+        1860,
+        3100
+      ],
+      "peak": 0.1889,
+      "rms": 0.0377,
+      "stereoWidth": 0.045,
+      "nans": 0,
+      "centroidHz": 1159,
+      "highToLowRatio": 0.93
+    },
+    {
+      "id": "qin-liangyu",
+      "label": "Qin Liangyu (F · Hurt Gasp)",
+      "kind": "hurt",
+      "color": "#ff9ec7",
+      "gender": "female",
+      "f0Target": 302,
+      "formants": [
+        830,
+        1720,
+        3020
+      ],
+      "peak": 0.1279,
+      "rms": 0.0172,
+      "stereoWidth": 0.052,
+      "nans": 0,
+      "centroidHz": 1864,
+      "highToLowRatio": 0.43
+    },
+    {
+      "id": "lin-daiyu",
+      "label": "Lin Daiyu (F · Strike Kiai)",
+      "kind": "strike",
+      "color": "#f8b4d9",
+      "gender": "female",
+      "f0Target": 382,
+      "formants": [
+        900,
+        2080,
+        3200
+      ],
+      "peak": 0.1635,
+      "rms": 0.022,
+      "stereoWidth": 0.049,
+      "nans": 0,
+      "centroidHz": 1363,
+      "highToLowRatio": 1.36
+    },
+    {
+      "id": "zhao-yun",
+      "label": "Zhao Yun (M · Special Cry)",
+      "kind": "special",
+      "color": "#7cf5e2",
+      "gender": "male",
+      "f0Target": 158,
+      "formants": [
+        700,
+        1220,
+        2500
+      ],
+      "peak": 0.1286,
+      "rms": 0.0261,
+      "stereoWidth": 0.04,
+      "nans": 0,
+      "centroidHz": 917,
+      "highToLowRatio": 0.29
+    },
+    {
+      "id": "guan-yu",
+      "label": "Guan Yu (M · Hurt Grunt)",
+      "kind": "hurt",
+      "color": "#6ee89d",
+      "gender": "male",
+      "f0Target": 118,
+      "formants": [
+        620,
+        1100,
+        2380
+      ],
+      "peak": 0.1087,
+      "rms": 0.0136,
+      "stereoWidth": 0.043,
+      "nans": 0,
+      "centroidHz": 1043,
+      "highToLowRatio": 0.14
+    },
+    {
+      "id": "lu-bu",
+      "label": "Lü Bu (M · Special Roar)",
+      "kind": "special",
+      "color": "#c88cff",
+      "gender": "male",
+      "f0Target": 112,
+      "formants": [
+        580,
+        1040,
+        2320
+      ],
+      "peak": 0.1221,
+      "rms": 0.0245,
+      "stereoWidth": 0.043,
+      "nans": 0,
+      "centroidHz": 784,
+      "highToLowRatio": 0.16
+    }
+  ],
+  "errors": []
+}
