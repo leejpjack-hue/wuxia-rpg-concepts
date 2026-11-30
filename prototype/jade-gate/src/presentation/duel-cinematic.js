@@ -596,7 +596,7 @@ export class DuelCinematic {
         else if (heroMotion) applyMotionKitPhase(node, heroMotion, phase, 1);
       }
       if (phase === "focus") {
-        this.cue({ type: "charge" });
+        this.cue({ type: "charge", param: hero.id });
         if (sigArt) setActionArt(node, sigArt);
       }
       if (phase === "strike") {
@@ -612,7 +612,7 @@ export class DuelCinematic {
         if (sigArt && (action === "signature" || action === "ultimate")) setActionArt(node, sigArt);
       }
       if (phase === "impact") {
-        if (result.damage) this.cue({ type: result.lethal ? "finisher" : "hit", param: enemy.type });
+        if (result.damage) this.cue({ type: result.lethal ? "finisher" : "hit", param: result.lethal ? hero.id : enemy.type });
         else if (action === "awaken") this.cue({ type: "heal" });
         number.textContent = result.damage ? `−${result.damage}` : result.heal ? `+${result.heal}` : this.t("Guard");
         if (comboEl && result.combo >= 2) {
@@ -645,11 +645,11 @@ export class DuelCinematic {
             : result.incoming ? `${enemy.name} · COUNTERSTRIKE`
             : "THE ENEMY HOLDS GUARD",
         );
-        if (result.incoming && !counter) this.cue({ type: "hurt" });
+        if (result.incoming && !counter) this.cue({ type: "hurt", param: hero.id });
         if (counter) {
           node.dataset.attacker = "enemy";
           node.style.setProperty("--strike-color", this.rivalIdentity.color);
-          this.cue({ type: "enemy_windup" });
+          this.cue({ type: "enemy_windup", param: enemy.heroId || enemy.kind });
         }
         if (counterSpecial) {
           node.querySelector(".film-title").textContent = this.t(this.rivalIdentity.special);
@@ -659,7 +659,7 @@ export class DuelCinematic {
         if (specialArt) setActionArt(node, specialArt);
       }
       if (phase === "counter-focus") {
-        this.cue({ type: "charge" });
+        this.cue({ type: "charge", param: enemy.heroId || enemy.kind });
         if (specialArt) setActionArt(node, specialArt);
       }
       if (phase === "counter") {
@@ -668,7 +668,7 @@ export class DuelCinematic {
       }
       if (phase === "counter-impact") {
         number.textContent = `−${result.incoming}`;
-        this.cue({ type: "hurt" });
+        this.cue({ type: "hurt", param: hero.id });
         if (specialArt) clearActionArt(node);
       }
     }, () => { this.cancel(); complete(); });
@@ -709,7 +709,7 @@ export class DuelCinematic {
       if (poses && phase === "prepare") applyDuelPose(filmHero, poses, "windup");
       if (poses && (phase === "flash" || phase === "impact")) applyDuelPose(filmHero, poses, "strike");
       if (phase === "flash") {
-        this.cue({ type: "strike" });
+        this.cue({ type: "strike", param: activeAlly.id });
         if (oathArt) setActionArt(node, oathArt);
       }
       if (phase === "impact") {
