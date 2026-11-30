@@ -26,10 +26,12 @@ import { SaveStore } from "../src/platform/save-store.js";
 import {
   ENEMY_ISEKAI_IDS,
   CHIBI_ASSET_IDS,
+  EYE_CUTIN_IDS,
   COMBAT_STRIP_IDS,
   CHIBI_STRIP_IDS,
   CHARACTER_FACING,
   isekaiPortraitPath,
+  eyeCutinPath,
   chibiSpritePath,
   combatStripPath,
   chibiStripPath,
@@ -452,6 +454,22 @@ function auditAssets() {
     const pct = (transp / total) * 100;
     if (pct < 60) {
       report("CRITICAL", "CHROMA-KEY-STRIP", `5-frame strip failed studio background removal (${pct.toFixed(1)}% keyed): ${item.path}`, `Would render inside an opaque dark rectangle in browser!`, item.path);
+    }
+  }
+
+  // Check all 10 bespoke 16:9 Sakuga Macro Eye-Shot JPEGs under `assets/isekai/eyes/`!
+  for (const id of EYE_CUTIN_IDS) {
+    const rel = eyeCutinPath(id);
+    const abs = rel ? resolve(ROOT, rel) : "";
+    if (!rel || !existsSync(abs)) {
+      report("CRITICAL", "ASSET", `Missing sakuga macro eye-shot: ${rel}`, `EYE_CUTIN_IDS entry ${id} missing`, rel || "src/platform/isekai-sprite.js");
+      continue;
+    }
+    const info = parseJpegInfo(abs);
+    if (!info.valid) {
+      report("CRITICAL", "ASSET", `Invalid sakuga eye-shot JPEG: ${rel}`, "corrupt SOF", rel);
+    } else if (info.aspect < 1.5) {
+      report("HIGH", "ASSET", `Sakuga eye-shot is not 16:9 widescreen: ${rel}`, `${info.width}x${info.height} (aspect ${info.aspect})`, rel);
     }
   }
 

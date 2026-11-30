@@ -68,7 +68,7 @@ function startStaticServer() {
 const { server, url } = await startStaticServer();
 const browser = await chromium.launch({
   headless: true,
-  args: ["--no-sandbox", "--disable-gpu-sandbox"],
+  args: ["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage"],
 });
 
 const consoleErrors = [];
@@ -112,15 +112,15 @@ try {
     const s = window.__jadeSession;
     s.start("zhao-yun", "quickplay", "jade-gate", { lead: "zhao-yun", followers: ["guan-yu", "hu-sanniang"] });
   });
-  // Wait for chibi 5-frame strips to load, key, slice & render cleanly
-  await page.waitForTimeout(1400);
-  // Hold Left + Shift (away from right-side vanguard enemy) to walk & Qinggong Sprint in Q-Mode!
+  // Wait for roam terrain + chibi 5-frame strips to load, then immediately walk & Qinggong Sprint left away from vanguard!
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(900);
   await page.keyboard.down("ShiftLeft");
   await page.keyboard.down("ArrowLeft");
-  await page.waitForTimeout(380);
-  await page.screenshot({ path: resolve(OUT, "e2e-02-roam-chibi.png") });
+  await page.waitForTimeout(420);
   await page.keyboard.up("ArrowLeft");
   await page.keyboard.up("ShiftLeft");
+  await page.screenshot({ path: resolve(OUT, "e2e-02-roam-chibi.png") });
 
   const roamCheck = await page.evaluate(() => {
     const c = document.getElementById("roam-actors");
@@ -228,6 +228,7 @@ try {
         cutinRect: cutin?.getBoundingClientRect()?.toJSON?.(),
         imgRect: img?.getBoundingClientRect()?.toJSON?.(),
         cutinIsCutout: img?.classList?.contains?.("isekai-cutout") || false,
+        sakugaEyeMode: cutin?.dataset?.sakugaEye || null,
         skipText: document.querySelector(".film-skip-btn")?.textContent,
       };
     });
@@ -238,17 +239,66 @@ try {
       return false;
     });
     if (!clickedSkip) await page.keyboard.press("Space");
-    await page.waitForTimeout(260);
+    await page.waitForFunction(
+      () => {
+        const f = document.querySelector(".strike-film");
+        return !f || f.hidden;
+      },
+      null,
+      { timeout: 6000 },
+    );
+    await page.waitForTimeout(160);
     return meta;
   };
 
   // Capture ALL 6 key real-Chrome multi-angle cuts of Ultimate (6.4s) deterministically!
-  const cutinMeta = await captureUltimateCut("close-hero-eyes", 80, "e2e-04-ultimate-cutin.png", false);
+  const cutinMeta = await captureUltimateCut("close-hero-eyes", 0, "e2e-04-ultimate-cutin.png", false);
   const lowAngleMeta = await captureUltimateCut("low-hero-up", 0, "e2e-05-ultimate-low-angle.png", false);
   const splitClashMeta = await captureUltimateCut("split-clash", 0, "e2e-06-ultimate-split-clash.png", true);
   const skyVortexMeta = await captureUltimateCut("sky-dive", 0, "e2e-07-ultimate-sky-vortex.png", true);
   const dutchImpactMeta = await captureUltimateCut("dutch-impact", 0, "e2e-08-ultimate-dutch-impact.png", false);
   const zanshinMeta = await captureUltimateCut("zanshin-aftermath", 160, "e2e-09-ultimate-zanshin.png", false);
+
+  // Also capture a second bespoke Sakuga Eye-Shot (Hu Sanniang) AND a Tier-2 Procedural Eye-Shot (Mu Guiying)!
+  const captureHeroEyeShot = async (heroId, fileName) => {
+    await page.evaluate((id) => {
+      const s = window.__jadeSession;
+      if (s.mode !== "menu") s.menu();
+      const followers = ["zhao-yun", "guan-yu", "lu-zhishen"].filter((x) => x !== id).slice(0, 2);
+      s.start(id, "quickplay", "jade-gate", { lead: id, followers });
+      s.beginDuel(0);
+      const e = s.g.enemies[0];
+      e.hp = e.maxHp = 500;
+      s.g.p.hp = s.g.p.maxHp;
+      s.g.p.flow = 100;
+      s.bus.emit("card:changed", s.g);
+    }, heroId);
+    await page.waitForTimeout(2600);
+    await page.click('[data-action="ultimate"]');
+    // Capture inside the exact rAF tick where close-hero-eyes reaches peak cutin opacity (0ms screenshot drift!)
+    const snap = await page.waitForFunction(() => {
+      const film = document.querySelector(".strike-film");
+      const cutin = document.querySelector(".film-cutin");
+      if (film?.dataset?.camAngle !== "close-hero-eyes" || !cutin || cutin.hidden) return false;
+      if (parseFloat(cutin.style.opacity || "0") < 0.78) return false;
+      const s = document.querySelector(".film-stage-canvas");
+      const fx = document.querySelector(".film-fx-canvas");
+      if (!s) return false;
+      const out = document.createElement("canvas");
+      out.width = s.width; out.height = s.height;
+      const ctx = out.getContext("2d");
+      ctx.fillStyle = "#020205"; ctx.fillRect(0, 0, out.width, out.height);
+      ctx.drawImage(s, 0, 0);
+      if (fx) ctx.drawImage(fx, 0, 0, out.width, out.height);
+      return { dataUrl: out.toDataURL("image/png"), mode: cutin.dataset.sakugaEye || null };
+    }, null, { timeout: 8000, polling: "raf" }).then((h) => h.jsonValue());
+    writeFileSync(resolve(OUT, fileName), Buffer.from(snap.dataUrl.replace(/^data:image\/png;base64,/, ""), "base64"));
+    await page.evaluate(() => document.querySelector(".film-skip-btn:not([hidden])")?.click());
+    await page.waitForTimeout(260);
+    return snap.mode;
+  };
+  const huEyeMode = await captureHeroEyeShot("hu-sanniang", "e2e-04b-hu-sanniang-eye-shot.png");
+  const proceduralEyeMode = await captureHeroEyeShot("mu-guiying", "e2e-04c-procedural-eye-shot.png");
 
   const postDuel = await page.evaluate(() => ({
     mode: window.__jadeSession?.mode,
@@ -269,6 +319,11 @@ try {
       skyVortexMeta,
       dutchImpactMeta,
       zanshinMeta,
+      sakugaEyeShots: {
+        zhaoYun: cutinMeta.sakugaEyeMode,
+        huSanniang: huEyeMode,
+        muGuiyingProcedural: proceduralEyeMode,
+      },
     },
     postDuel,
     devtools: {

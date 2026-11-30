@@ -497,6 +497,53 @@
   color: #ffffff; letter-spacing: .08em;
   text-shadow: 0 0 24px var(--isekai-aura, #7cf5e2), 0 4px 12px #000;
 }
+/* Full-bleed Canvas Sakuga Macro Eye-Shot: hide old slanted bust ribbon, stage title, watermark seal & speed-line streaks
+   so the glowing macro eyes own 100% of the stage, anchoring crisp skill calligraphy cleanly inside the lower obsidian bar! */
+.strike-film[data-cam-angle="close-hero-eyes"] .film-title,
+.strike-film[data-cam-angle="close-hero-eyes"] .film-seal,
+.strike-film[data-cam-angle="close-hero-eyes"] .film-lines {
+  opacity: 0 !important;
+  animation: none !important;
+  transition: opacity .12s ease;
+}
+.strike-film.cinema-canvas-mode .film-cutin {
+  top: auto; bottom: 5.5%; left: 3%; right: 15%; height: auto;
+  background: transparent; border: none; box-shadow: none; transform: none;
+  align-items: flex-end; overflow: visible;
+}
+.strike-film.cinema-canvas-mode .film-cutin[data-side="enemy"] {
+  left: 14%; right: 4%;
+  text-align: right;
+}
+.strike-film.cinema-canvas-mode .film-cutin-img {
+  position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none;
+}
+.strike-film.cinema-canvas-mode .film-cutin-copy {
+  padding: 0 8px; transform: none;
+}
+.strike-film.cinema-canvas-mode .film-cutin-copy small {
+  font-size: clamp(10px, 1.15vw, 13px); letter-spacing: .28em;
+  color: color-mix(in srgb, var(--isekai-aura, #7cf5e2) 72%, #fff6d6);
+  text-shadow: 0 0 12px #000, 0 2px 6px #000;
+  margin-bottom: 2px;
+}
+.strike-film.cinema-canvas-mode .film-cutin[data-side="enemy"] .film-cutin-copy small {
+  color: color-mix(in srgb, var(--rival-color, #ff8d7a) 78%, #fff6d6);
+}
+.strike-film.cinema-canvas-mode .film-cutin-copy b {
+  font: 900 clamp(20px, 3.3vw, 40px)/1.04 Georgia, serif;
+  letter-spacing: .14em;
+  text-shadow:
+    -2px 0 12px color-mix(in srgb, var(--isekai-aura, #7cf5e2) 85%, transparent),
+    2px 0 10px rgba(255, 56, 96, 0.55),
+    0 4px 16px #000;
+}
+.strike-film.cinema-canvas-mode .film-cutin[data-side="enemy"] .film-cutin-copy b {
+  text-shadow:
+    -2px 0 12px color-mix(in srgb, var(--rival-color, #ff8d7a) 85%, transparent),
+    2px 0 10px rgba(84, 240, 255, 0.55),
+    0 4px 16px #000;
+}
 .film-skip-btn {
   position: absolute; z-index: 12; right: 14px; bottom: 12px;
   padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 700;

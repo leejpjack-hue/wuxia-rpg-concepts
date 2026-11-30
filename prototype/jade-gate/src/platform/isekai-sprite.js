@@ -64,6 +64,27 @@ export const CHIBI_ASSET_IDS = Object.freeze([
 const CHIBI_ASSET_SET = new Set(CHIBI_ASSET_IDS);
 
 /**
+ * Featured heroes & story bosses with bespoke 16:9 widescreen Sakuga Macro Eye-Shot art
+ * under `assets/isekai/eyes/<id>-eyes.jpg` (obsidian ink-slashed framing, luminous neon irises,
+ * horizontal anamorphic eye flare, warm-vs-cool chiaroscuro split lighting).
+ * All remaining characters automatically render a 4.4× procedural macro eye-shot with matching FX.
+ */
+export const EYE_CUTIN_IDS = Object.freeze([
+  "zhao-yun",
+  "guan-yu",
+  "hu-sanniang",
+  "lu-zhishen",
+  "lu-bu",
+  "wu-song",
+  "qin-liangyu",
+  "warden",
+  "night-heron",
+  "sovereign",
+]);
+
+const EYE_CUTIN_SET = new Set(EYE_CUTIN_IDS);
+
+/**
  * Characters with dedicated 5-frame horizontal combat animation strips (`assets/isekai-sprites/<id>-combat.jpg`).
  * All combat strips face RIGHT in every frame (`10 FPS` = 5 frames per 0.5s: Guard -> Windup -> Lunge -> Slash -> Follow-through).
  */
@@ -199,6 +220,17 @@ export function isekaiPortraitPath(ref) {
   if (!id) return null;
   if (typeof ref === "object" && ref.isekaiArt) return ref.isekaiArt;
   return `assets/isekai/${id}.jpg`;
+}
+
+/** Return the bespoke 16:9 Sakuga Macro Eye-Shot path (`assets/isekai/eyes/<id>-eyes.jpg`) when available, else null. */
+export function eyeCutinPath(ref) {
+  const id = isekaiAssetIdFor(ref);
+  if (!id) return null;
+  if (EYE_CUTIN_SET.has(id)) return `assets/isekai/eyes/${id}-eyes.jpg`;
+  if (id === "lu-bu-rival" && EYE_CUTIN_SET.has("lu-bu")) {
+    return "assets/isekai/eyes/lu-bu-eyes.jpg";
+  }
+  return null;
 }
 
 /** Return the 5-frame combat action strip path (`assets/isekai-sprites/<id>-combat.jpg`) if available, else null. */
@@ -919,6 +951,37 @@ export function getCutoutCanvasSync(src) {
 
 export function getCutoutCanvas(src) {
   return buildCutoutEntry(src).then((entry) => entry.canvas);
+}
+
+const rawImageCache = new Map();
+const rawImagePending = new Map();
+
+/** Preload & cache a raw full-bleed artwork image (e.g. 16:9 sakuga macro eye-shot JPEGs) without chroma-keying. */
+export function getRawImage(src) {
+  if (!src) return Promise.resolve(null);
+  if (rawImageCache.has(src)) return Promise.resolve(rawImageCache.get(src));
+  if (typeof Image === "undefined") return Promise.resolve(null);
+  if (rawImagePending.has(src)) return rawImagePending.get(src);
+  const job = new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      rawImageCache.set(src, img);
+      resolve(img);
+    };
+    img.onerror = () => resolve(null);
+    img.src = src;
+  }).finally(() => rawImagePending.delete(src));
+  rawImagePending.set(src, job);
+  return job;
+}
+
+/** Synchronous cache read + async warm for 60fps Canvas rendering of raw full-bleed art (e.g. eye cut-ins). */
+export function getRawImageSync(src) {
+  if (!src) return null;
+  if (rawImageCache.has(src)) return rawImageCache.get(src);
+  if (typeof Image !== "undefined") getRawImage(src);
+  return null;
 }
 
 /**

@@ -14,10 +14,12 @@ import { ACTION_MOTION_SPECS, motionSpecFor } from "../src/content/fight-motion-
 import {
   ENEMY_ISEKAI_IDS,
   CHIBI_ASSET_IDS,
+  EYE_CUTIN_IDS,
   COMBAT_STRIP_IDS,
   CHIBI_STRIP_IDS,
   CHARACTER_FACING,
   isekaiPortraitPath,
+  eyeCutinPath,
   chibiSpritePath,
   combatStripPath,
   chibiStripPath,
@@ -25,7 +27,7 @@ import {
   keyStudioBackdropRGBA,
   findStripCutColumns,
 } from "../src/platform/isekai-sprite.js";
-import { CINEMA_STORYBOARDS, evaluateCinemaState, selectCombatStripFrame } from "../src/presentation/cinema-rig.js";
+import { CINEMA_STORYBOARDS, evaluateCinemaState, selectCombatStripFrame, drawSakugaEyeCutin } from "../src/presentation/cinema-rig.js";
 import { computeChibiStride, selectChibiWalkFrame } from "../src/presentation/chibi-doll.js";
 import { createRoam, PLAYER_SPEED, PLAYER_SPRINT_SPEED } from "../src/domain/roam.js";
 import {
@@ -251,6 +253,37 @@ test("PROPERTY: 10 FPS (5 sprites / 0.5s) combat & chibi strip selectors + valle
     const p = chibiStripPath(id);
     assert.ok(p && existsSync(p), `chibi walk strip exists: ${p}`);
   }
+  assert.equal(EYE_CUTIN_IDS.length, 10);
+  for (const id of EYE_CUTIN_IDS) {
+    const p = eyeCutinPath(id);
+    assert.ok(p && existsSync(p), `sakuga macro eye-shot exists: ${p}`);
+  }
+  assert.equal(eyeCutinPath({ kind: "lu-bu-rival" }), "assets/isekai/eyes/lu-bu-eyes.jpg");
+  assert.equal(eyeCutinPath({ id: "mu-guiying" }), null, "non-bespoke hero cleanly triggers Tier-2 procedural macro eye-shot");
+
+  // Verify drawSakugaEyeCutin runs cleanly for BOTH bespoke & procedural fallback modes with zero NaN coords
+  const makeMockCtx = () => {
+    const calls = [];
+    const grad = { addColorStop() {} };
+    return {
+      calls,
+      save() {}, restore() {}, translate() {}, scale() {}, rotate() {},
+      beginPath() {}, closePath() {}, moveTo(x, y) { assert.ok(Number.isFinite(x) && Number.isFinite(y)); },
+      lineTo(x, y) { assert.ok(Number.isFinite(x) && Number.isFinite(y)); },
+      arc(x, y, r) { assert.ok(Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(r) && r > 0); },
+      fill() {}, stroke() {},
+      fillRect(x, y, w, h) { assert.ok(Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(w) && Number.isFinite(h)); calls.push("fillRect"); },
+      drawImage(img, ...args) { assert.ok(args.every(Number.isFinite)); calls.push("drawImage"); },
+      createLinearGradient() { return grad; },
+      createRadialGradient() { return grad; },
+    };
+  };
+  const mockBespokeCtx = makeMockCtx();
+  drawSakugaEyeCutin(mockBespokeCtx, 1280, 720, { fx: { cutinAlpha: 0.9 } }, { naturalWidth: 1376, naturalHeight: 768 }, null, "#7cf5e2", 0.35);
+  assert.ok(mockBespokeCtx.calls.includes("drawImage"), "bespoke sakuga eye-shot draws eye art");
+  const mockProcCtx = makeMockCtx();
+  drawSakugaEyeCutin(mockProcCtx, 1280, 720, { fx: { cutinAlpha: 0.9 } }, null, { width: 512, height: 768 }, "#e9a9c0", 0.35);
+  assert.ok(mockProcCtx.calls.includes("drawImage"), "procedural sakuga eye-shot zooms onto portrait eyes");
 
   // 2. Phase-locked combat poses (ZERO GIF hand-waving when waiting, ZERO wild looping in a shot!)
   // Standing/waiting fighters ALWAYS hold calm guard Frame 0 even with heavy intent aura or charged state!
