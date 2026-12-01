@@ -365,11 +365,23 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     { id: "halberdier", ref: "assets/isekai/halberdier.jpg", strip: "assets/isekai-sprites/halberdier-combat.jpg" },
     { id: "ashen-priest", ref: "assets/isekai/ashen-priest.jpg", strip: "assets/isekai-sprites/ashen-priest-combat.jpg" },
   ], 130);
+  const cyberStats = renderProofSheet("capscreens-isekai-motion/proof-cyber-enemies.png", [
+    { id: "warden", ref: "assets/isekai/warden.jpg", strip: "assets/isekai-sprites/warden-combat.jpg" },
+    { id: "ashen-priest", ref: "assets/isekai/ashen-priest.jpg", strip: "assets/isekai-sprites/ashen-priest-combat.jpg" },
+    { id: "pugilist", ref: "assets/isekai/pugilist.jpg", strip: "assets/isekai-sprites/pugilist-combat.jpg" },
+    { id: "shadow-assassin", ref: "assets/isekai/shadow-assassin.jpg", strip: "assets/isekai-sprites/shadow-assassin-combat.jpg" },
+    { id: "skiff-archer", ref: "assets/isekai/skiff-archer.jpg", strip: "assets/isekai-sprites/skiff-archer-combat.jpg" },
+    { id: "night-heron", ref: "assets/isekai/night-heron.jpg", strip: "assets/isekai-sprites/night-heron-combat.jpg" },
+    { id: "canglan-monk", ref: "assets/isekai/canglan-monk.jpg", strip: "assets/isekai-sprites/canglan-monk-combat.jpg" },
+    { id: "jade-sentinel", ref: "assets/isekai/jade-sentinel.jpg", strip: "assets/isekai-sprites/jade-sentinel-combat.jpg" },
+    { id: "meridian-acolyte", ref: "assets/isekai/meridian-acolyte.jpg", strip: "assets/isekai-sprites/meridian-acolyte-combat.jpg" },
+    { id: "sovereign", ref: "assets/isekai/sovereign.jpg", strip: "assets/isekai-sprites/sovereign-combat.jpg" },
+  ], 130);
   const chibiStats = renderProofSheet("capscreens-isekai-motion/proof-chibi-keyed.png", [
     { id: "zhao-yun", ref: "assets/chibi/zhao-yun.jpg", strip: "assets/chibi-strips/zhao-yun-walk.jpg" },
     { id: "guan-yu", ref: "assets/chibi/guan-yu.jpg", strip: "assets/chibi-strips/guan-yu-walk.jpg" },
     { id: "hu-sanniang", ref: "assets/chibi/hu-sanniang.jpg", strip: "assets/chibi-strips/hu-sanniang-walk.jpg" },
     { id: "lu-zhishen", ref: "assets/chibi/lu-zhishen.jpg", strip: "assets/chibi-strips/lu-zhishen-walk.jpg" },
   ], 140);
-  console.log(JSON.stringify({ combatStats, expandedStats, chibiStats }, null, 2));
+  console.log(JSON.stringify({ combatStats, expandedStats, cyberStats, chibiStats }, null, 2));
 }

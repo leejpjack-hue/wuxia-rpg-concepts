@@ -120,8 +120,14 @@ test("PROPERTY (Issue #179): Card Mode face-to-face orientation, 1.4s–4.8s Cin
     assert.equal(hSign * eSign, -1, `${hero.id} hero/enemy facing signs must oppose`);
   }
   assert.equal(facingSignFor("zhao-yun", "right"), -1, "zhao-yun flips to aim spear right toward rival");
-  for (const leftRival of ["bandit", "pugilist", "ashen-priest", "gate-shield", "halberdier"]) {
+  for (const leftRival of ["bandit", "gate-shield", "halberdier"]) {
     assert.equal(facingSignFor({ kind: leftRival }, "left"), 1, `${leftRival} faces left natively on enemy side`);
+  }
+  for (const cyberRival of [
+    "warden", "ashen-priest", "pugilist", "shadow-assassin", "skiff-archer",
+    "night-heron", "canglan-monk", "jade-sentinel", "meridian-acolyte", "sovereign",
+  ]) {
+    assert.equal(facingSignFor({ kind: cyberRival }, "left"), -1, `${cyberRival} faces right natively -> flips -1 to face left on enemy side`);
   }
 
   // 2. Cinema storyboards span 1.4s–6.4s with multi-angle camera cuts & phase-locked non-looping poses.
@@ -334,7 +340,7 @@ test("PROPERTY: 10 FPS (5 sprites / 0.5s) combat & chibi strip selectors + valle
   assert.equal(facingSignFor("hu-sanniang", "right"), 1, "Hu Sanniang naturally faces right -> no flip on left side!");
   assert.equal(facingSignFor("skiff-archer", "left"), -1, "Skiff Archer naturally faces right -> flip on right side to face left!");
   assert.equal(facingSignFor("archer", "left"), 1, "Pass Watcher Archer naturally faces left -> no flip on right side!");
-  assert.equal(facingSignFor("warden", "left"), 1, "Ashen Warden naturally faces left -> no flip on right side!");
+  assert.equal(facingSignFor("warden", "left"), -1, "Cyber Ashen Warden naturally faces right -> flips on right side to face left!");
   assert.equal(facingSignFor("guan-yu", "left", { strip: true }), -1, "Right-facing 5-frame strip flips on right side to face left!");
   assert.equal(facingSignFor("zhao-yun", "right", { strip: true }), 1, "Right-facing 5-frame strip keeps +1 on left side to face right!");
   // Encounter slot ids like "vanguard-0" must NEVER leak as 404 image filenames!
