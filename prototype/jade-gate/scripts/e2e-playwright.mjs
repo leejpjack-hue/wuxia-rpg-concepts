@@ -353,6 +353,33 @@ try {
   await page.evaluate(() => document.querySelector(".film-skip-btn:not([hidden])")?.click());
   await page.waitForTimeout(300);
 
+  // 5. Verify redesigned dark cyber-wuxia boss live in Card Mode (Zhao Yun vs. Cyber Ashen Sovereign)!
+  await page.evaluate(() => {
+    const s = window.__jadeSession;
+    if (s.mode !== "menu") s.menu();
+    s.start("zhao-yun", "quickplay", "jade-gate", { lead: "zhao-yun", followers: ["guan-yu", "hu-sanniang"] });
+    s.beginDuel(0);
+    const e = s.g.enemies[0];
+    e.id = "sovereign";
+    e.heroId = "sovereign";
+    e.kind = "sovereign";
+    e.name = "The Ashen Sovereign";
+    e.title = "Throne of the Blood Moon";
+    e.art = "sovereign-sprite";
+    e.hp = e.maxHp = 500;
+    s.g.p.hp = s.g.p.maxHp;
+    s.g.p.flow = 100;
+    s.bus.emit("card:changed", s.g);
+  });
+  await page.waitForTimeout(2600);
+  await page.screenshot({ path: resolve(OUT, "e2e-11-cyber-boss-duel.png") });
+  const cyberBossCheck = await page.evaluate(() => {
+    const entries = performance.getEntriesByType("resource").map((r) => r.name);
+    return {
+      sovereignStripLoaded: entries.some((n) => n.includes("sovereign-combat.jpg")),
+    };
+  });
+
   const postDuel = await page.evaluate(() => ({
     mode: window.__jadeSession?.mode,
     enemyHp: window.__jadeSession?.g?.enemies?.[0]?.hp,
@@ -367,11 +394,13 @@ try {
       httpErrors.length === 0 &&
       failedRequests.length === 0 &&
       newStripsCheck.qinLiangyuStripLoaded &&
-      newStripsCheck.nightHeronStripLoaded,
+      newStripsCheck.nightHeronStripLoaded &&
+      cyberBossCheck.sovereignStripLoaded,
     menuCheck,
     roamCheck,
     idleCanvasStats,
     newStripsCheck,
+    cyberBossCheck,
     cutsCaptured: {
       cutinMeta,
       lowAngleMeta,

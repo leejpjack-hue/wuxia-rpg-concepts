@@ -204,19 +204,19 @@ export const CHARACTER_FACING = Object.freeze({
   guard: "right",
   archer: "left",
   bandit: "left",
-  pugilist: "left",
-  "ashen-priest": "left",
+  pugilist: "right",
+  "ashen-priest": "right",
   "gate-shield": "left",
   halberdier: "left",
-  warden: "left",
+  warden: "right",
   "shadow-assassin": "right",
   "skiff-archer": "right",
   "night-heron": "right",
-  "canglan-monk": "left",
+  "canglan-monk": "right",
   "lu-bu-rival": "left",
-  "jade-sentinel": "left",
-  "meridian-acolyte": "left",
-  sovereign: "left",
+  "jade-sentinel": "right",
+  "meridian-acolyte": "right",
+  sovereign: "right",
   merchant: "left",
 });
 
@@ -620,15 +620,74 @@ export function assignStripPixelFrames(data, w, h, count = 5, cuts = null) {
       }
       for (let k = 0; k < tail; k++) frameOf[queue[k]] = bestF;
     } else {
-      // Two neighboring silhouettes physically touched -> split cleanly along valley cuts `vCuts`!
+      // Two or more neighboring silhouettes physically touched (e.g. a sword tip kissing a neighbor's boot).
+      // Run a multi-source geodesic BFS outward from each frame's torso/pelvis core STRICTLY through
+      // opaque pixels of this blob so overhanging overhead weapons, bows, staffs, and slash crescents
+      // stay 100% attached to their owning fighter instead of being guillotined by a straight vertical cut!
+      const cellW = w / count;
+      const seedHalfW = cellW * 0.16;
+      const seedMinY = Math.floor(h * 0.42);
+      const seedMaxY = Math.floor(h * 0.88);
+      const bfsQ = new Int32Array(tail);
+      let bHead = 0, bTail = 0;
+
       for (let k = 0; k < tail; k++) {
         const cur = queue[k];
         const x = cur % w;
-        let f = count - 1;
-        for (let j = 0; j < count; j++) {
-          if (x < vCuts[j + 1]) { f = j; break; }
+        const y = (cur / w) | 0;
+        if (y < seedMinY || y > seedMaxY) continue;
+        for (let f = 0; f < count; f++) {
+          if (Math.abs(x - anchorX[f]) <= seedHalfW) {
+            frameOf[cur] = f;
+            bfsQ[bTail++] = cur;
+            break;
+          }
         }
-        frameOf[cur] = f;
+      }
+
+      // Fallback if a narrow/airborne blob missed the central torso band
+      if (bTail === 0) {
+        for (let k = 0; k < tail; k++) {
+          const cur = queue[k];
+          const x = cur % w;
+          let f = count - 1;
+          for (let j = 0; j < count; j++) {
+            if (x < vCuts[j + 1]) { f = j; break; }
+          }
+          frameOf[cur] = f;
+        }
+      } else {
+        const postSlashX = count >= 5 ? vCuts[count - 1] : 0;
+        const overheadY = Math.floor(h * 0.28);
+        const canEnter = (ni, nx, ny, f) => {
+          if (labels[ni] !== lbl || frameOf[ni] !== -1) return false;
+          // Prevent Frame 5's recovery stance from marching left across the post-slash cut
+          // and stealing Frame 4's wide forward slash crescent, while still preserving any
+          // raised Frame 5 overhead weapon tips (`ny < 28%`)!
+          if (count >= 5 && f === count - 1 && nx < postSlashX && ny >= overheadY) return false;
+          return true;
+        };
+        while (bHead < bTail) {
+          const cur = bfsQ[bHead++];
+          const f = frameOf[cur];
+          const x = cur % w;
+          const y = (cur / w) | 0;
+          if (x > 0 && canEnter(cur - 1, x - 1, y, f)) { frameOf[cur - 1] = f; bfsQ[bTail++] = cur - 1; }
+          if (x + 1 < w && canEnter(cur + 1, x + 1, y, f)) { frameOf[cur + 1] = f; bfsQ[bTail++] = cur + 1; }
+          if (y > 0 && canEnter(cur - w, x, y - 1, f)) { frameOf[cur - w] = f; bfsQ[bTail++] = cur - w; }
+          if (y + 1 < h && canEnter(cur + w, x, y + 1, f)) { frameOf[cur + w] = f; bfsQ[bTail++] = cur + w; }
+        }
+        // Any remaining pixels blocked on both sides fall back to `vCuts`
+        for (let k = 0; k < tail; k++) {
+          const cur = queue[k];
+          if (frameOf[cur] !== -1) continue;
+          const x = cur % w;
+          let f = count - 1;
+          for (let j = 0; j < count; j++) {
+            if (x < vCuts[j + 1]) { f = j; break; }
+          }
+          frameOf[cur] = f;
+        }
       }
     }
   }
