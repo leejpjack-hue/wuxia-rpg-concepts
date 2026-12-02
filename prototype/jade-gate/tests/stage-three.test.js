@@ -52,7 +52,8 @@ test('Acts II and III use their own illustrated enemies, translated story and lo
     assert.notDeepEqual(first,middle);
   }
   assert.notDeepEqual(scoreStep('battle-bamboo',0),scoreStep('battle-canglan',0));
-  assert.equal(resolveMusicMode({current:'exploring',actId:'mount-canglan',boss:false}),'battle-canglan');
+  assert.equal(resolveMusicMode({current:'exploring',actId:'mount-canglan',boss:false}),'roam-canglan');
+  assert.equal(resolveMusicMode({current:'playing',actId:'mount-canglan',boss:false}),'battle-canglan');
   assert.equal(resolveMusicMode({current:'playing',actId:'mount-canglan',boss:true}),'boss-lubu');
   for (const hero of HEROES.filter(h => !h.hidden)) for (const key of ['canglan-arrival','lu-bu-rival-intro','lu-bu-rival-fall'])
     for (const line of dialogueFor(key,hero)) assert.notEqual(translate(line.text,'ja'),line.text);

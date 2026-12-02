@@ -1,32 +1,67 @@
 /**
  * Maps story and gameplay state transitions to procedural audio modes:
  * - select: menu, tea house waystation, arrival story dialogue
- * - battle: standard combat encounters
- * - boss: boss encounters and pre-boss confrontation dialogue
+ * - roam*: calm atmospheric wuxia exploration tracks while walking the pass
+ * - battle*: energetic Card Mode duel tracks per Act
+ * - enemy-*: dedicated 32-bar signature battle themes for each key round enemy
+ * - boss*: Act boss themes and pre-boss confrontation dialogue
  * - upgrade: between-encounter discipline/boon choices
  * - victory: quick-play victory or campaign boss resolution dialogue
  * - defeat: combat loss
  * - paused: combat pause
  */
+export const ROAM_MUSIC_MODES = Object.freeze({
+  "jade-gate": "roam",
+  "bamboo-crossing": "roam-bamboo",
+  "mount-canglan": "roam-canglan",
+  "meridian-citadel": "roam-citadel",
+  otherworld: "roam-otherworld",
+});
+
+export const ENEMY_MUSIC_MODES = Object.freeze({
+  // 5 Act Bosses
+  warden: "boss",
+  "night-heron": "boss-heron",
+  "lu-bu-rival": "boss-lubu",
+  sovereign: "boss-sovereign",
+  "zhao-min-rival": "boss-zhaomin",
+  // 7 Key Round Enemies
+  "ashen-priest": "enemy-ashen-priest",
+  pugilist: "enemy-pugilist",
+  "shadow-assassin": "enemy-shadow-assassin",
+  "skiff-archer": "enemy-skiff-archer",
+  "canglan-monk": "enemy-canglan-monk",
+  "jade-sentinel": "enemy-jade-sentinel",
+  "meridian-acolyte": "enemy-meridian-acolyte",
+});
+
 export function resolveMusicMode(event) {
   if (!event) return "select";
-  const { current, boss, dialogueKey, stage, actId } = event;
+  const { current, boss, dialogueKey, stage, actId, enemyKind, enemyId } = event;
   const bossMode =
     actId === "bamboo-crossing" ? "boss-heron"
     : actId === "mount-canglan" ? "boss-lubu"
     : actId === "meridian-citadel" ? "boss-sovereign"
     : actId === "otherworld" ? "boss-zhaomin"
     : "boss";
-  const sceneMode = boss
-    ? bossMode
-    : actId === "bamboo-crossing" ? "battle-bamboo"
+  const battleMode =
+    actId === "bamboo-crossing" ? "battle-bamboo"
     : actId === "mount-canglan" ? "battle-canglan"
     : actId === "meridian-citadel" ? "battle-citadel"
     : actId === "otherworld" ? "battle-otherworld"
     : "battle";
 
-  if (current === "playing" || current === "exploring") {
-    return sceneMode;
+  if (current === "exploring") {
+    return ROAM_MUSIC_MODES[actId] || "roam";
+  }
+
+  if (current === "playing") {
+    const enemyTheme =
+      (enemyKind && ENEMY_MUSIC_MODES[enemyKind]) ||
+      (enemyId && ENEMY_MUSIC_MODES[enemyId]) ||
+      null;
+    if (enemyTheme) return enemyTheme;
+    return boss ? bossMode : battleMode;
   }
 
   if (current === "dialogue") {

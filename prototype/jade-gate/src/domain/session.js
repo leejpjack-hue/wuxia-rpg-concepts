@@ -94,21 +94,26 @@ export class GameSession {
     this.roam?.clearInput();
     if (this.g) this.g.mode = next;
     const dialogueKey = this.dialogue?.key || null;
+    const activeEnemy = next === "playing" ? this.g?.enemies?.[0] || null : null;
+    const enemyKind = activeEnemy?.kind || null;
+    const enemyId = activeEnemy?.heroId || activeEnemy?.kind || activeEnemy?.id || null;
     const stage =
       dialogueKey ||
       (next === "playing"
-        ? this.encounter?.bossId
+        ? this.encounter?.bossId || activeEnemy?.boss
           ? "boss"
           : "battle"
         : next);
     this.bus.emit("state:changed", {
       ...event,
-      boss: !!this.encounter?.bossId,
+      boss: !!(this.encounter?.bossId || activeEnemy?.boss),
       dialogueKey,
       stage,
       runMode: this.g?.runMode || null,
       actId: this.g?.actId || null,
       encounterIndex: this.g?.encounterIndex ?? null,
+      enemyKind,
+      enemyId,
     });
   }
 

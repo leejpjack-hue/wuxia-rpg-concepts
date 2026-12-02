@@ -21,6 +21,7 @@ const ROOTS = Object.freeze({
   B:  { bass: NOTE.B1,  chord: NOTE.B2,  fifth: NOTE.Fs3, third: NOTE.D3,  arp: [NOTE.B3, NOTE.D4, NOTE.Fs4, NOTE.A4, NOTE.B4, NOTE.D5] },
   C:  { bass: NOTE.C2,  chord: NOTE.C3,  fifth: NOTE.G3,  third: NOTE.Eb3, arp: [NOTE.C4, NOTE.Eb4, NOTE.G4, NOTE.Bb4, NOTE.C5, NOTE.Eb5] },
   Cmaj:{ bass: NOTE.C2, chord: NOTE.C3,  fifth: NOTE.G3,  third: NOTE.E3,  arp: [NOTE.C4, NOTE.E4, NOTE.G4, NOTE.A4, NOTE.C5, NOTE.E5] },
+  Cs: { bass: NOTE.Cs3 / 2, chord: NOTE.Cs3, fifth: NOTE.Ab3, third: NOTE.E3, arp: [NOTE.Cs4, NOTE.E4, NOTE.Ab4, NOTE.B4, NOTE.Cs5, NOTE.E5] },
   D:  { bass: NOTE.D2,  chord: NOTE.D3,  fifth: NOTE.A3,  third: NOTE.F3,  arp: [NOTE.D4, NOTE.F4, NOTE.A4, NOTE.C5, NOTE.D5, NOTE.F5] },
   Dmaj:{ bass: NOTE.D2, chord: NOTE.D3,  fifth: NOTE.A3,  third: NOTE.Fs3, arp: [NOTE.D4, NOTE.Fs4, NOTE.A4, NOTE.B4, NOTE.D5, NOTE.Fs5] },
   Eb: { bass: NOTE.Eb2, chord: NOTE.Eb3, fifth: NOTE.Bb3, third: NOTE.G3,  arp: [NOTE.Eb4, NOTE.G4, NOTE.Bb4, NOTE.D5, NOTE.Eb5, NOTE.G5] },
@@ -501,6 +502,458 @@ const THEMES = Object.freeze({
       ],
     ],
   },
+
+  // -------------------------------------------------------------------------
+  // 5 Calm Atmospheric Roam Exploration Themes (distinct from Card Mode duels!)
+  // -------------------------------------------------------------------------
+
+  // 13. ACT I ROAM — Jade Gate Mountain Trail (D Dorian lyrical flute & guzheng, 104 BPM)
+  roam: {
+    bpm: 104,
+    stepsPerBar: 8,
+    style: "roam",
+    primaryLead: "flute",
+    counterLead: "erhu",
+    pluck: "guzheng",
+    progression: "D Cmaj G A D F Cmaj G Bb Cmaj D A F G A D D Cmaj F G Bb Cmaj A D G F Cmaj A Bb Cmaj D D".split(" "),
+    phrases: [
+      [
+        [n(0, "A4", 0.75, "C5"), n(3, "D5", 0.7), n(6, "E5", 0.65)],
+        [n(0, "D5", 0.65), n(2, "C5", 0.65), n(4, "A4", 0.8), n(7, "G4", 0.45)],
+        [n(0, "A4", 0.7), n(3, "G4", 0.6), n(5, "F4", 0.65), n(7, "G4", 0.45)],
+        [n(0, "A4", 1.25), n(6, "D5", 0.55)],
+      ],
+      [
+        [n(0, "D5", 0.7), n(2, "F5", 0.65), n(4, "E5", 0.75), n(6, "D5", 0.6)],
+        [n(0, "C5", 0.75), n(3, "A4", 0.65), n(5, "G4", 0.8)],
+        [n(0, "Bb4", 0.65), n(2, "C5", 0.6), n(4, "D5", 0.8), n(6, "C5", 0.55)],
+        [n(0, "A4", 1.35)],
+      ],
+      [
+        [n(1, "F5", 0.95, "E5"), n(5, "D5", 0.85)],
+        [n(0, "C5", 0.8), n(4, "G4", 0.85)],
+        [n(1, "A4", 0.85, "C5"), n(5, "D5", 0.85)],
+        [n(0, "E5", 1.2), n(5, "D5", 0.7)],
+      ],
+      [
+        [n(0, "F5", 0.65), n(2, "G5", 0.65), n(4, "A5", 0.85, "G5"), n(6, "F5", 0.6)],
+        [n(0, "E5", 0.7), n(3, "D5", 0.6), n(5, "C5", 0.75), n(7, "A4", 0.45)],
+        [n(0, "G4", 0.6), n(2, "A4", 0.6), n(4, "C5", 0.7), n(6, "E5", 0.6)],
+        [n(0, "D5", 1.55)],
+      ],
+    ],
+  },
+
+  // 14. ACT II ROAM — Whispering Bamboo Mist Walk (A minor nocturnal flute & water guzheng, 98 BPM)
+  "roam-bamboo": {
+    bpm: 98,
+    stepsPerBar: 8,
+    style: "roam",
+    primaryLead: "flute",
+    counterLead: "erhu",
+    pluck: "guzheng",
+    progression: "A G F E A Cmaj G E D E F G A E G A A F Cmaj G D E A G F Cmaj D E A G A A".split(" "),
+    phrases: [
+      [
+        [n(0, "E5", 0.85, "G5"), n(4, "D5", 0.7), n(6, "C5", 0.65)],
+        [n(0, "B4", 0.75), n(3, "A4", 0.7), n(6, "G4", 0.7)],
+        [n(0, "A4", 0.7), n(2, "C5", 0.65), n(4, "D5", 0.85, "C5"), n(7, "B4", 0.45)],
+        [n(0, "E5", 1.35)],
+      ],
+      [
+        [n(0, "C5", 0.7), n(2, "D5", 0.65), n(4, "E5", 0.85), n(6, "G5", 0.6)],
+        [n(0, "A5", 0.85, "G5"), n(4, "E5", 0.7), n(6, "D5", 0.6)],
+        [n(0, "C5", 0.65), n(3, "B4", 0.6), n(5, "A4", 0.8)],
+        [n(0, "G4", 0.7), n(3, "A4", 1.15)],
+      ],
+      [
+        [n(1, "G5", 0.95), n(5, "E5", 0.9)],
+        [n(0, "D5", 0.8), n(4, "C5", 0.85)],
+        [n(1, "B4", 0.9, "C5"), n(5, "E5", 0.85)],
+        [n(0, "A4", 1.35)],
+      ],
+      [
+        [n(0, "E5", 0.65), n(2, "G5", 0.65), n(4, "A5", 0.9), n(7, "G5", 0.45)],
+        [n(0, "E5", 0.7), n(3, "D5", 0.65), n(5, "C5", 0.75), n(7, "B4", 0.45)],
+        [n(0, "C5", 0.65), n(2, "D5", 0.6), n(4, "E5", 0.75), n(6, "B4", 0.6)],
+        [n(0, "A4", 1.55)],
+      ],
+    ],
+  },
+
+  // 15. ACT III ROAM — Mount Canglan Cloud Ascent (G minor wind-swept stone road, 108 BPM)
+  "roam-canglan": {
+    bpm: 108,
+    stepsPerBar: 8,
+    style: "roam",
+    primaryLead: "erhu",
+    counterLead: "flute",
+    pluck: "guzheng",
+    progression: "G F Eb D G Bb C D Eb F G D C Bb A D G Bb F C Eb D G F C Bb Eb F G D G G".split(" "),
+    phrases: [
+      [
+        [n(0, "G4", 0.7), n(2, "Bb4", 0.65), n(4, "D5", 0.85, "C5"), n(7, "Bb4", 0.45)],
+        [n(0, "A4", 0.75), n(3, "G4", 0.65), n(5, "F4", 0.75)],
+        [n(0, "G4", 0.65), n(2, "A4", 0.6), n(4, "Bb4", 0.75), n(6, "C5", 0.6)],
+        [n(0, "D5", 1.3)],
+      ],
+      [
+        [n(0, "D5", 0.7), n(2, "F5", 0.65), n(4, "G5", 0.85), n(6, "F5", 0.55)],
+        [n(0, "Eb5", 0.75), n(3, "D5", 0.6), n(5, "C5", 0.75)],
+        [n(0, "Bb4", 0.65), n(2, "C5", 0.6), n(4, "D5", 0.75), n(6, "A4", 0.6)],
+        [n(0, "G4", 1.4)],
+      ],
+      [
+        [n(1, "G5", 0.95, "F5"), n(5, "D5", 0.85)],
+        [n(0, "C5", 0.8), n(4, "Bb4", 0.85)],
+        [n(1, "Eb5", 0.9), n(5, "D5", 0.85)],
+        [n(0, "A4", 1.25), n(6, "D5", 0.6)],
+      ],
+      [
+        [n(0, "G5", 0.65), n(2, "F5", 0.6), n(4, "Eb5", 0.75), n(6, "D5", 0.6)],
+        [n(0, "C5", 0.7), n(3, "D5", 0.65), n(5, "F5", 0.75)],
+        [n(0, "Eb5", 0.6), n(2, "D5", 0.6), n(4, "C5", 0.7), n(6, "A4", 0.6)],
+        [n(0, "G4", 1.55)],
+      ],
+    ],
+  },
+
+  // 16. ACT IV ROAM — Meridian Citadel Moonlit Corridor (C minor brooding imperial walk, 106 BPM)
+  "roam-citadel": {
+    bpm: 106,
+    stepsPerBar: 8,
+    style: "roam",
+    primaryLead: "erhu",
+    counterLead: "flute",
+    pluck: "guzheng",
+    progression: "C Bb Ab G C Eb F G Ab Bb C G F Eb D G C Ab Bb Eb F G Ab G C Bb Ab F G C C C".split(" "),
+    phrases: [
+      [
+        [n(0, "G4", 0.75), n(2, "C5", 0.7), n(4, "Eb5", 0.85, "D5"), n(7, "C5", 0.45)],
+        [n(0, "Bb4", 0.75), n(3, "Ab4", 0.65), n(5, "G4", 0.8)],
+        [n(0, "Ab4", 0.7), n(2, "Bb4", 0.65), n(4, "C5", 0.8), n(6, "D5", 0.6)],
+        [n(0, "G4", 1.35)],
+      ],
+      [
+        [n(0, "Eb5", 0.75), n(2, "F5", 0.65), n(4, "G5", 0.85), n(6, "F5", 0.55)],
+        [n(0, "Eb5", 0.75), n(3, "D5", 0.65), n(5, "C5", 0.75)],
+        [n(0, "Bb4", 0.65), n(2, "C5", 0.6), n(4, "Ab4", 0.75), n(6, "G4", 0.65)],
+        [n(0, "C5", 1.4)],
+      ],
+      [
+        [n(1, "Ab5", 0.95, "G5"), n(5, "Eb5", 0.85)],
+        [n(0, "F5", 0.8), n(4, "D5", 0.85)],
+        [n(1, "Eb5", 0.9), n(5, "C5", 0.85)],
+        [n(0, "G4", 1.3)],
+      ],
+      [
+        [n(0, "C5", 0.65), n(2, "Eb5", 0.65), n(4, "G5", 0.85, "Ab5"), n(6, "G5", 0.6)],
+        [n(0, "F5", 0.7), n(3, "Eb5", 0.65), n(5, "D5", 0.75)],
+        [n(0, "Eb5", 0.6), n(2, "D5", 0.6), n(4, "C5", 0.7), n(6, "Bb4", 0.6)],
+        [n(0, "C5", 1.55)],
+      ],
+    ],
+  },
+
+  // 17. ACT V ROAM — Otherworld Cloud Causeway (B minor dreamy lantern-lit courtyard, 102 BPM)
+  "roam-otherworld": {
+    bpm: 102,
+    stepsPerBar: 8,
+    style: "roam",
+    primaryLead: "flute",
+    counterLead: "erhu",
+    pluck: "guzheng",
+    progression: "B A G Fs B Dmaj E Fs G A B Fs E Dmaj A Fs B G Dmaj A E Fs G A B A G Fs B Fs B B".split(" "),
+    phrases: [
+      [
+        [n(0, "Fs5", 0.8, "E5"), n(3, "D5", 0.7), n(6, "B4", 0.7)],
+        [n(0, "A4", 0.75), n(3, "B4", 0.65), n(5, "D5", 0.8)],
+        [n(0, "E5", 0.7), n(2, "Fs5", 0.65), n(4, "G5", 0.85, "Fs5"), n(7, "E5", 0.45)],
+        [n(0, "Fs5", 1.35)],
+      ],
+      [
+        [n(0, "D5", 0.7), n(2, "E5", 0.65), n(4, "Fs5", 0.85), n(6, "A5", 0.6)],
+        [n(0, "B5", 0.85, "A5"), n(4, "Fs5", 0.7), n(6, "E5", 0.6)],
+        [n(0, "D5", 0.65), n(3, "B4", 0.65), n(5, "A4", 0.8)],
+        [n(0, "B4", 1.4)],
+      ],
+      [
+        [n(1, "A5", 0.95, "G5"), n(5, "Fs5", 0.85)],
+        [n(0, "E5", 0.8), n(4, "D5", 0.85)],
+        [n(1, "Fs5", 0.9), n(5, "E5", 0.85)],
+        [n(0, "B4", 1.35)],
+      ],
+      [
+        [n(0, "B4", 0.65), n(2, "D5", 0.65), n(4, "Fs5", 0.85), n(6, "A5", 0.6)],
+        [n(0, "G5", 0.7), n(3, "Fs5", 0.65), n(5, "E5", 0.75)],
+        [n(0, "D5", 0.6), n(2, "E5", 0.6), n(4, "Fs5", 0.75), n(6, "A4", 0.6)],
+        [n(0, "B4", 1.55)],
+      ],
+    ],
+  },
+
+  // -------------------------------------------------------------------------
+  // 7 Dedicated Key-Enemy Signature Card Mode Battle Themes
+  // -------------------------------------------------------------------------
+
+  // 18. KEY ENEMY — Ashen Priest (F# minor eerie occult temple bells, drone & hypnotic erhu, 132 BPM)
+  "enemy-ashen-priest": {
+    bpm: 132,
+    stepsPerBar: 16,
+    style: "occult-chant",
+    primaryLead: "erhu",
+    counterLead: "flute",
+    pluck: "pipa",
+    progression: "Fs Fs G Fs Fs Dmaj E Fs B A G Fs E Dmaj Cs Fs Fs G A Fs B G E Fs Dmaj E G Fs E Cs Fs Fs".split(" "),
+    phrases: [
+      [
+        [n(0, "Fs5", 0.45, "G5"), n(6, "Fs5", 0.35), n(10, "E5", 0.38), n(14, "Cs5", 0.28)],
+        [n(0, "D5", 0.42), n(6, "Cs5", 0.35), n(10, "B4", 0.45)],
+        [n(0, "Cs5", 0.38), n(4, "E5", 0.36), n(8, "G5", 0.48, "Fs5"), n(14, "E5", 0.25)],
+        [n(0, "Fs5", 0.78), n(12, "Cs5", 0.35)],
+      ],
+      [
+        [n(0, "A5", 0.38), n(4, "G5", 0.32), n(8, "Fs5", 0.42), n(12, "E5", 0.35)],
+        [n(0, "Fs5", 0.36), n(4, "G5", 0.34), n(8, "A5", 0.46), n(14, "G5", 0.26)],
+        [n(0, "Fs5", 0.36), n(4, "E5", 0.34), n(8, "D5", 0.4), n(12, "Cs5", 0.36)],
+        [n(0, "Fs5", 0.72)],
+      ],
+      [
+        [n(0, "G5", 0.72, "Fs5"), n(8, "Cs5", 0.68)],
+        [n(0, "D5", 0.65), n(8, "E5", 0.65, "Fs5")],
+        [n(0, "A5", 0.62), n(8, "G5", 0.62)],
+        [n(0, "Fs5", 0.85)],
+      ],
+      [
+        [n(0, "Fs5", 0.28), n(3, "G5", 0.28), n(6, "A5", 0.34), n(10, "G5", 0.3), n(13, "Fs5", 0.3)],
+        [n(0, "E5", 0.32), n(4, "Fs5", 0.32), n(8, "G5", 0.42), n(12, "E5", 0.32)],
+        [n(0, "D5", 0.32), n(4, "E5", 0.32), n(8, "Fs5", 0.38), n(12, "Cs5", 0.32)],
+        [n(0, "Fs5", 0.78)],
+      ],
+    ],
+  },
+
+  // 19. KEY ENEMY — Iron Pugilist (D minor fast percussive bionic street-brawler, 152 BPM)
+  "enemy-pugilist": {
+    bpm: 152,
+    stepsPerBar: 16,
+    style: "brawler-groove",
+    primaryLead: "lead",
+    counterLead: "erhu",
+    pluck: "pipa",
+    progression: "D D F G D Bb Cmaj A D F G Bb Cmaj A G D D Cmaj Bb A D F G A Bb Cmaj D A F G D D".split(" "),
+    phrases: [
+      [
+        [n(0, "D5", 0.24), n(3, "F5", 0.22), n(6, "D5", 0.22), n(8, "G5", 0.3), n(12, "F5", 0.24), n(14, "D5", 0.22)],
+        [n(0, "C5", 0.26), n(4, "D5", 0.28), n(8, "A4", 0.34), n(12, "C5", 0.28)],
+        [n(0, "F5", 0.26), n(4, "G5", 0.26), n(8, "A5", 0.36), n(12, "G5", 0.26)],
+        [n(0, "D5", 0.52), n(10, "C5", 0.24), n(12, "A4", 0.28)],
+      ],
+      [
+        [n(0, "A5", 0.26), n(3, "G5", 0.22), n(6, "F5", 0.24), n(10, "G5", 0.28), n(14, "A5", 0.22)],
+        [n(0, "Bb5", 0.32), n(6, "A5", 0.26), n(10, "G5", 0.28), n(14, "F5", 0.22)],
+        [n(0, "E5", 0.26), n(4, "F5", 0.26), n(8, "G5", 0.32), n(12, "E5", 0.28)],
+        [n(0, "D5", 0.6)],
+      ],
+      [
+        [n(0, "D5", 0.62, "F5"), n(8, "A4", 0.62)],
+        [n(0, "Bb4", 0.58), n(8, "C5", 0.58)],
+        [n(0, "D5", 0.55), n(6, "F5", 0.55), n(12, "G5", 0.45)],
+        [n(0, "A5", 0.72)],
+      ],
+      [
+        [n(0, "D5", 0.22), n(2, "F5", 0.22), n(4, "G5", 0.24), n(8, "Bb5", 0.34), n(12, "A5", 0.26)],
+        [n(0, "G5", 0.24), n(4, "F5", 0.24), n(8, "E5", 0.3), n(12, "G5", 0.28)],
+        [n(0, "A5", 0.26), n(4, "G5", 0.24), n(8, "F5", 0.28), n(12, "C5", 0.26)],
+        [n(0, "D5", 0.72)],
+      ],
+    ],
+  },
+
+  // 20. KEY ENEMY — Shadow Assassin (B minor high-tempo stealthy pipa flurry & razor flute, 156 BPM)
+  "enemy-shadow-assassin": {
+    bpm: 156,
+    stepsPerBar: 16,
+    style: "assassin-flurry",
+    primaryLead: "flute",
+    counterLead: "erhu",
+    pluck: "pipa",
+    progression: "B B Cmaj B B G Fs B E Fs G A B Cmaj Fs B B G E Fs B A G Fs E G Fs B Cmaj A Fs B".split(" "),
+    phrases: [
+      [
+        [n(0, "B5", 0.2), n(2, "C6", 0.2), n(4, "B5", 0.22), n(6, "G5", 0.22), n(8, "Fs5", 0.28), n(12, "B4", 0.26)],
+        [n(0, "D5", 0.24), n(4, "E5", 0.24), n(8, "Fs5", 0.32), n(12, "G5", 0.26)],
+        [n(0, "A5", 0.24), n(3, "G5", 0.22), n(6, "Fs5", 0.24), n(10, "E5", 0.26), n(13, "D5", 0.24)],
+        [n(0, "B4", 0.48), n(10, "Fs5", 0.26), n(14, "B5", 0.22)],
+      ],
+      [
+        [n(0, "Fs5", 0.24), n(3, "G5", 0.22), n(6, "A5", 0.26), n(10, "B5", 0.32), n(14, "G5", 0.22)],
+        [n(0, "Fs5", 0.24), n(4, "E5", 0.24), n(8, "D5", 0.28), n(12, "Cs5", 0.28)],
+        [n(0, "D5", 0.24), n(4, "Fs5", 0.24), n(8, "B5", 0.34), n(12, "A5", 0.26)],
+        [n(0, "Fs5", 0.58)],
+      ],
+      [
+        [n(0, "B5", 0.58, "C6"), n(8, "Fs5", 0.58)],
+        [n(0, "G5", 0.55), n(8, "E5", 0.55)],
+        [n(0, "D5", 0.52), n(6, "E5", 0.52), n(12, "Fs5", 0.45)],
+        [n(0, "B5", 0.72)],
+      ],
+      [
+        [n(0, "B5", 0.2), n(2, "A5", 0.2), n(4, "G5", 0.22), n(6, "Fs5", 0.22), n(8, "B5", 0.32), n(12, "C6", 0.28)],
+        [n(0, "B5", 0.24), n(4, "G5", 0.24), n(8, "Fs5", 0.28), n(12, "E5", 0.26)],
+        [n(0, "G5", 0.24), n(4, "Fs5", 0.24), n(8, "D5", 0.28), n(12, "Fs5", 0.26)],
+        [n(0, "B5", 0.7)],
+      ],
+    ],
+  },
+
+  // 21. KEY ENEMY — Skiff Archer (G minor misty-river arpeggiated guzheng & crisp bamboo flute, 140 BPM)
+  "enemy-skiff-archer": {
+    bpm: 140,
+    stepsPerBar: 16,
+    style: "river-volley",
+    primaryLead: "flute",
+    counterLead: "guzheng",
+    pluck: "guzheng",
+    progression: "G Bb C D G F Eb D C D Eb F G F D G G Eb F Bb C D G F Eb C D F G F D G".split(" "),
+    phrases: [
+      [
+        [n(0, "G5", 0.28), n(4, "F5", 0.26), n(6, "D5", 0.28), n(10, "C5", 0.28), n(12, "Bb4", 0.3)],
+        [n(0, "C5", 0.3), n(4, "D5", 0.32), n(8, "F5", 0.4, "G5"), n(14, "F5", 0.24)],
+        [n(0, "Eb5", 0.3), n(4, "D5", 0.28), n(8, "C5", 0.32), n(12, "Bb4", 0.3)],
+        [n(0, "D5", 0.58), n(10, "G4", 0.34)],
+      ],
+      [
+        [n(0, "Bb4", 0.28), n(4, "C5", 0.28), n(8, "D5", 0.35), n(12, "G5", 0.35)],
+        [n(0, "F5", 0.3), n(4, "Eb5", 0.28), n(8, "D5", 0.34), n(12, "C5", 0.3)],
+        [n(0, "Bb4", 0.28), n(4, "D5", 0.3), n(8, "F5", 0.38), n(12, "D5", 0.3)],
+        [n(0, "G5", 0.65)],
+      ],
+      [
+        [n(0, "D5", 0.65, "F5"), n(8, "C5", 0.62)],
+        [n(0, "Bb4", 0.6), n(8, "G4", 0.6)],
+        [n(0, "C5", 0.55), n(6, "D5", 0.55), n(12, "F5", 0.48)],
+        [n(0, "G5", 0.8)],
+      ],
+      [
+        [n(0, "G5", 0.26), n(3, "F5", 0.24), n(6, "G5", 0.28), n(10, "Bb5", 0.36), n(14, "G5", 0.24)],
+        [n(0, "F5", 0.28), n(4, "Eb5", 0.26), n(8, "D5", 0.32), n(12, "F5", 0.3)],
+        [n(0, "Eb5", 0.28), n(4, "D5", 0.26), n(8, "C5", 0.32), n(12, "D5", 0.3)],
+        [n(0, "G5", 0.74)],
+      ],
+    ],
+  },
+
+  // 22. KEY ENEMY — Canglan Iron Monk (D minor thunderous bronze temple bell & war-drum march, 136 BPM)
+  "enemy-canglan-monk": {
+    bpm: 136,
+    stepsPerBar: 16,
+    style: "temple-march",
+    primaryLead: "erhu",
+    counterLead: "lead",
+    pluck: "pipa",
+    progression: "D D Cmaj D D G F A Bb A G F E F A D D F Cmaj G Bb G A D F Cmaj G Bb A G D D".split(" "),
+    phrases: [
+      [
+        [n(0, "A4", 0.42), n(4, "D5", 0.4), n(8, "F5", 0.48), n(12, "E5", 0.34)],
+        [n(0, "D5", 0.4), n(4, "C5", 0.34), n(8, "A4", 0.48), n(14, "C5", 0.26)],
+        [n(0, "G4", 0.38), n(4, "A4", 0.38), n(8, "Bb4", 0.46), n(12, "D5", 0.36)],
+        [n(0, "A4", 0.65), n(12, "D5", 0.38)],
+      ],
+      [
+        [n(0, "F5", 0.38), n(4, "E5", 0.32), n(8, "D5", 0.4), n(12, "F5", 0.36)],
+        [n(0, "G5", 0.42), n(6, "F5", 0.32), n(10, "E5", 0.34), n(14, "D5", 0.26)],
+        [n(0, "C5", 0.36), n(4, "D5", 0.36), n(8, "F5", 0.44), n(12, "E5", 0.34)],
+        [n(0, "D5", 0.72)],
+      ],
+      [
+        [n(0, "A4", 0.72, "D5"), n(8, "C5", 0.68)],
+        [n(0, "Bb4", 0.68), n(8, "G4", 0.68)],
+        [n(0, "A4", 0.62), n(6, "C5", 0.58), n(12, "E5", 0.5)],
+        [n(0, "D5", 0.85)],
+      ],
+      [
+        [n(0, "D5", 0.3), n(4, "E5", 0.3), n(8, "F5", 0.42), n(12, "A5", 0.38)],
+        [n(0, "G5", 0.32), n(4, "F5", 0.3), n(8, "E5", 0.36), n(12, "D5", 0.32)],
+        [n(0, "Bb4", 0.32), n(4, "D5", 0.32), n(8, "C5", 0.36), n(12, "A4", 0.34)],
+        [n(0, "D5", 0.78)],
+      ],
+    ],
+  },
+
+  // 23. KEY ENEMY — Jade Sentinel (C minor disciplined imperial iron cadence & soaring erhu, 146 BPM)
+  "enemy-jade-sentinel": {
+    bpm: 146,
+    stepsPerBar: 16,
+    style: "imperial-guard",
+    primaryLead: "erhu",
+    counterLead: "lead",
+    pluck: "pipa",
+    progression: "C G C Eb F C G Bb Ab G F Eb D G C C C Eb G Ab Bb G F C Eb F G Ab G F C C".split(" "),
+    phrases: [
+      [
+        [n(0, "G4", 0.32), n(4, "C5", 0.34), n(8, "D5", 0.34), n(12, "Eb5", 0.38)],
+        [n(0, "F5", 0.36), n(4, "Eb5", 0.3), n(8, "C5", 0.38), n(12, "G4", 0.34)],
+        [n(0, "Ab4", 0.34), n(4, "C5", 0.34), n(8, "Eb5", 0.42), n(12, "D5", 0.34)],
+        [n(0, "G5", 0.62), n(12, "C5", 0.34)],
+      ],
+      [
+        [n(0, "C5", 0.3), n(4, "D5", 0.3), n(8, "Eb5", 0.38), n(12, "G5", 0.38)],
+        [n(0, "Ab5", 0.36), n(4, "G5", 0.3), n(8, "F5", 0.36), n(12, "Eb5", 0.32)],
+        [n(0, "D5", 0.32), n(4, "Eb5", 0.32), n(8, "F5", 0.38), n(12, "G5", 0.34)],
+        [n(0, "C5", 0.7)],
+      ],
+      [
+        [n(0, "G5", 0.65, "Ab5"), n(8, "F5", 0.62)],
+        [n(0, "Eb5", 0.6), n(8, "D5", 0.6)],
+        [n(0, "C5", 0.56), n(6, "Eb5", 0.56), n(12, "G5", 0.48)],
+        [n(0, "C6", 0.8)],
+      ],
+      [
+        [n(0, "G5", 0.28), n(4, "C6", 0.34), n(8, "Bb5", 0.32), n(12, "Ab5", 0.32)],
+        [n(0, "G5", 0.3), n(4, "F5", 0.28), n(8, "Eb5", 0.34), n(12, "G5", 0.32)],
+        [n(0, "F5", 0.3), n(4, "Eb5", 0.28), n(8, "D5", 0.34), n(12, "G4", 0.32)],
+        [n(0, "C5", 0.76)],
+      ],
+    ],
+  },
+
+  // 24. KEY ENEMY — Meridian Acolyte (E minor / Bb qi-vortex arpeggios, ethereal pad & flute, 144 BPM)
+  "enemy-meridian-acolyte": {
+    bpm: 144,
+    stepsPerBar: 16,
+    style: "qi-vortex",
+    primaryLead: "flute",
+    counterLead: "lead",
+    pluck: "guzheng",
+    progression: "E Bb A E G Bb B E Cmaj Bb A G E Bb B E E G Bb Cmaj A G F E Bb A G E Cmaj B E E".split(" "),
+    phrases: [
+      [
+        [n(0, "E5", 0.3), n(3, "Bb5", 0.32), n(6, "A5", 0.28), n(10, "G5", 0.32), n(13, "E5", 0.28)],
+        [n(0, "G5", 0.32), n(4, "A5", 0.32), n(8, "Bb5", 0.42, "B5"), n(14, "A5", 0.24)],
+        [n(0, "G5", 0.3), n(4, "E5", 0.3), n(8, "D5", 0.34), n(12, "Bb4", 0.34)],
+        [n(0, "B4", 0.56), n(10, "E5", 0.36)],
+      ],
+      [
+        [n(0, "B5", 0.3), n(4, "Bb5", 0.28), n(8, "G5", 0.36), n(12, "E5", 0.32)],
+        [n(0, "G5", 0.3), n(4, "Bb5", 0.32), n(8, "C6", 0.4), n(12, "B5", 0.3)],
+        [n(0, "A5", 0.3), n(4, "G5", 0.28), n(8, "F5", 0.34), n(12, "E5", 0.3)],
+        [n(0, "Bb5", 0.64)],
+      ],
+      [
+        [n(0, "Bb5", 0.65, "A5"), n(8, "E5", 0.62)],
+        [n(0, "G5", 0.6), n(8, "F5", 0.6)],
+        [n(0, "E5", 0.56), n(6, "G5", 0.56), n(12, "Bb5", 0.48)],
+        [n(0, "B5", 0.8)],
+      ],
+      [
+        [n(0, "E5", 0.26), n(3, "G5", 0.26), n(6, "Bb5", 0.32), n(10, "B5", 0.36), n(14, "G5", 0.24)],
+        [n(0, "A5", 0.28), n(4, "Bb5", 0.28), n(8, "C6", 0.38), n(12, "A5", 0.28)],
+        [n(0, "G5", 0.28), n(4, "F5", 0.28), n(8, "E5", 0.34), n(12, "B4", 0.3)],
+        [n(0, "E5", 0.76)],
+      ],
+    ],
+  },
 });
 
 export const MUSIC_MODES = Object.freeze(Object.keys(THEMES));
@@ -511,11 +964,16 @@ export function musicTempoFor(mode) {
   return THEMES[key]?.bpm ?? 120;
 }
 
-export function musicStepCount(mode) {
+/** Return canonical steps-per-bar (8 for serene/roam, 16 for combat/enemy/boss). */
+export function musicStepsPerBar(mode) {
   const key = mode === "waystation" ? "select" : mode;
   const theme = THEMES[key];
-  if (theme) return MUSIC_BARS * theme.stepsPerBar;
-  return MUSIC_BARS * (mode.startsWith("battle") || mode.startsWith("boss") ? 16 : 8);
+  if (theme) return theme.stepsPerBar;
+  return mode.startsWith("battle") || mode.startsWith("boss") || mode.startsWith("enemy-") ? 16 : 8;
+}
+
+export function musicStepCount(mode) {
+  return MUSIC_BARS * musicStepsPerBar(mode);
 }
 
 export function scoreStep(mode, step) {
@@ -534,8 +992,9 @@ export function scoreStep(mode, step) {
   const isSecondHalf = sectionBar >= 4;
   const rootKey = progression[bar];
   const root = ROOTS[rootKey] || ROOTS.E;
-  const calm = style === "ballad" || style === "meditation";
+  const calm = style === "ballad" || style === "meditation" || style === "roam";
   const boss = key.startsWith("boss");
+  const keyEnemy = key.startsWith("enemy-");
   const bridge = section === 2;
   const climax = section === 3;
   const events = [];
@@ -549,36 +1008,61 @@ export function scoreStep(mode, step) {
     // Section landmarks: bronze Luo Gong / Crash / Temple Bell
     if (bar === 0 || (sectionBar === 0 && section > 0)) {
       if (calm) {
-        add("bell", root.chord * 2, 3.2, 0.36);
-      } else if (style === "war-march" || style === "imperial" || style === "imperial-boss") {
-        add("gong", 0, 1.9, boss ? 0.65 : 0.48, { pitch: boss ? 0.92 : 1.05 });
-        if (section === 2 || section === 0) add("bell", root.chord * 2, 2.8, 0.34);
+        add("bell", root.chord * 2, 3.2, style === "roam" ? 0.30 : 0.36);
+      } else if (
+        style === "war-march" ||
+        style === "temple-march" ||
+        style === "imperial" ||
+        style === "imperial-guard" ||
+        style === "imperial-boss"
+      ) {
+        add("gong", 0, 1.9, boss ? 0.65 : 0.52, { pitch: boss ? 0.92 : 1.02 });
+        if (section === 2 || section === 0) add("bell", root.chord * 2, 2.8, 0.38);
+      } else if (style === "occult-chant") {
+        add("bell", root.chord * 1.5, 3.4, 0.44);
+        add("gong", 0, 2.0, 0.42, { pitch: 0.86 });
       } else {
-        add(boss ? "gong" : "crash", 0, 1.4, boss ? 0.58 : 0.42);
+        add(boss || keyEnemy ? "gong" : "crash", 0, 1.4, boss ? 0.58 : 0.44);
       }
-    } else if (style === "war-march" && phraseBar === 0) {
-      add("bell", root.chord * 2, 2.2, 0.26);
+    } else if (
+      (style === "war-march" && phraseBar === 0) ||
+      ((style === "occult-chant" || style === "temple-march") && bar % 2 === 0) ||
+      (style === "imperial-guard" && phraseBar === 0)
+    ) {
+      add("bell", root.chord * 2, 2.4, style === "occult-chant" ? 0.34 : 0.28);
     }
 
-    // Primary chord event (soft acoustic harmony on calm/bridge; punchy rock chord in battle)
-    const softChord = calm || bridge || style === "river-wuxia" || style === "steppe-wuxia";
+    // Primary chord event (soft acoustic harmony on calm/roam/bridge/occult; punchy rock chord in battle)
+    const softChord =
+      calm ||
+      bridge ||
+      style === "river-wuxia" ||
+      style === "river-volley" ||
+      style === "steppe-wuxia" ||
+      style === "occult-chant" ||
+      style === "qi-vortex";
     add("chord", root.chord, softChord ? 1.5 : 0.64, softChord ? 0.34 : (climax ? 0.56 : 0.48), {
       soft: softChord,
     });
 
-    // Warm atmospheric string/qi pad swells every 2 bars (adds cinematic depth!)
-    if (bar % 2 === 0) {
-      add("pad", root.chord * 2, calm ? 4.4 : 2.6, calm ? 0.34 : (bridge ? 0.36 : 0.24));
+    // Warm atmospheric string/qi pad swells every 2 bars (or every bar for occult/qi-vortex!)
+    if (bar % 2 === 0 || style === "occult-chant" || style === "qi-vortex") {
+      add(
+        "pad",
+        root.chord * 2,
+        calm ? 4.4 : (style === "occult-chant" || style === "qi-vortex" ? 3.2 : 2.6),
+        calm ? 0.34 : (bridge || style === "occult-chant" || style === "qi-vortex" ? 0.36 : 0.24),
+      );
     }
   }
 
-  // Rhythmic palm-muted guitar push on battle/boss grooves (not during calm or quiet bridge!)
-  if (!calm && !bridge) {
+  // Rhythmic palm-muted guitar push on battle/boss/brawler grooves (not during calm or quiet bridge!)
+  if (!calm && !bridge && style !== "occult-chant") {
     if (sub === beatSize * 2) {
       const turn = sectionBar === 7 ? ROOTS[progression[(bar + 1) % MUSIC_BARS]] : root;
       add("chord", turn.chord, 0.26, 0.38, { mute: true });
     }
-    if ((boss || climax) && (sub === 6 || sub === 14)) {
+    if ((boss || climax || style === "brawler-groove") && (sub === 6 || sub === 14)) {
       add("chord", root.chord, 0.16, 0.30, { mute: true });
     }
   }
@@ -594,39 +1078,45 @@ export function scoreStep(mode, step) {
       : [0, 1, 2, 4, 2, 3, 5, 4];
     const shouldPluck = style === "meditation"
       ? (sub === 0 || sub === 2 || sub === 4 || sub === 6 || (section === 3 && sub === 7))
-      : (sub === 0 || sub === 1 || sub === 2 || sub === 4 || sub === 5 || (isSecondHalf && sub === 6));
+      : style === "roam"
+        ? (sub === 0 || sub === 2 || sub === 3 || sub === 5 || (isSecondHalf && sub === 7))
+        : (sub === 0 || sub === 1 || sub === 2 || sub === 4 || sub === 5 || (isSecondHalf && sub === 6));
     if (shouldPluck) {
       const noteIdx = pattern[sub % pattern.length];
-      add("guzheng", arp[noteIdx], sub === 0 ? 1.55 : 0.95, sub === 0 ? 0.42 : 0.29, {
+      add("guzheng", arp[noteIdx], sub === 0 ? 1.55 : 0.95, sub === 0 ? 0.40 : 0.27, {
         bend: sub === 4 && phraseBar === 2 ? 60 : 0,
       });
     }
-    // Gentle Pipa harmonic sparkles in Section B & D of ballad/meditation
+    // Gentle Pipa harmonic sparkles in Section B & D of ballad/meditation/roam
     if ((section === 1 || section === 3) && (sub === 3 || sub === 7)) {
-      add("pipa", arp[(sub + phraseBar) % arp.length], 0.32, 0.24);
+      add("pipa", arp[(sub + phraseBar) % arp.length], 0.32, 0.22);
     }
   } else {
     // Active Wuxia Combat Ostinato: Zither cascades or Pipa gallops!
     const isZitherTrack = pluck === "guzheng";
     if (isZitherTrack) {
-      // Flowing river / zither-assassin / steppe arpeggio runs
-      const stepMask = (boss || climax)
+      // Flowing river / zither-assassin / steppe / qi-vortex arpeggio runs
+      const stepMask = (boss || climax || style === "qi-vortex" || style === "river-volley")
         ? (sub % 2 === 0 || sub === 11 || sub === 15)
         : (sub % 4 === 0 || sub === 6 || sub === 10 || sub === 14);
       if (stepMask) {
         const idx = (sub / 2 + phraseBar + (isSecondHalf ? 2 : 0)) | 0;
         add("guzheng", arp[Math.abs(idx) % arp.length], bridge ? 0.85 : 0.46, bridge ? 0.34 : 0.31, {
-          bend: sub === 10 && boss ? 90 : 0,
+          bend: sub === 10 && (boss || style === "qi-vortex") ? 90 : 0,
         });
       }
     } else {
       // Crisp percussive Pipa martial ostinato (syncopated 16th-note flurries!)
       const pipaHit = bridge
         ? (sub === 0 || sub === 6 || sub === 12)
-        : (sub === 0 || sub === 3 || sub === 6 || sub === 8 || sub === 10 || sub === 14 || (climax && sub === 15));
+        : style === "assassin-flurry"
+          ? (sub % 2 === 0 || sub === 3 || sub === 11 || sub === 15)
+          : (sub === 0 || sub === 3 || sub === 6 || sub === 8 || sub === 10 || sub === 14 || (climax && sub === 15));
       if (pipaHit) {
         const idx = (sub + sectionBar) % arp.length;
-        add("pipa", arp[idx], 0.2, bridge ? 0.24 : 0.31, { tremolo: boss && sub === 14 });
+        add("pipa", arp[idx], 0.2, bridge ? 0.24 : 0.31, {
+          tremolo: (boss || style === "assassin-flurry") && (sub === 14 || sub === 6),
+        });
       }
     }
   }
@@ -645,14 +1135,14 @@ export function scoreStep(mode, step) {
       const eIdx = sub / eighth;
       const playBass = bridge
         ? (eIdx === 0 || eIdx === 4)
-        : (eIdx % 2 === 0 || eIdx === 7 || (boss && eIdx === 3));
+        : (eIdx % 2 === 0 || eIdx === 7 || ((boss || style === "brawler-groove") && eIdx === 3));
       if (playBass) {
         const bp = eIdx === 6 && sectionBar === 7
           ? root.fifth
           : eIdx === 7
             ? root.third
             : root.bass;
-        add("bass", bp, bridge ? 0.42 : 0.22, bridge ? 0.36 : 0.48, { soft: bridge });
+        add("bass", bp, bridge ? 0.42 : 0.22, bridge ? 0.36 : 0.48, { soft: bridge || style === "occult-chant" });
       }
     }
   }
@@ -661,10 +1151,14 @@ export function scoreStep(mode, step) {
   // 4. Percussion Groove (Distinct per style — Tanggu war drums + Rock kit!)
   // -------------------------------------------------------------------------
   if (calm) {
-    // Distant ceremonial Tanggu pulse — NO noisy rock snare on Menu/Upgrade!
+    // Distant ceremonial / walking Tanggu pulse — NO noisy rock snare on Menu/Roam/Upgrade!
     if (style === "ballad" && !bridge) {
       if (sub === 0) add("tanggu", 0, 0.45, 0.36, { pitch: 0.92 });
       if (section >= 1 && sub === 5) add("tanggu", 0, 0.32, 0.24, { pitch: 1.15 });
+    } else if (style === "roam") {
+      if (sub === 0) add("tanggu", 0, 0.42, 0.30, { pitch: 0.94 });
+      if (!bridge && sub === 4) add("tanggu", 0, 0.30, 0.22, { pitch: 1.10 });
+      if (section === 3 && sub === 6) add("tanggu", 0, 0.26, 0.20, { pitch: 1.18 });
     } else if (style === "meditation" && sub === 0 && bar % 2 === 0) {
       add("tanggu", 0, 0.5, 0.22, { pitch: 0.88 });
     }
@@ -678,27 +1172,37 @@ export function scoreStep(mode, step) {
     }
   } else {
     // Driving Combat Percussion: Tanggu war drum + Kick + Snare + Hats + 4/8-bar fills!
-    const isMarch = style === "war-march" || style === "imperial" || style === "imperial-boss";
-    if (sub === 0 || (boss && sub === 8) || (climax && sub === 10)) {
-      add("kick", 0, 0.28, boss ? 0.68 : 0.58);
-      if (sub === 0 || isMarch) add("tanggu", 0, 0.35, isMarch ? 0.66 : 0.48, { pitch: 0.95 });
+    const isMarch =
+      style === "war-march" ||
+      style === "temple-march" ||
+      style === "imperial" ||
+      style === "imperial-guard" ||
+      style === "imperial-boss";
+    const isBrawler = style === "brawler-groove";
+    const isAssassin = style === "assassin-flurry";
+    if (sub === 0 || ((boss || isBrawler) && sub === 8) || ((climax || isBrawler) && sub === 10)) {
+      add("kick", 0, 0.28, boss || isBrawler ? 0.68 : 0.58);
+      if (sub === 0 || isMarch || isBrawler) add("tanggu", 0, 0.35, isMarch || isBrawler ? 0.66 : 0.48, { pitch: 0.95 });
     }
     if (isMarch && (sub === 6 || sub === 12)) {
-      add("tanggu", 0, 0.3, 0.52, { pitch: sub === 12 ? 1.14 : 1.02 });
+      add("tanggu", 0, 0.3, 0.54, { pitch: sub === 12 ? 1.14 : 1.02 });
+    } else if (isBrawler && (sub === 3 || sub === 6 || sub === 14)) {
+      add("tanggu", 0, 0.24, 0.52, { pitch: 1.08 + (sub % 3) * 0.05 });
     } else if (sub === 10 && !isMarch) {
       add("tanggu", 0, 0.28, 0.38, { pitch: 1.12 });
     }
     if (sub === beatSize || sub === beatSize * 3) {
-      add("snare", 0, 0.16, boss ? 0.52 : 0.44);
+      if (style !== "occult-chant") add("snare", 0, 0.16, boss || isBrawler ? 0.52 : 0.44);
+      else add("tanggu", 0, 0.32, 0.46, { pitch: 0.88 });
     }
-    if (sub % 2 === 0 && (boss || sub % 4 === 0 || climax)) {
-      add("hat", 0, 0.06, boss ? 0.24 : 0.18, { open: sub === 14 });
+    if (sub % 2 === 0 && (boss || isAssassin || sub % 4 === 0 || climax)) {
+      add("hat", 0, 0.06, boss || isAssassin ? 0.25 : 0.18, { open: sub === 14 });
     }
     // Dynamic 4-bar / 8-bar martial fill!
     if (sectionBar === 7 && (sub === 12 || sub === 13 || sub === 14 || sub === 15)) {
-      add(sub % 2 === 0 ? "snare" : "tanggu", 0, 0.18, 0.44 + (sub - 12) * 0.06, { pitch: 1.0 + (sub - 12) * 0.07 });
+      add(sub % 2 === 0 && style !== "occult-chant" ? "snare" : "tanggu", 0, 0.18, 0.44 + (sub - 12) * 0.06, { pitch: 1.0 + (sub - 12) * 0.07 });
     } else if (phraseBar === 3 && sub === 14) {
-      add("snare", 0, 0.14, 0.34);
+      add(style === "occult-chant" ? "tanggu" : "snare", 0, 0.14, 0.34);
     }
   }
 
