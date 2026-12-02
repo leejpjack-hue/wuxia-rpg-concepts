@@ -21,50 +21,59 @@
       "h": 310
     },
     "heroCardBelowStage": true,
-    "rightOpaquePx": 78845,
-    "idlePixelChangePct": 11.48
+    "rightOpaquePx": 79024,
+    "idlePixelChangePct": 9.05
   },
   "newStripsCheck": {
     "qinLiangyuStripLoaded": true,
     "nightHeronStripLoaded": true,
-    "leftOpaquePx": 81229,
-    "rightOpaquePx": 74999
+    "leftOpaquePx": 81124,
+    "rightOpaquePx": 75270
   },
   "cyberBossCheck": {
     "sovereignStripLoaded": true
   },
+  "courtAndChibiCheck": {
+    "luBuChibiLoaded": true,
+    "muGuiyingChibiLoaded": true,
+    "qinLiangyuChibiLoaded": true,
+    "zhaoMinStripLoaded": true,
+    "yangYuhuanStripLoaded": true,
+    "leftOpaquePx": 69373,
+    "rightOpaquePx": 72407
+  },
   "cutsCaptured": {
     "cutinMeta": {
-      "camAngle": "low-hero-up",
+      "camAngle": "close-hero-eyes",
       "phase": "focus",
       "damageText": "",
-      "cutinVisible": false,
+      "cutinVisible": true,
       "cutinRect": {
-        "x": 0,
-        "y": 0,
-        "width": 0,
-        "height": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0,
-        "left": 0
+        "x": 170.546875,
+        "y": 588.4375,
+        "width": 819.046875,
+        "height": 63.09375,
+        "top": 588.4375,
+        "right": 989.59375,
+        "bottom": 651.53125,
+        "left": 170.546875
       },
       "imgRect": {
-        "x": 0,
-        "y": 0,
-        "width": 0,
-        "height": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0,
-        "left": 0
+        "x": 170.38687133789062,
+        "y": 588.3203125,
+        "width": 1.32000732421875,
+        "height": 1.4007568359375,
+        "top": 588.3203125,
+        "right": 171.70687866210938,
+        "bottom": 589.7210693359375,
+        "left": 170.38687133789062
       },
       "cutinIsCutout": true,
       "sakugaEyeMode": "bespoke",
       "skipText": "スキップ ▸▸"
     },
     "lowAngleMeta": {
-      "camAngle": "sky-dive",
+      "camAngle": "split-clash",
       "phase": "strike",
       "damageText": "",
       "cutinVisible": false,
@@ -217,7 +226,7 @@
   "postDuel": {
     "mode": "playing",
     "enemyHp": 500,
-    "heroHp": 120,
+    "heroHp": 110,
     "turns": 0
   },
   "devtools": {

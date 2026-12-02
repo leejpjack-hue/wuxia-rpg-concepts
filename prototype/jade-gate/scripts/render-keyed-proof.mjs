@@ -377,11 +377,32 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     { id: "meridian-acolyte", ref: "assets/isekai/meridian-acolyte.jpg", strip: "assets/isekai-sprites/meridian-acolyte-combat.jpg" },
     { id: "sovereign", ref: "assets/isekai/sovereign.jpg", strip: "assets/isekai-sprites/sovereign-combat.jpg" },
   ], 130);
+  const courtHeroStats = renderProofSheet("capscreens-isekai-motion/proof-court-heroes.png", [
+    { id: "yang-yuhuan", ref: "assets/isekai/yang-yuhuan.jpg", strip: "assets/isekai-sprites/yang-yuhuan-combat.jpg" },
+    { id: "zhen-huan", ref: "assets/isekai/zhen-huan.jpg", strip: "assets/isekai-sprites/zhen-huan-combat.jpg" },
+    { id: "empress-yixiu", ref: "assets/isekai/empress-yixiu.jpg", strip: "assets/isekai-sprites/empress-yixiu-combat.jpg" },
+    { id: "hua-fei", ref: "assets/isekai/hua-fei.jpg", strip: "assets/isekai-sprites/hua-fei-combat.jpg" },
+    { id: "zhao-min", ref: "assets/isekai/zhao-min.jpg", strip: "assets/isekai-sprites/zhao-min-combat.jpg" },
+  ], 150);
   const chibiStats = renderProofSheet("capscreens-isekai-motion/proof-chibi-keyed.png", [
     { id: "zhao-yun", ref: "assets/chibi/zhao-yun.jpg", strip: "assets/chibi-strips/zhao-yun-walk.jpg" },
     { id: "guan-yu", ref: "assets/chibi/guan-yu.jpg", strip: "assets/chibi-strips/guan-yu-walk.jpg" },
     { id: "hu-sanniang", ref: "assets/chibi/hu-sanniang.jpg", strip: "assets/chibi-strips/hu-sanniang-walk.jpg" },
     { id: "lu-zhishen", ref: "assets/chibi/lu-zhishen.jpg", strip: "assets/chibi-strips/lu-zhishen-walk.jpg" },
   ], 140);
-  console.log(JSON.stringify({ combatStats, expandedStats, cyberStats, chibiStats }, null, 2));
+  const chibiExpandedStats = renderProofSheet("capscreens-isekai-motion/proof-chibi-expanded.png", [
+    { id: "lu-bu", ref: "assets/chibi/lu-bu.jpg", strip: "assets/chibi-strips/lu-bu-walk.jpg" },
+    { id: "wu-song", ref: "assets/chibi/wu-song.jpg", strip: "assets/chibi-strips/wu-song-walk.jpg" },
+    { id: "mu-guiying", ref: "assets/chibi/mu-guiying.jpg", strip: "assets/chibi-strips/mu-guiying-walk.jpg" },
+    { id: "liang-hongyu", ref: "assets/chibi/liang-hongyu.jpg", strip: "assets/chibi-strips/liang-hongyu-walk.jpg" },
+    { id: "nie-yinniang", ref: "assets/chibi/nie-yinniang.jpg", strip: "assets/chibi-strips/nie-yinniang-walk.jpg" },
+    { id: "sun-shangxiang", ref: "assets/chibi/sun-shangxiang.jpg", strip: "assets/chibi-strips/sun-shangxiang-walk.jpg" },
+    { id: "gu-dasao", ref: "assets/chibi/gu-dasao.jpg", strip: "assets/chibi-strips/gu-dasao-walk.jpg" },
+    { id: "qin-liangyu", ref: "assets/chibi/qin-liangyu.jpg", strip: "assets/chibi-strips/qin-liangyu-walk.jpg" },
+    { id: "bao-sanniang", ref: "assets/chibi/bao-sanniang.jpg", strip: "assets/chibi-strips/bao-sanniang-walk.jpg" },
+    { id: "dian-wei", ref: "assets/chibi/dian-wei.jpg", strip: "assets/chibi-strips/dian-wei-walk.jpg" },
+    { id: "yang-zhi", ref: "assets/chibi/yang-zhi.jpg", strip: "assets/chibi-strips/yang-zhi-walk.jpg" },
+    { id: "venom-adept", ref: "assets/chibi/venom-adept.jpg", strip: "assets/chibi-strips/venom-adept-walk.jpg" },
+  ], 116);
+  console.log(JSON.stringify({ combatStats, expandedStats, cyberStats, courtHeroStats, chibiStats, chibiExpandedStats }, null, 2));
 }

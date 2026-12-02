@@ -380,6 +380,74 @@ try {
     };
   });
 
+  // 6. Verify newly completed Q-Mode chibi walk strips (Lu Bu + Mu Guiying + Qin Liangyu) & court-hero Card Mode strips (Zhao Min vs. Yang Yuhuan)!
+  await page.evaluate(() => {
+    const s = window.__jadeSession;
+    if (s.mode !== "menu") s.menu();
+    s.start("lu-bu", "quickplay", "jade-gate", { lead: "lu-bu", followers: ["mu-guiying", "qin-liangyu"] });
+  });
+  await page.waitForFunction(
+    async () => {
+      const m = await import("./src/platform/isekai-sprite.js");
+      return (
+        m.getSpriteStripFramesSync("assets/chibi-strips/lu-bu-walk.jpg", 5)?.length === 5 &&
+        m.getSpriteStripFramesSync("assets/chibi-strips/mu-guiying-walk.jpg", 5)?.length === 5 &&
+        m.getSpriteStripFramesSync("assets/chibi-strips/qin-liangyu-walk.jpg", 5)?.length === 5
+      );
+    },
+    null,
+    { timeout: 10000 },
+  );
+  await page.waitForTimeout(260);
+  await page.keyboard.down("ShiftLeft");
+  await page.keyboard.down("ArrowLeft");
+  await page.waitForTimeout(420);
+  await page.keyboard.up("ArrowLeft");
+  await page.keyboard.up("ShiftLeft");
+  await page.waitForTimeout(120);
+  await page.screenshot({ path: resolve(OUT, "e2e-12b-roam-new-chibis.png") });
+
+  await page.evaluate(() => {
+    const s = window.__jadeSession;
+    if (s.mode !== "menu") s.menu();
+    s.start("zhao-min", "quickplay", "jade-gate", { lead: "zhao-min", followers: ["yang-yuhuan", "zhen-huan"] });
+    s.beginDuel(0);
+    const e = s.g.enemies[0];
+    e.id = "yang-yuhuan";
+    e.heroId = "yang-yuhuan";
+    e.kind = "hero-yang-yuhuan";
+    e.name = "Yang Yuhuan";
+    e.title = "Imperial Consort";
+    e.art = "yang-yuhuan-sprite";
+    e.hp = e.maxHp = 500;
+    s.g.p.hp = s.g.p.maxHp;
+    s.g.p.flow = 100;
+    s.bus.emit("card:changed", s.g);
+  });
+  await page.waitForTimeout(2600);
+  await page.screenshot({ path: resolve(OUT, "e2e-12-court-hero-zhao-min.png") });
+  const courtAndChibiCheck = await page.evaluate(() => {
+    const entries = performance.getEntriesByType("resource").map((r) => r.name);
+    const c = document.getElementById("duel-stage-canvas");
+    const ctx = c?.getContext("2d");
+    let leftOpaque = 0, rightOpaque = 0;
+    if (c && ctx) {
+      const ld = ctx.getImageData(Math.round(c.width * 0.14), Math.round(c.height * 0.12), Math.round(c.width * 0.30), Math.round(c.height * 0.78)).data;
+      const rd = ctx.getImageData(Math.round(c.width * 0.56), Math.round(c.height * 0.12), Math.round(c.width * 0.30), Math.round(c.height * 0.78)).data;
+      for (let i = 3; i < ld.length; i += 4) if (ld[i] > 20) leftOpaque++;
+      for (let i = 3; i < rd.length; i += 4) if (rd[i] > 20) rightOpaque++;
+    }
+    return {
+      luBuChibiLoaded: entries.some((n) => n.includes("lu-bu-walk.jpg")),
+      muGuiyingChibiLoaded: entries.some((n) => n.includes("mu-guiying-walk.jpg")),
+      qinLiangyuChibiLoaded: entries.some((n) => n.includes("qin-liangyu-walk.jpg")),
+      zhaoMinStripLoaded: entries.some((n) => n.includes("zhao-min-combat.jpg")),
+      yangYuhuanStripLoaded: entries.some((n) => n.includes("yang-yuhuan-combat.jpg")),
+      leftOpaquePx: leftOpaque,
+      rightOpaquePx: rightOpaque,
+    };
+  });
+
   const postDuel = await page.evaluate(() => ({
     mode: window.__jadeSession?.mode,
     enemyHp: window.__jadeSession?.g?.enemies?.[0]?.hp,
@@ -395,12 +463,20 @@ try {
       failedRequests.length === 0 &&
       newStripsCheck.qinLiangyuStripLoaded &&
       newStripsCheck.nightHeronStripLoaded &&
-      cyberBossCheck.sovereignStripLoaded,
+      cyberBossCheck.sovereignStripLoaded &&
+      courtAndChibiCheck.luBuChibiLoaded &&
+      courtAndChibiCheck.muGuiyingChibiLoaded &&
+      courtAndChibiCheck.qinLiangyuChibiLoaded &&
+      courtAndChibiCheck.zhaoMinStripLoaded &&
+      courtAndChibiCheck.yangYuhuanStripLoaded &&
+      courtAndChibiCheck.leftOpaquePx > 20000 &&
+      courtAndChibiCheck.rightOpaquePx > 20000,
     menuCheck,
     roamCheck,
     idleCanvasStats,
     newStripsCheck,
     cyberBossCheck,
+    courtAndChibiCheck,
     cutsCaptured: {
       cutinMeta,
       lowAngleMeta,
