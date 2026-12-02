@@ -47,7 +47,7 @@ import { SaveStore } from "../src/platform/save-store.js";
 import { WORLD, VIEWPORT, smoothCamera, resolveBlockers, BLOCKERS } from "../src/domain/ground.js";
 import { DuelCinematic, CUTS } from "../src/presentation/duel-cinematic.js";
 import { memoryStorage, quickParty } from "./helpers.js";
-import { setQuickplayHorde } from "../src/content/duels.js";
+import { DUEL_ENEMIES, setQuickplayHorde } from "../src/content/duels.js";
 
 /** Deterministic Mulberry32 PRNG for reproducible property-based fuzzing. */
 function mulberry32(seed) {
@@ -248,16 +248,30 @@ test("PROPERTY: keyStudioBackdropRGBA preserves cel-shaded black ink outlines & 
 });
 
 test("PROPERTY: 10 FPS (5 sprites / 0.5s) combat & chibi strip selectors + valley slicer + visually audited 53/53 facing", () => {
-  // 1. All 46 combat strips & 4 chibi walk strips exist on disk as valid JPEGs
-  assert.equal(COMBAT_STRIP_IDS.length, 46);
-  assert.equal(CHIBI_STRIP_IDS.length, 4);
+  // 1. All 51 combat strips (36/36 heroes + 15/15 non-hero enemies) & 16/16 core chibi walk strips exist on disk as valid JPEGs
+  assert.equal(COMBAT_STRIP_IDS.length, 51);
+  assert.equal(CHIBI_STRIP_IDS.length, 16);
   for (const id of COMBAT_STRIP_IDS) {
     const p = combatStripPath(id);
     assert.ok(p && existsSync(p), `combat strip exists: ${p}`);
   }
+  for (const hero of HEROES) {
+    const p = combatStripPath(hero);
+    assert.ok(p && existsSync(p), `100% hero combat strip coverage: ${hero.id} -> ${p}`);
+  }
+  for (const [kind, def] of Object.entries(DUEL_ENEMIES)) {
+    const pObj = combatStripPath({ ...def, kind });
+    const pKind = combatStripPath(kind);
+    assert.ok(pObj && existsSync(pObj), `100% enemy object combat strip coverage: ${kind} -> ${pObj}`);
+    assert.ok(pKind && existsSync(pKind), `100% enemy kind string combat strip coverage: ${kind} -> ${pKind}`);
+  }
   for (const id of CHIBI_STRIP_IDS) {
     const p = chibiStripPath(id);
     assert.ok(p && existsSync(p), `chibi walk strip exists: ${p}`);
+  }
+  for (const hero of HEROES.filter((h) => !h.hidden)) {
+    const p = chibiStripPath(hero);
+    assert.ok(p && existsSync(p), `100% core Quick-Play hero chibi walk strip coverage: ${hero.id} -> ${p}`);
   }
   assert.equal(EYE_CUTIN_IDS.length, 10);
   for (const id of EYE_CUTIN_IDS) {

@@ -20,8 +20,10 @@ import {
 import {
   isekaiPortraitPath,
   chibiSpritePath,
+  chibiStripPath,
   applyIsekaiCutoutToImg,
   getCutoutCanvas,
+  getSpriteStripFrames,
 } from "../platform/isekai-sprite.js";
 import { drawChibiDoll, drawRoamDustAndStreaks } from "./chibi-doll.js";
 import { drawAmbientActParticles } from "./cinema-rig.js";
@@ -319,6 +321,12 @@ export class RoamView {
     };
     if (isBrowserRuntime()) {
       clearSheetFrame(hero);
+      const heroStrip = chibiStripPath(g.p);
+      if (heroStrip) {
+        getSpriteStripFrames(heroStrip, 5).then(() => {
+          if (this.session.mode === "exploring") this.draw();
+        });
+      }
       const heroChibi = chibiSpritePath(g.p);
       const heroIsekai = isekaiPortraitPath(g.p);
       if (heroChibi) getCutoutCanvas(heroChibi);
@@ -389,6 +397,12 @@ export class RoamView {
       if (node.dataset) node.dataset.stillSrc = `assets/${follower.id}-sprite.png`;
       if (isBrowserRuntime()) {
         clearSheetFrame(node);
+        const followerStrip = chibiStripPath(follower);
+        if (followerStrip) {
+          getSpriteStripFrames(followerStrip, 5).then(() => {
+            if (this.session.mode === "exploring") this.draw();
+          });
+        }
         const followerChibi = chibiSpritePath(follower);
         const followerIsekai = isekaiPortraitPath(follower);
         if (followerChibi) getCutoutCanvas(followerChibi);
@@ -669,10 +683,11 @@ export class RoamView {
     // Cute Q-Mode (Chibi Doll) depth-sorted 60fps Canvas actors on mid-ground #roam-actors (below weather overlay)!
     if (isBrowserRuntime() && this.qMode) {
       // Sprint speed-afterimages behind the lead chibi doll
+      const leadMeta = heroById(g.p.id) || g.p;
       for (const ghost of g.roam.afterimages || []) {
         const gp = to(ghost.x, ghost.y);
         const ratio = Math.max(0, ghost.life / Math.max(0.01, ghost.maxLife || 0.26));
-        drawChibiDoll(actorLayer, g.p, {
+        drawChibiDoll(actorLayer, leadMeta, {
           x: gp.x, y: gp.y, sizePx: 118, moveDir: ghost.dx || 1,
           moving: true, sprinting: true, timeS: this.animTime,
           color: ghost.color || g.p.color || "#7cf5e2",

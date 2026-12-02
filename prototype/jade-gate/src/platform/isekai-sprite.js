@@ -106,7 +106,7 @@ export const COMBAT_STRIP_IDS = Object.freeze([
   "dian-wei",
   "yang-zhi",
   "venom-adept",
-  // ── Classic Literary & Court Heroes (15/20 complete; 5 remaining after image-gen quota reset) ──
+  // ── Classic Literary & Court Heroes (20/20 complete!) ──
   "jia-zheng",
   "jia-yucun",
   "bao-zheng",
@@ -122,7 +122,12 @@ export const COMBAT_STRIP_IDS = Object.freeze([
   "lin-daiyu",
   "wang-xifeng",
   "diaochan",
-  // ── All 15 Distinct Combat Enemies & Story Bosses (15/15 complete! lu-bu-rival aliases lu-bu) ──
+  "yang-yuhuan",
+  "zhen-huan",
+  "empress-yixiu",
+  "hua-fei",
+  "zhao-min",
+  // ── All 15 Distinct Combat Enemies & Story Bosses (15/15 complete! lu-bu-rival & zhao-min-rival alias hero strips) ──
   "guard",
   "archer",
   "warden",
@@ -145,12 +150,25 @@ const COMBAT_STRIP_SET = new Set(COMBAT_STRIP_IDS);
 /**
  * Characters with dedicated 5-frame horizontal Q-Mode chibi walking strips (`assets/chibi-strips/<id>-walk.jpg`).
  * All chibi strips face RIGHT in every frame (`10 FPS` walking / `14 FPS` Qinggong sprint).
+ * Covers all 16/16 core Quick-Play heroes!
  */
 export const CHIBI_STRIP_IDS = Object.freeze([
   "zhao-yun",
   "hu-sanniang",
   "guan-yu",
   "lu-zhishen",
+  "lu-bu",
+  "wu-song",
+  "mu-guiying",
+  "liang-hongyu",
+  "nie-yinniang",
+  "sun-shangxiang",
+  "gu-dasao",
+  "qin-liangyu",
+  "bao-sanniang",
+  "dian-wei",
+  "yang-zhi",
+  "venom-adept",
 ]);
 
 const CHIBI_STRIP_SET = new Set(CHIBI_STRIP_IDS);
@@ -274,14 +292,22 @@ export function eyeCutinPath(ref) {
   return null;
 }
 
+const COMBAT_STRIP_ALIASES = Object.freeze({
+  "lu-bu-rival": "lu-bu",
+  "zhao-min-rival": "zhao-min",
+  "banner-guard": "jade-sentinel",
+  "qi-warden": "meridian-acolyte",
+  "bell-guard": "canglan-monk",
+});
+
 /** Return the 5-frame combat action strip path (`assets/isekai-sprites/<id>-combat.jpg`) if available, else null. */
 export function combatStripPath(ref) {
   const id = isekaiAssetIdFor(ref);
   if (!id) return null;
   if (COMBAT_STRIP_SET.has(id)) return `assets/isekai-sprites/${id}-combat.jpg`;
-  // Only alias exact same-character variant (`lu-bu-rival` -> `lu-bu`). Never swap distinct archetypes like `gate-shield`!
-  if (id === "lu-bu-rival" && COMBAT_STRIP_SET.has("lu-bu")) {
-    return "assets/isekai-sprites/lu-bu-combat.jpg";
+  const alias = COMBAT_STRIP_ALIASES[id];
+  if (alias && COMBAT_STRIP_SET.has(alias)) {
+    return `assets/isekai-sprites/${alias}-combat.jpg`;
   }
   return null;
 }
@@ -291,6 +317,9 @@ export function chibiStripPath(ref) {
   const id = isekaiAssetIdFor(ref);
   if (!id) return null;
   if (CHIBI_STRIP_SET.has(id)) return `assets/chibi-strips/${id}-walk.jpg`;
+  if (id === "lu-bu-rival" && CHIBI_STRIP_SET.has("lu-bu")) {
+    return "assets/chibi-strips/lu-bu-walk.jpg";
+  }
   return null;
 }
 
@@ -659,12 +688,13 @@ export function assignStripPixelFrames(data, w, h, count = 5, cuts = null) {
       } else {
         const postSlashX = count >= 5 ? vCuts[count - 1] : 0;
         const overheadY = Math.floor(h * 0.28);
+        const lowerY = Math.floor(h * 0.58);
         const canEnter = (ni, nx, ny, f) => {
           if (labels[ni] !== lbl || frameOf[ni] !== -1) return false;
           // Prevent Frame 5's recovery stance from marching left across the post-slash cut
-          // and stealing Frame 4's wide forward slash crescent, while still preserving any
-          // raised Frame 5 overhead weapon tips (`ny < 28%`)!
-          if (count >= 5 && f === count - 1 && nx < postSlashX && ny >= overheadY) return false;
+          // and stealing Frame 4's wide mid-body forward slash crescent (`28%..58%`), while
+          // still preserving raised overhead weapons (`ny < 28%`) and lowered recovery blades (`ny >= 58%`)!
+          if (count >= 5 && f === count - 1 && nx < postSlashX && ny >= overheadY && ny < lowerY) return false;
           return true;
         };
         while (bHead < bTail) {
