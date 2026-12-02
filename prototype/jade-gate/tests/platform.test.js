@@ -341,26 +341,40 @@ test("full campaign story progression drives AudioDirector transitions seamlessl
   game.start("zhao-yun", "campaign");
   assert.equal(modes.at(-1), "select");
 
-  // Advance dialogue to encounter 1 (patrol)
+  // Advance dialogue to encounter 1 (roaming the pass -> calm roam theme!)
   game.advanceDialogue(true);
-  assert.equal(modes.at(-1), "battle");
+  assert.equal(modes.at(-1), "roam");
+
+  // Entering Card Mode against a key enemy switches immediately from roam -> enemy's signature BGM!
+  const pugilistIdx = game.g.roam.field.findIndex((rival) => rival.kind === "pugilist");
+  if (pugilistIdx >= 0) {
+    game.beginDuel(pugilistIdx);
+    assert.equal(modes.at(-1), "enemy-pugilist");
+    game.pause();
+    assert.equal(modes.at(-1), "paused");
+    game.resume();
+    assert.equal(modes.at(-1), "enemy-pugilist");
+    // Defeating or returning to roam switches back cleanly
+    while (game.mode === "playing") game.combat.act(game.g.p.flow >= game.g.p.cost ? "technique" : "attack");
+    if (game.mode === "exploring") assert.equal(modes.at(-1), "roam");
+  }
 
   // Clear area 1 (its named legend falls): discipline upgrade
   clearEncounter(game);
   assert.equal(modes.at(-1), "upgrade");
   assert(sfx.some((s) => s.type === "upgrade"));
 
-  // Choose discipline: straight back onto the same open pass (battle)
+  // Choose discipline: straight back onto the same open pass (roam)
   game.chooseDiscipline("power");
-  assert.equal(modes.at(-1), "battle");
+  assert.equal(modes.at(-1), "roam");
 
   // Clear area 2 (the leaderless archer gauntlet is wiped): discipline upgrade
   clearEncounter(game);
   assert.equal(modes.at(-1), "upgrade");
 
-  // Choose discipline: back to the pass
+  // Choose discipline: back to the pass (roam)
   game.chooseDiscipline("vitality");
-  assert.equal(modes.at(-1), "battle");
+  assert.equal(modes.at(-1), "roam");
 
   // Clear area 3 (the Act I elite): judgement and curio offers open on the map
   clearEncounter(game);
@@ -369,7 +383,7 @@ test("full campaign story progression drives AudioDirector transitions seamlessl
   game.chooseCurio(game.g.map.pendingCurios[0]);
   assert.equal(modes.at(-1), "upgrade");
   game.chooseDiscipline("vitality");
-  assert.equal(modes.at(-1), "battle");
+  assert.equal(modes.at(-1), "roam");
 
   // Walk to the boss: his challenge bars the way with words first
   const warden = game.g.roam.field.findIndex((rival) => rival.kind === "warden");

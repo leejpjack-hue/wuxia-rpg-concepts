@@ -143,20 +143,12 @@ try {
     }
 
     // 1. Render 4 distinct BGM modes via real OfflineAudioContext (3.6s excerpt each)
-    const bgmSpecs = [
-      { mode: "select", label: "SELECT · Misty Jade Gate (D-min Ballad · 92 BPM)", color: "#7cf5e2" },
-      { mode: "battle", label: "BATTLE · Act I Wuxia-Rock (E-min · 138 BPM)", color: "#f6b26b" },
-      { mode: "boss-heron", label: "BOSS · Night Heron Zither Duel (A-min · 142 BPM)", color: "#b695ff" },
-      { mode: "boss-sovereign", label: "BOSS · Act IV Sovereign Finale (C-min · 162 BPM)", color: "#ff7e97" },
-    ];
-    const bgmResults = [];
-    for (const spec of bgmSpecs) {
-      const dur = 3.6;
+    const renderMode = async (spec, dur = 3.6) => {
       const off = new OfflineAudioContext(2, Math.floor(SR * dur), SR);
       audio.initAudio(off);
       audio.setAudioSettings({ sound: true, music: true, masterVolume: 0.85, musicVolume: 0.72, sfxVolume: 0.85 });
       const bpm = score.musicTempoFor(spec.mode);
-      const stepDur = (60 / bpm) * (spec.mode === "select" || spec.mode === "upgrade" ? 0.5 : 0.25);
+      const stepDur = (60 / bpm) * (4 / score.musicStepsPerBar(spec.mode));
       const instSet = new Set();
       let t = 0.04, step = 0;
       while (t < dur - 0.15) {
@@ -169,8 +161,33 @@ try {
       }
       const rendered = await off.startRendering();
       const stats = analyzeBuffer(rendered);
-      bgmResults.push({ ...spec, bpm, instruments: [...instSet], ...stats });
-    }
+      return { ...spec, bpm, instruments: [...instSet], ...stats };
+    };
+
+    const bgmSpecs = [
+      { mode: "select", label: "SELECT · Misty Jade Gate (D-min Ballad · 92 BPM)", color: "#7cf5e2" },
+      { mode: "roam", label: "ROAM · Act I Pass Trail (D-Dorian Calm · 104 BPM)", color: "#8ee6a8" },
+      { mode: "battle", label: "CARD DUEL · Act I Wuxia-Rock (E-min · 138 BPM)", color: "#f6b26b" },
+      { mode: "boss-sovereign", label: "BOSS · Act IV Sovereign Finale (C-min · 162 BPM)", color: "#ff7e97" },
+    ];
+    const bgmResults = [];
+    for (const spec of bgmSpecs) bgmResults.push(await renderMode(spec, 3.6));
+
+    // 1b. Render Roam vs Card Mode & ALL 7 Key-Enemy Signature Themes (2.8s each)
+    const enemyThemeSpecs = [
+      { mode: "roam", label: "ROAM · Act I Jade Gate Trail (104 BPM · Calm)", color: "#7cf5e2" },
+      { mode: "roam-bamboo", label: "ROAM · Act II Bamboo Mist Walk (98 BPM · Calm)", color: "#6ee89d" },
+      { mode: "enemy-ashen-priest", label: "ENEMY · Ashen Priest (F#-min Occult Bells · 132 BPM)", color: "#c88cff" },
+      { mode: "enemy-pugilist", label: "ENEMY · Iron Pugilist (D-min Brawler Groove · 152 BPM)", color: "#ff9b54" },
+      { mode: "enemy-shadow-assassin", label: "ENEMY · Shadow Assassin (B-min Pipa Flurry · 156 BPM)", color: "#7ab4ff" },
+      { mode: "enemy-skiff-archer", label: "ENEMY · Skiff Archer (G-min River Guzheng · 140 BPM)", color: "#5ce1e6" },
+      { mode: "enemy-canglan-monk", label: "ENEMY · Canglan Monk (D-min Temple March · 136 BPM)", color: "#ffd26a" },
+      { mode: "enemy-jade-sentinel", label: "ENEMY · Jade Sentinel (C-min Imperial Guard · 146 BPM)", color: "#8ef07a" },
+      { mode: "enemy-meridian-acolyte", label: "ENEMY · Meridian Acolyte (E-min Qi Vortex · 144 BPM)", color: "#ff7eb6" },
+      { mode: "boss-heron", label: "BOSS · Night Heron (A-min Zither Duel · 142 BPM)", color: "#b695ff" },
+    ];
+    const enemyThemeResults = [];
+    for (const spec of enemyThemeSpecs) enemyThemeResults.push(await renderMode(spec, 2.8));
 
     // 2. Render Female vs Male Character Voices (Special Battle Cry + Hurt Gasp/Grunt!)
     const voiceSpecs = [
@@ -230,7 +247,7 @@ try {
     ctx2d.fillStyle = "#8eb5b2";
     ctx2d.font = "14px monospace";
     ctx2d.fillText(
-      `12 Distinct 32-Bar Wuxia BGM Modes · Mountain-Hall Stereo Reverb · 36/36 Hero Gender Speech Match (F: ${femaleMatched}/${femaleTotal}, M: ${maleMatched}/${maleTotal})`,
+      `24 Distinct 32-Bar Wuxia BGM Modes (Roam / Card Duel / 7 Key Enemies / 5 Bosses) · 36/36 Hero Gender Match (F: ${femaleMatched}/${femaleTotal}, M: ${maleMatched}/${maleTotal})`,
       28, 62,
     );
 
@@ -344,15 +361,80 @@ try {
     const maleHurt = voiceResults.find((v) => v.id === "guan-yu");
 
     const ok =
-      bgmResults.every((b) => b.nans === 0 && b.rms > 0.015 && b.peak < 0.995 && b.stereoWidth > 0.01 && b.instruments.length >= 4) &&
-      voiceResults.every((v) => v.nans === 0 && v.rms > 0.008 && v.peak < 0.995) &&
+      bgmResults.every((b) => b.nans === 0 && b.rms > 0.015 && b.peak < 0.99 && b.stereoWidth > 0.01 && b.instruments.length >= 4) &&
+      enemyThemeResults.every((b) => b.nans === 0 && b.rms > 0.015 && b.peak < 0.99 && b.stereoWidth > 0.01 && b.instruments.length >= 4) &&
+      voiceResults.every((v) => v.nans === 0 && v.rms > 0.008 && v.peak < 0.99) &&
       femaleAvgCentroid > maleAvgCentroid + 350 &&
       femaleHurt.centroidHz > maleHurt.centroidHz + 300 &&
       femaleMatched === femaleTotal &&
       maleMatched === maleTotal;
 
+    // 5. Render second canvas dashboard for Issue #192 (Roam vs. Card Mode & All 7 Key-Enemy Themes!)
+    const enemyCanvas = document.createElement("canvas");
+    enemyCanvas.width = 1280;
+    enemyCanvas.height = 860;
+    const ec = enemyCanvas.getContext("2d");
+    ec.fillStyle = "#091116";
+    ec.fillRect(0, 0, 1280, 860);
+    ec.fillStyle = "#f2e8cf";
+    ec.font = "bold 24px sans-serif";
+    ec.fillText("JADE GATE · Roam vs. Card Mode & Per-Key-Enemy Signature BGM Spectrum Proof", 28, 38);
+    ec.fillStyle = "#8eb5b2";
+    ec.font = "14px monospace";
+    ec.fillText(
+      `Real Chromium OfflineAudioContext (44.1kHz Stereo) · 24 Modes · Peak < 0.99 · Zero NaNs · Distinct Tempo & Spectral Profiles`,
+      28, 62,
+    );
+
+    enemyThemeResults.forEach((b, idx) => {
+      const col = idx < 5 ? 0 : 1;
+      const row = idx % 5;
+      const x = 28 + col * 624;
+      const y = 84 + row * 150;
+      const w = 600, h = 138;
+      ec.fillStyle = "#111e26";
+      ec.strokeStyle = b.mode.startsWith("roam") ? "#2c5b58" : "#3a324f";
+      ec.lineWidth = 1.5;
+      ec.fillRect(x, y, w, h);
+      ec.strokeRect(x, y, w, h);
+
+      ec.fillStyle = b.color;
+      ec.font = "bold 13px sans-serif";
+      ec.fillText(b.label, x + 12, y + 20);
+
+      ec.fillStyle = "#9bb8c4";
+      ec.font = "11px monospace";
+      ec.fillText(
+        `Peak ${b.peak} · RMS ${b.rms} · Centroid ${b.centroidHz}Hz · StereoW ${b.stereoWidth} · ${b.instruments.length} inst`,
+        x + 12, y + 38,
+      );
+
+      // Waveform
+      const wx = x + 12, wy = y + 48, ww = 276, wh = 76;
+      ec.fillStyle = "#081014";
+      ec.fillRect(wx, wy, ww, wh);
+      ec.fillStyle = b.color;
+      const bw = ww / b.env.length;
+      b.env.forEach((v, i) => {
+        const bh = Math.max(2, v * wh * 0.92);
+        ec.fillRect(wx + i * bw, wy + (wh - bh) / 2, Math.max(1.2, bw - 0.5), bh);
+      });
+
+      // Log spectrum
+      const sx = x + 302, sy = y + 48, sw = 284, sh = 76;
+      ec.fillStyle = "#081014";
+      ec.fillRect(sx, sy, sw, sh);
+      const sbw = sw / b.spectrum.length;
+      b.spectrum.forEach((v, i) => {
+        const bh = Math.max(1, v * sh * 0.9);
+        ec.fillStyle = b.color;
+        ec.fillRect(sx + i * sbw, sy + sh - bh, Math.max(2, sbw - 1), bh);
+      });
+    });
+
     return {
       ok,
+      enemyThemesDataUrl: enemyCanvas.toDataURL("image/png"),
       speechMatch: { femaleMatched, femaleTotal, maleMatched, maleTotal },
       voiceSeparation: {
         femaleAvgCentroidHz: femaleAvgCentroid,
@@ -361,12 +443,18 @@ try {
         maleHurtCentroidHz: maleHurt.centroidHz,
       },
       bgmSummary: bgmResults.map(({ env, spectrum, freqs, ...rest }) => rest),
+      enemyThemeSummary: enemyThemeResults.map(({ env, spectrum, freqs, ...rest }) => rest),
       voiceSummary: voiceResults.map(({ env, spectrum, freqs, ...rest }) => rest),
     };
   });
 
   await page.screenshot({ path: resolve(OUT, "proof-audio-spectrum.png") });
-  const finalReport = { ...report, ok: report.ok && errors.length === 0, errors };
+  const { enemyThemesDataUrl, ...cleanReport } = report;
+  writeFileSync(
+    resolve(OUT, "proof-audio-enemy-themes.png"),
+    Buffer.from(enemyThemesDataUrl.replace(/^data:image\/png;base64,/, ""), "base64"),
+  );
+  const finalReport = { ...cleanReport, ok: cleanReport.ok && errors.length === 0, errors };
   writeFileSync(resolve(OUT, "audio-verify-report.json"), JSON.stringify(finalReport, null, 2));
   console.log(JSON.stringify(finalReport, null, 2));
   if (!finalReport.ok) process.exitCode = 1;

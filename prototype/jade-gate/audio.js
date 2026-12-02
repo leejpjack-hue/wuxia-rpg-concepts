@@ -1,5 +1,5 @@
 import { scheduleWindow } from "./src/platform/audio-schedule.js";
-import { musicStepCount, musicTempoFor, scoreStep } from "./src/content/music-score.js";
+import { musicStepCount, musicStepsPerBar, musicTempoFor, scoreStep } from "./src/content/music-score.js";
 import { resolveVoiceId, voiceProfileFor } from "./src/content/voice-profiles.js";
 // audio.js — Procedural Wuxia-Anime Music, Acoustic Instruments & Gendered Vocal Engine
 // Synthesizes multi-layered wuxia orchestration (Erhu, Guzheng, Pipa, Xiao Flute, Tanggu war drums,
@@ -1143,8 +1143,7 @@ function startMusicSequencer() {
   schedulerTimer = setInterval(() => {
     if (!ctx || ctx.state !== "running" || !musicEnabled || !soundEnabled) return;
     const mode = currentMode === "waystation" ? "select" : currentMode;
-    const stepDuration =
-      (60 / tempo) * (mode === "select" || mode === "upgrade" ? 0.5 : 0.25);
+    const stepDuration = (60 / tempo) * (4 / musicStepsPerBar(mode));
     const window = scheduleWindow(nextNoteTime, ctx.currentTime, stepDuration);
     for (const time of window.times) {
       for (const event of scoreStep(mode, currentStep)) {
@@ -1516,28 +1515,57 @@ export function playSfx(type, param = null) {
 // Music State Controller
 // ---------------------------------------------------------------------------
 
+function isActiveScoreMode(mode) {
+  return (
+    ["select", "waystation", "upgrade"].includes(mode) ||
+    mode.startsWith("roam") ||
+    mode.startsWith("battle") ||
+    mode.startsWith("enemy-") ||
+    mode.startsWith("boss")
+  );
+}
+
 export function setMusicMode(mode) {
   if (currentMode === mode) return;
   const oldMode = currentMode;
   currentMode = mode;
-  if (["select", "waystation", "upgrade"].includes(mode) || mode.startsWith("battle") || mode.startsWith("boss")) {
+  if (isActiveScoreMode(mode)) {
     const priorMode = oldMode === "paused" ? lastPlayingMode : oldMode;
     const scoreMode = (value) => (value === "waystation" ? "select" : value);
     if (scoreMode(mode) !== scoreMode(priorMode)) currentStep = 0;
     lastPlayingMode = mode;
   }
   clearCues();
-  if (ctx) nextNoteTime = ctx.currentTime + 0.03;
+  const enteringDuelFromRoam =
+    oldMode.startsWith("roam") &&
+    (mode.startsWith("battle") || mode.startsWith("enemy-") || mode.startsWith("boss"));
+  if (ctx) {
+    nextNoteTime = ctx.currentTime + 0.03;
+    // Brief smooth crossfade envelope dip when shifting between Roam and Card Mode tracks
+    if (musicGain && musicEnabled && oldMode !== "paused" && mode !== "paused" && isActiveScoreMode(mode)) {
+      const now = ctx.currentTime;
+      musicGain.gain.cancelScheduledValues(now);
+      musicGain.gain.setValueAtTime(Math.max(0.02, musicGain.gain.value * 0.45), now);
+    }
+  }
 
   if (mode === "select" || mode === "waystation") {
     tempo = musicTempoFor("select");
     if (filterNode && ctx) filterNode.frequency.setTargetAtTime(20000, ctx.currentTime, 0.2);
+  } else if (mode.startsWith("roam")) {
+    tempo = musicTempoFor(mode);
+    if (filterNode && ctx) filterNode.frequency.setTargetAtTime(14500, ctx.currentTime, 0.25);
   } else if (mode.startsWith("battle")) {
     tempo = musicTempoFor(mode);
-    if (filterNode && ctx) filterNode.frequency.setTargetAtTime(20000, ctx.currentTime, 0.2);
+    if (filterNode && ctx) filterNode.frequency.setTargetAtTime(20000, ctx.currentTime, 0.16);
+    if (enteringDuelFromRoam) playLuoGong(null, 0.72, 1.04, sfxGain);
+  } else if (mode.startsWith("enemy-")) {
+    tempo = musicTempoFor(mode);
+    if (filterNode && ctx) filterNode.frequency.setTargetAtTime(20000, ctx.currentTime, 0.16);
+    if (enteringDuelFromRoam) playLuoGong(null, 0.82, 0.98, sfxGain);
   } else if (mode.startsWith("boss")) {
     tempo = musicTempoFor(mode);
-    if (filterNode && ctx) filterNode.frequency.setTargetAtTime(20000, ctx.currentTime, 0.2);
+    if (filterNode && ctx) filterNode.frequency.setTargetAtTime(20000, ctx.currentTime, 0.16);
     playLuoGong(null, 0.9, 0.92, sfxGain);
   } else if (mode === "upgrade") {
     tempo = musicTempoFor("upgrade");
@@ -1570,11 +1598,23 @@ function applyMix() {
     {
       select: 0.95,
       waystation: 0.95,
+      roam: 0.88,
+      "roam-bamboo": 0.86,
+      "roam-canglan": 0.90,
+      "roam-citadel": 0.88,
+      "roam-otherworld": 0.86,
       battle: 1.12,
       "battle-bamboo": 1.08,
       "battle-canglan": 1.14,
       "battle-citadel": 1.15,
       "battle-otherworld": 1.10,
+      "enemy-ashen-priest": 1.16,
+      "enemy-pugilist": 1.20,
+      "enemy-shadow-assassin": 1.18,
+      "enemy-skiff-archer": 1.15,
+      "enemy-canglan-monk": 1.20,
+      "enemy-jade-sentinel": 1.18,
+      "enemy-meridian-acolyte": 1.17,
       boss: 1.24,
       "boss-heron": 1.20,
       "boss-lubu": 1.26,
