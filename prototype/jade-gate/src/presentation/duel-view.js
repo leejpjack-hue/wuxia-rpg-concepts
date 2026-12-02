@@ -12,10 +12,12 @@ import {
   isekaiPortraitPath,
   eyeCutinPath,
   combatStripPath,
+  allActionStripPathsFor,
   applyIsekaiCutoutToImg,
   getCutoutCanvasSync,
   getCutoutCanvas,
   getRawImage,
+  getSpriteStripFrames,
   getSpriteStripFramesSync,
   facingSignFor,
 } from "../platform/isekai-sprite.js";
@@ -318,10 +320,18 @@ export class DuelView {
     duelTable.style.setProperty("--arena-image", `url("assets/${this.session.act.arena}.png")`);
     if (isBrowserRuntime() && duelTable.classList) {
       duelTable.classList.add("duel-live-stage");
-      const heroEye = eyeCutinPath(heroById(p.id) || p);
+      const heroRef = heroById(p.id) || p;
+      const heroEye = eyeCutinPath(heroRef);
       const enemyEye = eyeCutinPath(enemy);
       if (heroEye) getRawImage(heroEye);
       if (enemyEye) getRawImage(enemyEye);
+      // Preload all hero-specific multi-action strips upon entering Card Mode so special attacks fire with zero stall!
+      const stripPreloadKey = `${p.id}|${enemy?.kind || enemy?.id || ""}`;
+      if (this._preloadedStripKey !== stripPreloadKey) {
+        this._preloadedStripKey = stripPreloadKey;
+        for (const src of allActionStripPathsFor(heroRef)) getSpriteStripFrames(src, 5);
+        for (const src of allActionStripPathsFor(enemy)) getSpriteStripFrames(src, 5);
+      }
       if (mode === "playing" && !this.busy) this.startLiveStageLoop();
       else this.stopLiveStageLoop();
     }

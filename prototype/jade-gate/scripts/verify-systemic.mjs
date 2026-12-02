@@ -29,11 +29,13 @@ import {
   EYE_CUTIN_IDS,
   COMBAT_STRIP_IDS,
   CHIBI_STRIP_IDS,
+  ACTION_STRIP_CATALOG,
   CHARACTER_FACING,
   isekaiPortraitPath,
   eyeCutinPath,
   chibiSpritePath,
   combatStripPath,
+  actionStripPath,
   chibiStripPath,
   facingSignFor,
   keyStudioBackdropRGBA,
@@ -423,9 +425,13 @@ function auditAssets() {
     report("MEDIUM", "ASSET", `${chibiBright.length} chibi dolls have bright top-left corners`, chibiBright.join(", "), "assets/chibi/");
   }
 
-  // Check all 8 5-frame Combat Strips & 4 5-frame Chibi Walk Strips!
+  // Check all 51 Combat Strips, 16 Hero Multi-Action Special Strips & 16 Chibi Walk Strips!
+  const actionStripEntries = Object.entries(ACTION_STRIP_CATALOG).flatMap(([id, groups]) =>
+    groups.map((g) => ({ id: `${id}-${g}`, kind: "action-strip", path: `assets/isekai-sprites/${id}-${g}.jpg` })),
+  );
   const stripGroups = [
     ...COMBAT_STRIP_IDS.map((id) => ({ id, kind: "combat-strip", path: `assets/isekai-sprites/${id}-combat.jpg` })),
+    ...actionStripEntries,
     ...CHIBI_STRIP_IDS.map((id) => ({ id, kind: "chibi-strip", path: `assets/chibi-strips/${id}-walk.jpg` })),
   ];
   for (const item of stripGroups) {
@@ -513,6 +519,7 @@ function auditAssets() {
     isekaiCount: isekaiTargets.length,
     chibiCount: CHIBI_ASSET_IDS.length,
     combatStripCount: COMBAT_STRIP_IDS.length,
+    actionStripCount: actionStripEntries.length,
     chibiStripCount: CHIBI_STRIP_IDS.length,
     dimensions: Object.fromEntries(aspectCounts),
   };

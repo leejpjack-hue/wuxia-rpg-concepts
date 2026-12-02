@@ -21,14 +21,14 @@
       "h": 310
     },
     "heroCardBelowStage": true,
-    "rightOpaquePx": 79024,
-    "idlePixelChangePct": 9.05
+    "rightOpaquePx": 78105,
+    "idlePixelChangePct": 10.47
   },
   "newStripsCheck": {
     "qinLiangyuStripLoaded": true,
     "nightHeronStripLoaded": true,
-    "leftOpaquePx": 81124,
-    "rightOpaquePx": 75270
+    "leftOpaquePx": 81293,
+    "rightOpaquePx": 75213
   },
   "cyberBossCheck": {
     "sovereignStripLoaded": true
@@ -39,41 +39,104 @@
     "qinLiangyuChibiLoaded": true,
     "zhaoMinStripLoaded": true,
     "yangYuhuanStripLoaded": true,
-    "leftOpaquePx": 69373,
-    "rightOpaquePx": 72407
+    "leftOpaquePx": 69376,
+    "rightOpaquePx": 72410
+  },
+  "mainHeroMotionsCheck": {
+    "preloadedCounts": {
+      "zhao-yun": 5,
+      "lu-zhishen": 5,
+      "hu-sanniang": 5,
+      "lu-bu": 5,
+      "guan-yu-fallback": 1
+    },
+    "zhaoStrips": {
+      "attack": {
+        "strip": "assets/isekai-sprites/zhao-yun-combat.jpg",
+        "group": "combat"
+      },
+      "signature": {
+        "strip": "assets/isekai-sprites/zhao-yun-signature.jpg",
+        "group": "signature"
+      },
+      "aerial": {
+        "strip": "assets/isekai-sprites/zhao-yun-aerial.jpg",
+        "group": "aerial"
+      },
+      "parry": {
+        "strip": "assets/isekai-sprites/zhao-yun-defense.jpg",
+        "group": "defense"
+      },
+      "awaken": {
+        "strip": "assets/isekai-sprites/zhao-yun-defense.jpg",
+        "group": "defense"
+      },
+      "ultimate": {
+        "strip": "assets/isekai-sprites/zhao-yun-ultimate.jpg",
+        "group": "ultimate"
+      }
+    },
+    "zhaoPanelDiffPct": {
+      "attackVsSignature": 46.75,
+      "attackVsAerial": 51.57,
+      "attackVsParry": 43.47,
+      "attackVsUltimate": 50.4
+    },
+    "rosterSpecials": {
+      "lu-zhishen-signature": {
+        "strip": "assets/isekai-sprites/lu-zhishen-signature.jpg",
+        "group": "signature"
+      },
+      "hu-sanniang-aerial": {
+        "strip": "assets/isekai-sprites/hu-sanniang-aerial.jpg",
+        "group": "aerial"
+      },
+      "lu-bu-signature": {
+        "strip": "assets/isekai-sprites/lu-bu-signature.jpg",
+        "group": "signature"
+      },
+      "lu-bu-ultimate": {
+        "strip": "assets/isekai-sprites/lu-bu-ultimate.jpg",
+        "group": "ultimate"
+      },
+      "guan-yu-signature-fallback": {
+        "strip": "assets/isekai-sprites/guan-yu-combat.jpg",
+        "group": "combat"
+      }
+    }
   },
   "cutsCaptured": {
     "cutinMeta": {
-      "camAngle": "close-hero-eyes",
+      "camAngle": "low-hero-up",
       "phase": "focus",
       "damageText": "",
-      "cutinVisible": true,
+      "cutinVisible": false,
       "cutinRect": {
-        "x": 170.546875,
-        "y": 588.4375,
-        "width": 819.046875,
-        "height": 63.09375,
-        "top": 588.4375,
-        "right": 989.59375,
-        "bottom": 651.53125,
-        "left": 170.546875
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
       },
       "imgRect": {
-        "x": 170.38687133789062,
-        "y": 588.3203125,
-        "width": 1.32000732421875,
-        "height": 1.4007568359375,
-        "top": 588.3203125,
-        "right": 171.70687866210938,
-        "bottom": 589.7210693359375,
-        "left": 170.38687133789062
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
       },
       "cutinIsCutout": true,
       "sakugaEyeMode": "bespoke",
       "skipText": "スキップ ▸▸"
     },
     "lowAngleMeta": {
-      "camAngle": "split-clash",
+      "camAngle": "sky-dive",
       "phase": "strike",
       "damageText": "",
       "cutinVisible": false,
@@ -160,7 +223,7 @@
       "skipText": "スキップ ▸▸"
     },
     "dutchImpactMeta": {
-      "camAngle": "dutch-impact",
+      "camAngle": "over-shoulder-dash",
       "phase": "counter-impact",
       "damageText": "−11",
       "cutinVisible": false,

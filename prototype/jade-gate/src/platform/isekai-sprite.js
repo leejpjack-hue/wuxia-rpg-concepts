@@ -300,16 +300,89 @@ const COMBAT_STRIP_ALIASES = Object.freeze({
   "bell-guard": "canglan-monk",
 });
 
-/** Return the 5-frame combat action strip path (`assets/isekai-sprites/<id>-combat.jpg`) if available, else null. */
-export function combatStripPath(ref) {
+/** Canonical motion-group mapping from every Card Mode duel action to a 5-frame strip motion category. */
+export const ACTION_MOTION_GROUP = Object.freeze({
+  attack: "combat",
+  burst: "combat",
+  assist: "combat",
+  counter: "combat",
+  "counter-special": "signature",
+  technique: "signature",
+  signature: "signature",
+  breaker: "signature",
+  aerial: "aerial",
+  ultimate: "ultimate",
+  guard: "defense",
+  parry: "defense",
+  awaken: "defense",
+  mirage: "defense",
+  tea: "defense",
+});
+
+/**
+ * Main characters with dedicated multi-action 5-frame Card Mode strips
+ * (`assets/isekai-sprites/<id>-<motion>.jpg`) beyond their base `<id>-combat.jpg`.
+ * Each special attack category plays distinct hero-specific body/weapon choreography!
+ */
+export const ACTION_STRIP_CATALOG = Object.freeze({
+  "zhao-yun": Object.freeze(["signature", "aerial", "ultimate", "defense"]),
+  "lu-zhishen": Object.freeze(["signature", "aerial", "ultimate", "defense"]),
+  "hu-sanniang": Object.freeze(["signature", "aerial", "ultimate", "defense"]),
+  "lu-bu": Object.freeze(["signature", "aerial", "ultimate", "defense"]),
+});
+
+/** Resolve canonical strip id (applying story rival & escort aliases). */
+export function canonicalStripIdFor(ref) {
   const id = isekaiAssetIdFor(ref);
   if (!id) return null;
-  if (COMBAT_STRIP_SET.has(id)) return `assets/isekai-sprites/${id}-combat.jpg`;
-  const alias = COMBAT_STRIP_ALIASES[id];
-  if (alias && COMBAT_STRIP_SET.has(alias)) {
-    return `assets/isekai-sprites/${alias}-combat.jpg`;
-  }
+  return COMBAT_STRIP_ALIASES[id] || id;
+}
+
+/** Return the canonical strip motion group (`combat`, `signature`, `aerial`, `ultimate`, or `defense`) for any duel action. */
+export function actionMotionGroupFor(action) {
+  return ACTION_MOTION_GROUP[action] || "combat";
+}
+
+/** Return the 5-frame combat action strip path (`assets/isekai-sprites/<id>-combat.jpg`) if available, else null. */
+export function combatStripPath(ref) {
+  const canon = canonicalStripIdFor(ref);
+  if (!canon) return null;
+  if (COMBAT_STRIP_SET.has(canon)) return `assets/isekai-sprites/${canon}-combat.jpg`;
   return null;
+}
+
+/**
+ * Return the action-specific 5-frame strip path (`assets/isekai-sprites/<id>-<motion>.jpg`)
+ * when the hero has bespoke multi-action motion art for `action`, else gracefully fall back
+ * to their base `<id>-combat.jpg` strip (zero 404s for non-main fighters!).
+ */
+export function actionStripPath(ref, action = "attack") {
+  const canon = canonicalStripIdFor(ref);
+  if (!canon) return null;
+  const group = actionMotionGroupFor(action);
+  if (group !== "combat") {
+    const groups = ACTION_STRIP_CATALOG[canon];
+    if (groups && groups.includes(group)) {
+      return `assets/isekai-sprites/${canon}-${group}.jpg`;
+    }
+  }
+  return combatStripPath(ref);
+}
+
+/** Return all unique 5-frame Card Mode strip paths for a fighter (for zero-stall preloading on duel entry). */
+export function allActionStripPathsFor(ref) {
+  const canon = canonicalStripIdFor(ref);
+  if (!canon) return [];
+  const paths = [];
+  const base = combatStripPath(ref);
+  if (base) paths.push(base);
+  const groups = ACTION_STRIP_CATALOG[canon];
+  if (groups) {
+    for (const group of groups) {
+      paths.push(`assets/isekai-sprites/${canon}-${group}.jpg`);
+    }
+  }
+  return paths;
 }
 
 /** Return the 5-frame Q-Mode chibi walk strip path (`assets/chibi-strips/<id>-walk.jpg`) if available, else null. */
