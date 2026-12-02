@@ -286,15 +286,20 @@ export class RoamView {
     this.$("roam-score").textContent = this.t(g.score);
     const left = g.roam.field.length;
     this.$("roam-remaining").textContent = this.t(`${left} ${left === 1 ? "RIVAL" : "RIVALS"} ON THE PASS`);
+    const lang = session.profile.settings.language;
+    const qmodeBtn = this.$("roam-qmode");
+    if (qmodeBtn) qmodeBtn.textContent = this.t(this.qMode ? "Q-Doll: ON" : "Q-Doll: OFF");
     const carried = g.curios || [];
     const chips = this.$("roam-curios");
-    const chipsHtml = carried.map((id) => {
-      const curio = curioById(id);
-      return curio ? `<span class="curio-chip" title="${curio.name}: ${curio.description}">${curio.icon}</span>` : "";
-    }).join("");
-    if (chips && chips.dataset.curios !== carried.join(",")) {
-      chips.dataset.curios = carried.join(",");
-      chips.innerHTML = chipsHtml;
+    const curioKey = `${lang}:${carried.join(",")}`;
+    if (chips && chips.dataset.curios !== curioKey) {
+      chips.dataset.curios = curioKey;
+      chips.innerHTML = carried.map((id) => {
+        const curio = curioById(id);
+        if (!curio) return "";
+        const tip = `${this.t(curio.name)}: ${this.t(curio.description)}`.replace(/"/g, "&quot;");
+        return `<span class="curio-chip" title="${tip}">${curio.icon}</span>`;
+      }).join("");
     }
     const hero = this.$("roam-hero"),
       src = `assets/${g.p.id}-sprite.png`;
@@ -476,13 +481,15 @@ export class RoamView {
         el.className = index === 0
           ? "party-hp-chip lead"
           : `party-hp-chip swap-ready${cue ? " swap-cue" : ""}`;
+        if (index > 0) el.title = this.t("Tap to take the lead");
       }
     });
     // Weather chip: run-seeded, static per run.
     const weatherChip = this.$("roam-weather");
     const weather = g.weather || WEATHERS[0];
-    if (weatherChip && weatherChip.dataset.weather !== weather.id) {
-      weatherChip.dataset.weather = weather.id;
+    const weatherKey = `${this.session?.profile?.settings?.language || "ja"}:${weather.id}`;
+    if (weatherChip && weatherChip.dataset.weather !== weatherKey) {
+      weatherChip.dataset.weather = weatherKey;
       weatherChip.textContent = `${weather.cn} ${this.t(weather.name)}`.replace(/^(.) \1.+$/, "$1");
       if (weather.note) weatherChip.title = this.t(weather.note);
     }

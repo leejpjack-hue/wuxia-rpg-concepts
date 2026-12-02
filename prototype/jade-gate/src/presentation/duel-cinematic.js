@@ -714,9 +714,9 @@ export class DuelCinematic {
       }
       if (phase === "impact") {
         number.textContent = damage ? `−${damage}` : "";
-        node.querySelector(".film-caption").textContent = this.t(
-          oath ? `${follower?.name || "Ally"} · ${oath.name}` : `${follower?.name || "Ally"} assists`,
-        );
+        node.querySelector(".film-caption").textContent = oath
+          ? `${this.t(follower?.name || "Ally")} · ${this.t(oath.name)}`
+          : this.t(`${follower?.name || "Ally"} assists`);
         this.cue({ type: "hit" });
       }
     }, () => { this.cancel(); complete(); });

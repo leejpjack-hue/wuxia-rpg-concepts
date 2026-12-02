@@ -79,10 +79,24 @@
 }
 #intent-next { display: block; font-size: 15px; font-weight: 700; color: #e7f6ee; margin-top: 2px; }
 #intent-next:empty { display: none; }
-/* Meridian vessel headings inside the tea-house choice list. */
+/* Meridian vessel headings inside the tea-house and codex choice lists. */
+.modal #choices:has(.vessel-heading) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+  max-height: 52vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.modal #choices:has(.vessel-heading) .upgrade {
+  min-height: 0;
+  padding: 12px 14px;
+}
 .vessel-heading {
-  margin: 14px 0 4px; font-size: 9px; letter-spacing: 1.4px; text-transform: uppercase;
-  color: var(--jade); border-bottom: 1px solid var(--line); padding-bottom: 3px;
+  grid-column: 1 / -1;
+  text-align: left;
+  margin: 12px 0 2px; font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase;
+  color: var(--jade); border-bottom: 1px solid var(--line); padding-bottom: 4px;
 }
 .vessel-heading:first-child { margin-top: 0; }
 /* Bleed/poison/stun readouts under the health bars. */
@@ -251,6 +265,8 @@
   padding: 1px 6px; border-radius: 999px;
   background: #ffffff14; color: #dbe9e3;
 }
+html[lang="ja"] .duel-actions button[data-tier="special"]::after { content: "奥義"; letter-spacing: 0.8px; }
+html[lang="ja"] .duel-actions button[data-tier="tactical"]::after { content: "戦術"; letter-spacing: 0.8px; }
 .duel-actions button[data-ready="true"]:enabled {
   box-shadow: 0 0 14px color-mix(in srgb, #7cf5e2 40%, transparent), inset 0 0 18px #7cf5e222;
   border-color: #8df7e6;

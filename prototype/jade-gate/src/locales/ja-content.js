@@ -83,6 +83,9 @@ const scenes = {
 export const contentMessages = {'The road ahead': 'この先の道', 'Whispering Bamboo': '囁く竹林', 'Mount Canglan': '滄嵐山'};
 for (const hero of HEROES) {
   contentMessages[hero.description] = biographies[hero.id];
+  if (hero.isekai?.isekaiClass && hero.isekai?.isekaiClassJa) {
+    contentMessages[hero.isekai.isekaiClass] = hero.isekai.isekaiClassJa;
+  }
   for (const [key, texts] of Object.entries({...scenes, 'warden-intro': warden[hero.id], 'heron-intro': heron[hero.id], 'lu-bu-rival-intro': hero.id === 'lu-bu' ? ['山は呪われた俺の誓約を映す。この影を倒せば、ついに鎖は切れる。', 'ならば人ではなく、誓約を断つ。戟を取れ。'] : ['灰の誓約が俺の戟を縛る。退け。さもなくば、その重みを知ることになる。', 'ならば人ではなく、誓約を断つ。戟を取れ。']}))
     if (texts) dialogueFor(key, hero).forEach((line, index) => {
       if (texts[index]) contentMessages[line.text] = texts[index];

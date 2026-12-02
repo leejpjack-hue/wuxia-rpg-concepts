@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "curioTooltips": [
+    "玉佩: 各決闘で最初の防御は体力も6回復する。",
+    "双鉄環: 三回ごとの攻撃はダメージ50%増。",
+    "夜眼の護符: 敵の行動が一手先まで読める。",
+    "灰の帳簿: 倒した敵の名声が30増える。"
+  ],
+  "scans": {
+    "cardScan": {
+      "visibleTextLen": 1197,
+      "leaks": []
+    },
+    "shopScan": {
+      "visibleTextLen": 214,
+      "leaks": []
+    },
+    "codexScan": {
+      "visibleTextLen": 258,
+      "leaks": []
+    },
+    "teaScan": {
+      "visibleTextLen": 413,
+      "leaks": []
+    }
+  },
+  "devtools": {
+    "pageErrors": [],
+    "consoleErrors": [],
+    "httpErrors": []
+  }
+}

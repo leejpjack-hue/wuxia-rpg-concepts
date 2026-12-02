@@ -17,6 +17,7 @@ const isBrowserRuntime = () => typeof Image !== "undefined" && typeof document !
 export class GameView {
   constructor(session, document, onGesture = () => {}) {
     this.session = session;
+    this.language = session.profile.settings.language;
     this.t = text => translate(text, session.profile.settings.language);
     this.document = document;
     this.$ = (id) => document.getElementById(id);
@@ -373,7 +374,7 @@ export class GameView {
     const carried = (g.curios || [])
       .map((id) => curioById(id))
       .filter(Boolean)
-      .map((curio) => `${curio.icon} ${curio.name}`)
+      .map((curio) => `${curio.icon} ${this.t(curio.name)}`)
       .join(" · ");
     if (map.judgement) {
       this.modal(
@@ -397,7 +398,9 @@ export class GameView {
       this.modal(
         `ACT ${session.act.number} · ${this.t(session.act.name.toUpperCase())}`,
         "The pass merchant",
-        `${g.score} Renown to spend. ${carried ? `Carried curios: ${this.t(carried)}. ` : ""}The road is long.`,
+        carried
+          ? `${g.score} Renown to spend. Carried curios: ${carried}. The road is long.`
+          : `${g.score} Renown to spend. The road is long.`,
       );
       const portrait = this.document.createElement("img");
       portrait.src = isBrowserRuntime() ? "assets/isekai/merchant.jpg" : "assets/merchant.png";
@@ -454,7 +457,7 @@ export class GameView {
         `ACT ${session.act.number} · ${this.t(session.act.name.toUpperCase())}`,
         "Wayside on the open pass",
         carried
-          ? `The pass stretches on. Carried curios: ${this.t(carried)}`
+          ? `The pass stretches on. Carried curios: ${carried}`
           : "The pass stretches on. Rivals hold their ground ahead.",
       );
       this.button("Return to the pass", () => session.resumeOpenField(), { primary: true });
@@ -465,7 +468,7 @@ export class GameView {
         `ACT ${session.act.number} · ${this.t(session.act.name.toUpperCase())}`,
         "The pass forks ahead",
         carried
-          ? `Choose your next step. Carried curios: ${this.t(carried)}`
+          ? `Choose your next step. Carried curios: ${carried}`
           : "Choose your next step along the pass.",
       );
       for (const node of nodes) {
@@ -526,8 +529,10 @@ export class GameView {
       this.$("choices").appendChild(heading);
       for (const entry of entries) {
         if (!entry.known) continue;
+        const localizedName = this.t(entry.name);
+        const prefix = this.language !== "ja" && entry.cn && entry.cn !== localizedName ? `${entry.cn} ` : "";
         const b = this.button(
-          `${entry.cn ? entry.cn + " " : ""}${entry.name} — ${entry.line}`,
+          `${prefix}${localizedName} — ${this.t(entry.line)}`,
           () => {},
           { disabled: true, parent: "choices" },
         );
@@ -648,16 +653,18 @@ export class GameView {
       for (const vessel of VESSELS) {
         const heading = this.document.createElement("p");
         heading.className = "vessel-heading";
-        heading.textContent = `${this.t(vessel.name)} ${vessel.cn} · ${this.t(`+${vessel.amount} ${vessel.unit} per point`)}`;
+        const vesselName = this.t(vessel.name);
+        heading.textContent = `${vesselName}${vesselName !== vessel.cn ? ` ${vessel.cn}` : ""} · ${this.t(`+${vessel.amount} ${vessel.unit} per point`)}`;
         this.$("choices").appendChild(heading);
         for (const node of MERIDIAN_NODES.filter((item) => item.vessel === vessel.id)) {
           const state = meridianState(session.profile, node.id);
+          const pointLabel = this.t(node.point);
           const b = this.button(
             state.struck
-              ? `✓ ${node.point}`
+              ? `✓ ${pointLabel}`
               : state.locked
-                ? `${node.point} · ${this.t("requires")} ${node.requires.map((need) => nodeById(need).point).join(" + ")}`
-                : `${node.point} · ${node.cost} ${this.t("Renown")}`,
+                ? `${pointLabel} · ${this.t("requires")} ${node.requires.map((need) => this.t(nodeById(need).point)).join(" + ")}`
+                : `${pointLabel} · ${node.cost} ${this.t("Renown")}`,
             () => session.buy(node.id),
             { disabled: state.struck || state.locked || !state.affordable, parent: "choices" },
           );
@@ -670,13 +677,14 @@ export class GameView {
       this.$("choices").appendChild(crossHeading);
       for (const node of MERIDIAN_NODES.filter((item) => item.vessel === "cross")) {
         const state = meridianState(session.profile, node.id);
+        const pointLabel = this.t(node.point);
         // Every perk row reads the same way — name, effect, cost — whether or
         // not the gates are met, so the player knows what Renown buys first.
         const b = this.button(
           state.struck
-            ? `✓ ${node.point} · ${this.t(node.effect)}`
-            : `${node.point} · ${this.t(node.effect)} · ${node.cost} ${this.t("Renown")}`
-              + (state.locked ? ` · ${this.t("requires")} ${node.requires.map((need) => nodeById(need).point).join(" + ")}` : ""),
+            ? `✓ ${pointLabel} · ${this.t(node.effect)}`
+            : `${pointLabel} · ${this.t(node.effect)} · ${node.cost} ${this.t("Renown")}`
+              + (state.locked ? ` · ${this.t("requires")} ${node.requires.map((need) => this.t(nodeById(need).point)).join(" + ")}` : ""),
           () => session.buy(node.id),
           { disabled: state.struck || state.locked || !state.affordable, parent: "choices" },
         );

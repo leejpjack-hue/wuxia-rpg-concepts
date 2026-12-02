@@ -275,14 +275,14 @@ export class DuelView {
   renderCurios(elementId, ids) {
     const node = this.$(elementId);
     if (!node) return;
-    const key = (ids || []).join(",");
+    const key = `${this.language}:${(ids || []).join(",")}`;
     if (node.dataset.curios !== key) {
       node.dataset.curios = key;
       node.innerHTML = (ids || []).map((id) => {
         const curio = curioById(id);
-        return curio
-          ? `<span class="curio-chip" title="${curio.name}: ${curio.description}">${curio.icon}</span>`
-          : "";
+        if (!curio) return "";
+        const tip = `${this.t(curio.name)}: ${this.t(curio.description)}`.replace(/"/g, "&quot;");
+        return `<span class="curio-chip" title="${tip}">${curio.icon}</span>`;
       }).join("");
     }
   }
@@ -297,7 +297,7 @@ export class DuelView {
     if (status?.vulnerable) chips.push(`Vulnerable +${Math.round((status.vulnerable.bonus || 0.35) * 100)}%×${status.vulnerable.turns}`);
     if (status?.stunned) chips.push("Stunned");
     for (const c of extraChips) if (c) chips.push(c);
-    const text = this.t(chips.join(" · "));
+    const text = chips.map((chip) => this.t(chip)).join(" · ");
     if (node.textContent !== text) node.textContent = text;
   }
 
@@ -454,7 +454,10 @@ export class DuelView {
       const nameEl = this.$(`${key}-name`);
       const detailEl = this.$(`${key}-detail`);
       if (nameEl) nameEl.textContent = this.t(spec.name);
-      if (detailEl) detailEl.textContent = this.t(`${spec.flow ? `${spec.flow} Flow` : "0 Flow · Free"} · ${spec.description}`);
+      if (detailEl) {
+        const flowText = spec.flow ? this.t(`${spec.flow} Flow`) : this.t("0 Flow · Free");
+        detailEl.textContent = `${flowText} · ${this.t(spec.description)}`;
+      }
     }
 
     // Rival focus: the gathering gauge under the intent badge.

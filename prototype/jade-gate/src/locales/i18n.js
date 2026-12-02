@@ -8,8 +8,9 @@ const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const templates = Object.entries(catalog).filter(([key]) => key.includes('{')).map(([key, value]) => {
   const names = [...key.matchAll(/\{(\w+)\}/g)].map(match => match[1]);
   const parts = key.split(/\{\w+\}/).map(escape);
-  return { pattern: new RegExp('^' + parts.join('(.+?)') + '$', 'iu'), names, value };
-});
+  const literalLen = parts.reduce((sum, part) => sum + part.length, 0);
+  return { pattern: new RegExp('^' + parts.join('(.+?)') + '$', 'iu'), names, value, literalLen };
+}).sort((a, b) => b.literalLen - a.literalLen || b.names.length - a.names.length);
 export function translate(text, language = DEFAULT_LANGUAGE, depth = 0) {
   if (language === 'en' || typeof text !== 'string' || !text || depth > 4) return text;
   const value = exact.get(text.toLowerCase());
