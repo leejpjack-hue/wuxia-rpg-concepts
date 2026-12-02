@@ -88,7 +88,7 @@ test('the tea house shows each gated perk effect before it is unlocked', () => {
   session.menu(); // exploring → menu → waystation are the legal edges
   session.transition('waystation');
   const labels = $('choices').children.map((child) => child.textContent).join(' ');
-  assert.match(labels, /二壶から始める/);        // Dragon's Cavity: second pot of tea
+  assert.match(labels, /二壺から始める/);        // Dragon's Cavity: second pot of tea
   assert.match(labels, /気消費が5減る/);         // Dantian: techniques cost 5 less
   assert.match(labels, /一つ増える/);            // Phoenix Eye: a fourth choice
 });
