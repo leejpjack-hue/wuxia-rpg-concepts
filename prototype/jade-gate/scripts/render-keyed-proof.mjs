@@ -404,5 +404,23 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     { id: "yang-zhi", ref: "assets/chibi/yang-zhi.jpg", strip: "assets/chibi-strips/yang-zhi-walk.jpg" },
     { id: "venom-adept", ref: "assets/chibi/venom-adept.jpg", strip: "assets/chibi-strips/venom-adept-walk.jpg" },
   ], 116);
-  console.log(JSON.stringify({ combatStats, expandedStats, cyberStats, courtHeroStats, chibiStats, chibiExpandedStats }, null, 2));
+  const mainHeroMotionStats = renderProofSheet("capscreens-isekai-motion/proof-main-hero-motions.png", [
+    { id: "zhao-yun-signature", ref: "assets/isekai/zhao-yun.jpg", strip: "assets/isekai-sprites/zhao-yun-signature.jpg" },
+    { id: "zhao-yun-aerial", ref: "assets/isekai/zhao-yun.jpg", strip: "assets/isekai-sprites/zhao-yun-aerial.jpg" },
+    { id: "zhao-yun-ultimate", ref: "assets/isekai/zhao-yun.jpg", strip: "assets/isekai-sprites/zhao-yun-ultimate.jpg" },
+    { id: "zhao-yun-defense", ref: "assets/isekai/zhao-yun.jpg", strip: "assets/isekai-sprites/zhao-yun-defense.jpg" },
+    { id: "lu-zhishen-signature", ref: "assets/isekai/lu-zhishen.jpg", strip: "assets/isekai-sprites/lu-zhishen-signature.jpg" },
+    { id: "lu-zhishen-aerial", ref: "assets/isekai/lu-zhishen.jpg", strip: "assets/isekai-sprites/lu-zhishen-aerial.jpg" },
+    { id: "lu-zhishen-ultimate", ref: "assets/isekai/lu-zhishen.jpg", strip: "assets/isekai-sprites/lu-zhishen-ultimate.jpg" },
+    { id: "lu-zhishen-defense", ref: "assets/isekai/lu-zhishen.jpg", strip: "assets/isekai-sprites/lu-zhishen-defense.jpg" },
+    { id: "hu-sanniang-signature", ref: "assets/isekai/hu-sanniang.jpg", strip: "assets/isekai-sprites/hu-sanniang-signature.jpg" },
+    { id: "hu-sanniang-aerial", ref: "assets/isekai/hu-sanniang.jpg", strip: "assets/isekai-sprites/hu-sanniang-aerial.jpg" },
+    { id: "hu-sanniang-ultimate", ref: "assets/isekai/hu-sanniang.jpg", strip: "assets/isekai-sprites/hu-sanniang-ultimate.jpg" },
+    { id: "hu-sanniang-defense", ref: "assets/isekai/hu-sanniang.jpg", strip: "assets/isekai-sprites/hu-sanniang-defense.jpg" },
+    { id: "lu-bu-signature", ref: "assets/isekai/lu-bu.jpg", strip: "assets/isekai-sprites/lu-bu-signature.jpg" },
+    { id: "lu-bu-aerial", ref: "assets/isekai/lu-bu.jpg", strip: "assets/isekai-sprites/lu-bu-aerial.jpg" },
+    { id: "lu-bu-ultimate", ref: "assets/isekai/lu-bu.jpg", strip: "assets/isekai-sprites/lu-bu-ultimate.jpg" },
+    { id: "lu-bu-defense", ref: "assets/isekai/lu-bu.jpg", strip: "assets/isekai-sprites/lu-bu-defense.jpg" },
+  ], 112);
+  console.log(JSON.stringify({ combatStats, expandedStats, cyberStats, courtHeroStats, chibiStats, chibiExpandedStats, mainHeroMotionStats }, null, 2));
 }

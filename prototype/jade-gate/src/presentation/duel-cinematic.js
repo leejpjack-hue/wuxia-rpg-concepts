@@ -11,6 +11,9 @@ import {
   isekaiPortraitPath,
   eyeCutinPath,
   combatStripPath,
+  actionStripPath,
+  actionMotionGroupFor,
+  allActionStripPathsFor,
   applyIsekaiCutoutToImg,
   getCutoutCanvasSync,
   getCutoutCanvas,
@@ -266,8 +269,6 @@ export class DuelCinematic {
       // Route directly to 17–18 isekai cutouts & warm Canvas puppet sprites.
       const heroIsekai = isekaiPortraitPath(hero);
       const enemyIsekai = isekaiPortraitPath(enemy);
-      const heroStripSrc = combatStripPath(hero);
-      const enemyStripSrc = combatStripPath(enemy);
       if (heroIsekai) {
         applyIsekaiCutoutToImg(filmHero, heroIsekai);
         getCutoutCanvas(heroIsekai);
@@ -280,8 +281,8 @@ export class DuelCinematic {
         const enemyGhost = node.querySelector?.(".film-enemy-ghost");
         if (enemyGhost) applyIsekaiCutoutToImg(enemyGhost, enemyIsekai);
       }
-      if (heroStripSrc) getSpriteStripFrames(heroStripSrc, 5);
-      if (enemyStripSrc) getSpriteStripFrames(enemyStripSrc, 5);
+      for (const s of allActionStripPathsFor(hero)) getSpriteStripFrames(s, 5);
+      for (const s of allActionStripPathsFor(enemy)) getSpriteStripFrames(s, 5);
       const heroEyeSrc = eyeCutinPath(hero);
       const enemyEyeSrc = eyeCutinPath(enemy);
       if (heroEyeSrc) getRawImage(heroEyeSrc);
@@ -325,8 +326,21 @@ export class DuelCinematic {
     const enemySrc = isekaiPortraitPath(enemy);
     const heroEyeSrc = eyeCutinPath(hero);
     const enemyEyeSrc = eyeCutinPath(enemy);
-    const heroStripSrc = combatStripPath(hero);
-    const enemyStripSrc = combatStripPath(enemy);
+    const heroBaseStripSrc = combatStripPath(hero);
+    const heroActionStripSrc = actionStripPath(hero, action);
+    const heroMotionGroup = heroActionStripSrc && heroActionStripSrc !== heroBaseStripSrc
+      ? actionMotionGroupFor(action)
+      : "combat";
+    const enemyBaseStripSrc = combatStripPath(enemy);
+    const enemyCounterStripSrc = actionStripPath(enemy, counterSpecial ? "counter-special" : "counter");
+    if (heroActionStripSrc) getSpriteStripFrames(heroActionStripSrc, 5);
+    if (enemyCounterStripSrc && enemyCounterStripSrc !== enemyBaseStripSrc) {
+      getSpriteStripFrames(enemyCounterStripSrc, 5);
+    }
+    if (this.node.dataset) {
+      this.node.dataset.heroMotionStrip = heroActionStripSrc || "";
+      this.node.dataset.heroMotionGroup = heroMotionGroup;
+    }
     const heroFace = facingSignFor(hero, "right");
     const enemyFace = facingSignFor(enemy, "left");
     const heroStripFace = facingSignFor(hero, "right", { strip: true });
@@ -343,11 +357,26 @@ export class DuelCinematic {
       const counterActive = counter && elapsedMs >= replyAtMs;
       const counterElapsedMs = counterActive ? elapsedMs - replyAtMs : 0;
 
+      const heroBaseStrip = heroBaseStripSrc ? getSpriteStripFramesSync(heroBaseStripSrc, 5) : null;
+      const heroActionStrip = heroActionStripSrc ? getSpriteStripFramesSync(heroActionStripSrc, 5) : null;
+      const useActionStripNow = !!heroActionStrip && (!counterActive || heroMotionGroup === "defense");
+      const heroStrip = useActionStripNow ? heroActionStrip : (heroBaseStrip || heroActionStrip);
+      const activeMotionGroup = (useActionStripNow && heroActionStripSrc !== heroBaseStripSrc)
+        ? heroMotionGroup
+        : "combat";
+
+      const enemyBaseStrip = enemyBaseStripSrc ? getSpriteStripFramesSync(enemyBaseStripSrc, 5) : null;
+      const enemyCounterStrip = (counterActive && enemyCounterStripSrc)
+        ? getSpriteStripFramesSync(enemyCounterStripSrc, 5)
+        : null;
+      const enemyStrip = enemyCounterStrip || enemyBaseStrip;
+
       const state = evaluateCinemaState(action, elapsedMs, result, {
         counterActive,
         counterElapsedMs,
         counterSpecial,
         replyAtMs,
+        heroMotionGroup: activeMotionGroup,
       });
 
       const w = stageCanvas.width || 1280;
@@ -376,8 +405,6 @@ export class DuelCinematic {
 
       const heroSprite = getCutoutCanvasSync(heroSrc);
       const enemySprite = getCutoutCanvasSync(enemySrc);
-      const heroStrip = heroStripSrc ? getSpriteStripFramesSync(heroStripSrc, 5) : null;
-      const enemyStrip = enemyStripSrc ? getSpriteStripFramesSync(enemyStripSrc, 5) : null;
       const effectiveHeroFace = heroStrip ? heroStripFace : heroFace;
       const effectiveEnemyFace = enemyStrip ? enemyStripFace : enemyFace;
       const heroScaleMul = state.cam.heroScale || 1;

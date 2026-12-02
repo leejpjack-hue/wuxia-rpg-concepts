@@ -17,11 +17,16 @@ import {
   EYE_CUTIN_IDS,
   COMBAT_STRIP_IDS,
   CHIBI_STRIP_IDS,
+  ACTION_MOTION_GROUP,
+  ACTION_STRIP_CATALOG,
   CHARACTER_FACING,
   isekaiPortraitPath,
   eyeCutinPath,
   chibiSpritePath,
   combatStripPath,
+  actionMotionGroupFor,
+  actionStripPath,
+  allActionStripPathsFor,
   chibiStripPath,
   facingSignFor,
   keyStudioBackdropRGBA,
@@ -273,6 +278,62 @@ test("PROPERTY: 10 FPS (5 sprites / 0.5s) combat & chibi strip selectors + valle
     const p = chibiStripPath(hero);
     assert.ok(p && existsSync(p), `100% core Quick-Play hero chibi walk strip coverage: ${hero.id} -> ${p}`);
   }
+  // Main characters each have 4 bespoke special-action strips beyond `-combat.jpg` (16 total) + clean fallback for all other fighters
+  const mainHeroes = ["zhao-yun", "lu-zhishen", "hu-sanniang", "lu-bu"];
+  assert.deepEqual(Object.keys(ACTION_STRIP_CATALOG).sort(), [...mainHeroes].sort());
+  for (const id of mainHeroes) {
+    const attackP = actionStripPath(id, "attack");
+    const sigP = actionStripPath(id, "signature");
+    const techP = actionStripPath(id, "technique");
+    const breakerP = actionStripPath(id, "breaker");
+    const aerialP = actionStripPath(id, "aerial");
+    const ultP = actionStripPath(id, "ultimate");
+    const parryP = actionStripPath(id, "parry");
+    const awakenP = actionStripPath(id, "awaken");
+    const mirageP = actionStripPath(id, "mirage");
+    const guardP = actionStripPath(id, "guard");
+    assert.equal(attackP, `assets/isekai-sprites/${id}-combat.jpg`);
+    assert.equal(sigP, `assets/isekai-sprites/${id}-signature.jpg`);
+    assert.equal(techP, sigP);
+    assert.equal(breakerP, sigP);
+    assert.equal(aerialP, `assets/isekai-sprites/${id}-aerial.jpg`);
+    assert.equal(ultP, `assets/isekai-sprites/${id}-ultimate.jpg`);
+    assert.equal(parryP, `assets/isekai-sprites/${id}-defense.jpg`);
+    assert.equal(awakenP, parryP);
+    assert.equal(mirageP, parryP);
+    assert.equal(guardP, parryP);
+    const distinctPaths = new Set([attackP, sigP, aerialP, ultP, parryP]);
+    assert.equal(distinctPaths.size, 5, `${id} must expose 5 distinct motion strips across attack/signature/aerial/ultimate/defense`);
+    const preload = allActionStripPathsFor(id);
+    assert.equal(preload.length, 5, `${id} preloads all 5 motion strips on duel entry`);
+    for (const p of preload) {
+      assert.ok(existsSync(p), `main-hero action strip exists on disk: ${p}`);
+    }
+  }
+  // Boss alias `lu-bu-rival` inherits Lü Bu's signature strip on rival special!
+  assert.equal(actionStripPath({ kind: "lu-bu-rival" }, "counter-special"), "assets/isekai-sprites/lu-bu-signature.jpg");
+  assert.equal(actionMotionGroupFor("unknown-action"), "combat");
+  // Non-main heroes & enemies cleanly fall back to `<id>-combat.jpg` across every action (zero 404s!)
+  const allMotionActions = Object.keys(ACTION_MOTION_GROUP);
+  for (const hero of HEROES.filter((h) => !mainHeroes.includes(h.id))) {
+    const base = combatStripPath(hero);
+    for (const act of allMotionActions) {
+      assert.equal(actionStripPath(hero, act), base, `non-main hero ${hero.id} falls back to base combat strip for ${act}`);
+    }
+    assert.deepEqual(allActionStripPathsFor(hero), [base]);
+  }
+  // Bespoke cinema pose selection uses semantic defense/signature/aerial/ultimate frames when action strips are active
+  assert.equal(evaluateCinemaState("guard", 650, {}, { heroMotionGroup: "defense" }).hero.stripFrame, 1, "defense strip uses deflect Frame 1 on guard peak");
+  assert.equal(evaluateCinemaState("guard", 650, {}, { heroMotionGroup: "combat" }).hero.stripFrame, 0, "combat fallback stays calm guard Frame 0");
+  assert.equal(evaluateCinemaState("awaken", 1200, {}, { heroMotionGroup: "defense" }).hero.stripFrame, 2, "defense strip uses qi-meditation Frame 2 on awaken");
+  assert.equal(evaluateCinemaState("awaken", 2000, {}, { heroMotionGroup: "defense" }).hero.stripFrame, 2, "defense strip settles calmly on qi-meditation Frame 2 (no random riposte flash)");
+  assert.equal(evaluateCinemaState("mirage", 1000, {}, { heroMotionGroup: "defense" }).hero.stripFrame, 3, "defense strip uses mirage evade spin Frame 3");
+  assert.equal(evaluateCinemaState("signature", 400, {}, { heroMotionGroup: "signature" }).hero.stripFrame, 0, "signature strip opens on Coiled Prep Frame 0");
+  assert.equal(evaluateCinemaState("signature", 4900, {}, { heroMotionGroup: "signature" }).hero.stripFrame, 4, "signature strip holds Zanshin Recovery Frame 4 through aftermath");
+  assert.equal(evaluateCinemaState("aerial", 1200, {}, { heroMotionGroup: "aerial" }).hero.stripFrame, 2, "aerial strip uses mid-air spin Frame 2");
+  assert.equal(evaluateCinemaState("aerial", 3700, {}, { heroMotionGroup: "aerial" }).hero.stripFrame, 4, "aerial strip holds three-point landing Frame 4 through aftermath");
+  assert.equal(evaluateCinemaState("ultimate", 320, {}, { heroMotionGroup: "ultimate" }).hero.stripFrame, 0, "ultimate strip opens on Awakening Aura Frame 0");
+  assert.equal(evaluateCinemaState("ultimate", 6300, {}, { heroMotionGroup: "ultimate" }).hero.stripFrame, 4, "ultimate strip holds Stoic Zanshin Frame 4 through aftermath (no awakening-flame flash)");
   assert.equal(EYE_CUTIN_IDS.length, 10);
   for (const id of EYE_CUTIN_IDS) {
     const p = eyeCutinPath(id);
