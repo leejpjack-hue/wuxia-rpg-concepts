@@ -31,6 +31,37 @@ const ACTION_HOTKEYS = Object.freeze({
   "9": "aerial", "0": "awaken", q: "breaker", Q: "breaker", r: "mirage", R: "mirage",
 });
 
+export const ACTION_TIERS = Object.freeze(["core", "special", "tactical"]);
+
+/** Pure helper: step mobile action tier left/right without wrapping past ends. */
+export function nextActionTier(current, delta = 1) {
+  const idx = ACTION_TIERS.indexOf(current);
+  const base = idx >= 0 ? idx : 0;
+  const next = Math.max(0, Math.min(ACTION_TIERS.length - 1, base + (delta >= 0 ? 1 : -1)));
+  return ACTION_TIERS[next];
+}
+
+/** Pure helper: summarize visible, enabled, ready, and recommended action counts per tier. */
+export function summarizeTierStates(buttons) {
+  const summary = {
+    core: { visible: 0, enabled: 0, ready: 0, recommended: 0 },
+    special: { visible: 0, enabled: 0, ready: 0, recommended: 0 },
+    tactical: { visible: 0, enabled: 0, ready: 0, recommended: 0 },
+  };
+  for (const btn of buttons || []) {
+    const tier = btn?.tier || btn?.dataset?.tier;
+    if (!tier || !(tier in summary) || btn.hidden) continue;
+    const bucket = summary[tier];
+    bucket.visible++;
+    if (!btn.disabled) bucket.enabled++;
+    const ready = btn.ready === true || btn.dataset?.ready === "true";
+    const recommended = btn.recommended === true || btn.dataset?.recommended === "true";
+    if (ready && !btn.disabled) bucket.ready++;
+    if (recommended && !btn.disabled) bucket.recommended++;
+  }
+  return summary;
+}
+
 export class DuelView {
   constructor(session, document, onGesture = () => {}) {
     this.session = session;
@@ -46,13 +77,18 @@ export class DuelView {
     };
     this.onGesture = onGesture;
     this.busy = false;
+    this.activeTier = "core";
     this._stageRaf = 0;
     this._lastTrackKey = "";
     this._lastLogKey = "";
+    this._swipeOrigin = null;
     this.cinematic = new DuelCinematic(document, this.$("duel-table"), (cue) => session.bus.emit("audio:sfx", cue), (text) => this.t(text));
     this.actionButtons = [...document.querySelectorAll("[data-action]")];
     for (const button of this.actionButtons)
       button.onclick = () => this.act(button.dataset.action);
+    this.tierTabs = [...(document.querySelectorAll?.("[data-tier-tab]") || [])];
+    for (const tab of this.tierTabs)
+      tab.onclick = () => this.setActionTier(tab.dataset.tierTab);
     this.stanceButtons = [...document.querySelectorAll("[data-stance]")];
     for (const button of this.stanceButtons)
       button.onclick = () => {
@@ -62,6 +98,36 @@ export class DuelView {
       };
     const assistBtn = this.$("card-assist");
     if (assistBtn) assistBtn.onclick = () => this.assist();
+    const intentBadge = this.$("intent-badge");
+    if (intentBadge) {
+      intentBadge.onclick = () => {
+        if (!intentBadge.dataset) return;
+        const expanded = intentBadge.dataset.expanded === "true";
+        intentBadge.dataset.expanded = expanded ? "false" : "true";
+        intentBadge.setAttribute?.("aria-expanded", String(!expanded));
+      };
+    }
+    this._onDeckTouchStart = (event) => {
+      const t = event.changedTouches?.[0];
+      this._swipeOrigin = t ? { x: t.clientX, y: t.clientY } : null;
+    };
+    this._onDeckTouchEnd = (event) => {
+      if (!this._swipeOrigin) return;
+      const t = event.changedTouches?.[0];
+      const origin = this._swipeOrigin;
+      this._swipeOrigin = null;
+      if (!t) return;
+      const dx = t.clientX - origin.x;
+      const dy = t.clientY - origin.y;
+      if (Math.abs(dx) >= 42 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+        this.shiftActionTier(dx < 0 ? 1 : -1);
+      }
+    };
+    const deck = this.$("duel-actions");
+    if (deck?.addEventListener) {
+      deck.addEventListener("touchstart", this._onDeckTouchStart, { passive: true });
+      deck.addEventListener("touchend", this._onDeckTouchEnd, { passive: true });
+    }
     for (const id of ["hero-image", "enemy-image"])
       this.$(id).onerror = () => { this.$(id).hidden = true; };
     this.keydown = (event) => {
@@ -94,12 +160,61 @@ export class DuelView {
         this.cinematic.cancel();
         this.busy = false;
         this.$("duel-table").className = "duel-table";
+        if (current === "playing") {
+          this.setActionTier("core");
+          const badge = this.$("intent-badge");
+          if (badge?.dataset) {
+            badge.dataset.expanded = "false";
+            badge.setAttribute?.("aria-expanded", "false");
+          }
+          const journal = this.$("battle-journal");
+          if (journal && typeof window !== "undefined" && window.matchMedia?.("(max-width: 700px)")?.matches) {
+            journal.open = false;
+          }
+        }
         this.render();
         if (previous === "exploring" && current === "playing" && session.g?.duel)
           this.cinematic.intro(session.g.p, session.g.enemies[0], !!session.g.duel.openingStun, session.profile.settings.reducedMotion);
       }),
     ];
+    this.setActionTier("core");
     this.render();
+  }
+
+  setActionTier(tier) {
+    if (!ACTION_TIERS.includes(tier)) return this.activeTier;
+    this.activeTier = tier;
+    const deck = this.$("duel-actions");
+    if (deck?.dataset) deck.dataset.activeTier = tier;
+    for (const tab of this.tierTabs || []) {
+      const selected = tab.dataset?.tierTab === tier;
+      tab.setAttribute?.("aria-selected", String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+    }
+    return this.activeTier;
+  }
+
+  shiftActionTier(delta) {
+    return this.setActionTier(nextActionTier(this.activeTier, delta));
+  }
+
+  syncTierTabs() {
+    if (!this.tierTabs?.length) return;
+    const deckButtons = [...(this.actionButtons || [])];
+    const assistBtn = this.$("card-assist");
+    if (assistBtn) deckButtons.push(assistBtn);
+    const summary = summarizeTierStates(deckButtons);
+    for (const tab of this.tierTabs) {
+      const tier = tab.dataset?.tierTab;
+      const stats = summary[tier];
+      if (!stats) continue;
+      if (tab.dataset) {
+        tab.dataset.hasReady = stats.ready > 0 ? "true" : "false";
+        tab.dataset.hasRecommended = stats.recommended > 0 ? "true" : "false";
+      }
+      const countEl = tab.querySelector?.(".tier-count");
+      if (countEl) countEl.textContent = `${stats.enabled}/${stats.visible}`;
+    }
   }
 
   act(action) {
@@ -110,7 +225,7 @@ export class DuelView {
       const result = this.session.combat.preview(action);
       if (!result) { this.busy = false; this.render(); return; }
       this.render();
-      this.$("duel-table").scrollIntoView({ block: "center", behavior: "instant" });
+      this.$("duel-table").scrollIntoView?.({ block: "nearest", behavior: "instant" });
       const combat = this.session.combat;
       const reduced = this.session.profile.settings.reducedMotion;
       this.cinematic.play(action, this.session.g.p, this.session.g.enemies[0], result, reduced, () => {
@@ -311,6 +426,7 @@ export class DuelView {
       const opening = !!(g?.duel && (g.encounterIndex || 0) === 0 && (g.duel.defeated || 0) === 0);
       play.dataset.telegraph = g?.duel ? (opening ? "first" : "ready") : "";
     }
+    this.document.body?.classList?.toggle?.("duel-mobile-active", mode === "playing" && !!g?.duel);
     if (!g?.duel) {
       this.stopLiveStageLoop();
       return;
@@ -505,6 +621,7 @@ export class DuelView {
       }
     }
     this.renderAssist(mode, d, enemy);
+    this.syncTierTabs();
     this.$("turn-status").textContent = this.t(this.busy ? "Blades meet…" : d.log[0] || "Your turn. Take your time.");
     this.$("journal-count").textContent = this.t(`${g.turns} turns taken`);
     const logKey = `${g.turns}:${d.log.join("|")}:${this.language}`;
@@ -526,12 +643,14 @@ export class DuelView {
     if (!inDuel || !hasFollowers) {
       btn.hidden = true;
       btn.disabled = true;
+      if (btn.dataset) btn.dataset.ready = "false";
       return;
     }
     btn.hidden = false;
     const used = (d.assistUses || 0) >= (d.assistLimit || 1);
     const ready = !!d.assistReady && !used;
     btn.disabled = this.busy || mode !== "playing" || !ready;
+    if (btn.dataset) btn.dataset.ready = (!btn.disabled && ready) ? "true" : "false";
     const oath = oathFor([this.session.g.p.id, ...followers]);
     const oathIcon = this.$("assist-oath-icon");
     if (oathIcon) {
@@ -553,6 +672,12 @@ export class DuelView {
   dispose() {
     this.stopLiveStageLoop();
     this.cinematic.cancel();
+    this.document.body?.classList?.remove?.("duel-mobile-active");
+    const deck = this.$("duel-actions");
+    if (deck?.removeEventListener) {
+      deck.removeEventListener("touchstart", this._onDeckTouchStart);
+      deck.removeEventListener("touchend", this._onDeckTouchEnd);
+    }
     this.off.forEach((off) => off());
     this.document.removeEventListener("keydown", this.keydown);
   }

@@ -69,6 +69,7 @@ export const messages = {
   'YOUR HERO': 'あなたの英雄', 'YOUR RIVAL': '対戦相手', 'YOUR TURN': 'あなたの番',
   'HEALTH': '体力', 'FLOW': '気', 'Hero health': '英雄の体力', 'Hero Flow': '英雄の気', 'Rival health': '敵の体力',
   'NEXT MOVE': '敵の次の行動', 'Choose your action': '行動を選択',
+  'Action categories': '行動カテゴリ', 'Core': '基本', 'Special': '奥義', 'Tactical': '戦術',
   'READ THE RIVAL · CHOOSE YOUR MOVE': '敵を読み、一手を選べ',
   'Your turn. Take your time.': 'あなたの番です。じっくり考えましょう。',
   'Strike': '攻撃', 'Guard': '防御', 'Healing tea': '回復の茶',

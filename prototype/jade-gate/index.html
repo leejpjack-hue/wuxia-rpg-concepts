@@ -225,7 +225,12 @@
           <button type="button" data-stance="mirror" aria-pressed="false"><b data-i18n="Mirror Ward">鏡守</b></button>
           <small id="stance-desc"></small>
         </div>
-        <div class="duel-actions">
+        <div class="duel-tier-tabs" id="duel-tier-tabs" role="tablist" aria-label="行動カテゴリ" data-i18n-aria="Action categories">
+          <button type="button" role="tab" id="tier-tab-core" data-tier-tab="core" aria-selected="true"><span data-i18n="Core">基本</span><em class="tier-count" id="tier-count-core"></em></button>
+          <button type="button" role="tab" id="tier-tab-special" data-tier-tab="special" aria-selected="false"><span data-i18n="Special">奥義</span><em class="tier-count" id="tier-count-special"></em></button>
+          <button type="button" role="tab" id="tier-tab-tactical" data-tier-tab="tactical" aria-selected="false"><span data-i18n="Tactical">戦術</span><em class="tier-count" id="tier-count-tactical"></em></button>
+        </div>
+        <div class="duel-actions" id="duel-actions" data-active-tier="core">
           <button id="card-attack" data-action="attack" data-tier="core"><span><kbd>1</kbd><span data-i18n="Strike">攻撃</span></span><small id="attack-detail"></small></button>
           <button id="card-guard" data-action="guard" data-tier="core"><span><kbd>2</kbd><span data-i18n="Guard">防御</span></span><small data-i18n="Block 80% damage · +20 Flow">被ダメージ80%軽減 · 気＋20</small></button>
           <button id="card-technique" data-action="technique" data-tier="core"><span><kbd>3</kbd> <b id="technique-name"></b></span><small id="technique-detail"></small></button>
@@ -245,7 +250,7 @@
         </div>
         <p class="technique-help" id="technique-help"></p>
       </section>
-      <details class="battle-journal" open><summary><span data-i18n="Battle journal">戦闘記録</span><span id="journal-count"></span></summary><ol id="battle-log"></ol></details>
+      <details class="battle-journal" id="battle-journal" open><summary><span data-i18n="Battle journal">戦闘記録</span><span id="journal-count"></span></summary><ol id="battle-log"></ol></details>
       <p class="hint" id="duel-key-hint"></p>
     </main>
     <p id="banner" role="status"></p>
