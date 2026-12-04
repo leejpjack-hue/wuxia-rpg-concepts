@@ -1,0 +1,352 @@
+{
+  "ok": true,
+  "desktop": {
+    "tabsHidden": true,
+    "headerVisible": true,
+    "visibleActions": 12
+  },
+  "iphone": {
+    "viewport": {
+      "width": 390,
+      "height": 700
+    },
+    "core": {
+      "tier": "core",
+      "viewport": {
+        "vw": 390,
+        "vh": 700
+      },
+      "scrollY": 0,
+      "horizontalOverflow": false,
+      "headerHidden": true,
+      "journalCollapsed": true,
+      "stageRect": {
+        "top": 67,
+        "bottom": 307,
+        "h": 240
+      },
+      "tabsTop": 413,
+      "visibleButtonIds": [
+        "card-attack",
+        "card-guard",
+        "card-technique",
+        "card-tea"
+      ],
+      "maxActionBottom": 570,
+      "fitsWithoutScroll": true,
+      "allMatchTier": true,
+      "tabInfo": {
+        "core": {
+          "label": "基本",
+          "count": "3/4",
+          "selected": true,
+          "hasReady": true,
+          "hasRecommended": false
+        },
+        "special": {
+          "label": "奥義",
+          "count": "5/5",
+          "selected": false,
+          "hasReady": true,
+          "hasRecommended": false
+        },
+        "tactical": {
+          "label": "戦術",
+          "count": "4/4",
+          "selected": false,
+          "hasReady": false,
+          "hasRecommended": true
+        }
+      }
+    },
+    "special": {
+      "tier": "special",
+      "viewport": {
+        "vw": 390,
+        "vh": 700
+      },
+      "scrollY": 0,
+      "horizontalOverflow": false,
+      "headerHidden": true,
+      "journalCollapsed": true,
+      "stageRect": {
+        "top": 67,
+        "bottom": 307,
+        "h": 240
+      },
+      "tabsTop": 413,
+      "visibleButtonIds": [
+        "card-signature",
+        "card-burst",
+        "card-parry",
+        "card-ultimate",
+        "card-assist"
+      ],
+      "maxActionBottom": 621,
+      "fitsWithoutScroll": true,
+      "allMatchTier": true,
+      "tabInfo": {
+        "core": {
+          "label": "基本",
+          "count": "3/4",
+          "selected": false,
+          "hasReady": true,
+          "hasRecommended": false
+        },
+        "special": {
+          "label": "奥義",
+          "count": "5/5",
+          "selected": true,
+          "hasReady": true,
+          "hasRecommended": false
+        },
+        "tactical": {
+          "label": "戦術",
+          "count": "4/4",
+          "selected": false,
+          "hasReady": false,
+          "hasRecommended": true
+        }
+      }
+    },
+    "tactical": {
+      "tier": "tactical",
+      "viewport": {
+        "vw": 390,
+        "vh": 700
+      },
+      "scrollY": 0,
+      "horizontalOverflow": false,
+      "headerHidden": true,
+      "journalCollapsed": true,
+      "stageRect": {
+        "top": 67,
+        "bottom": 307,
+        "h": 240
+      },
+      "tabsTop": 413,
+      "visibleButtonIds": [
+        "card-aerial",
+        "card-awaken",
+        "card-breaker",
+        "card-mirage"
+      ],
+      "maxActionBottom": 573,
+      "fitsWithoutScroll": true,
+      "allMatchTier": true,
+      "tabInfo": {
+        "core": {
+          "label": "基本",
+          "count": "3/4",
+          "selected": false,
+          "hasReady": true,
+          "hasRecommended": false
+        },
+        "special": {
+          "label": "奥義",
+          "count": "5/5",
+          "selected": false,
+          "hasReady": true,
+          "hasRecommended": false
+        },
+        "tactical": {
+          "label": "戦術",
+          "count": "4/4",
+          "selected": true,
+          "hasReady": false,
+          "hasRecommended": true
+        }
+      }
+    },
+    "intentExpandCheck": {
+      "expanded": true,
+      "detailVisible": true
+    },
+    "cinemaCheck": {
+      "camAngle": "low-hero-up",
+      "heroMotionStrip": "assets/isekai-sprites/zhao-yun-signature.jpg",
+      "scrollY": 0,
+      "rect": {
+        "top": 68,
+        "bottom": 306,
+        "h": 238
+      },
+      "inViewport": true
+    }
+  },
+  "android": {
+    "viewport": {
+      "width": 360,
+      "height": 680
+    },
+    "core": {
+      "tier": "core",
+      "viewport": {
+        "vw": 360,
+        "vh": 680
+      },
+      "scrollY": 0,
+      "horizontalOverflow": false,
+      "headerHidden": true,
+      "journalCollapsed": true,
+      "stageRect": {
+        "top": 67,
+        "bottom": 307,
+        "h": 240
+      },
+      "tabsTop": 413,
+      "visibleButtonIds": [
+        "card-attack",
+        "card-guard",
+        "card-technique",
+        "card-tea"
+      ],
+      "maxActionBottom": 570,
+      "fitsWithoutScroll": true,
+      "allMatchTier": true,
+      "tabInfo": {
+        "core": {
+          "label": "基本",
+          "count": "3/4",
+          "selected": true,
+          "hasReady": true,
+          "hasRecommended": false
+        },
+        "special": {
+          "label": "奥義",
+          "count": "5/5",
+          "selected": false,
+          "hasReady": true,
+          "hasRecommended": false
+        },
+        "tactical": {
+          "label": "戦術",
+          "count": "4/4",
+          "selected": false,
+          "hasReady": false,
+          "hasRecommended": true
+        }
+      }
+    },
+    "special": {
+      "tier": "special",
+      "viewport": {
+        "vw": 360,
+        "vh": 680
+      },
+      "scrollY": 0,
+      "horizontalOverflow": false,
+      "headerHidden": true,
+      "journalCollapsed": true,
+      "stageRect": {
+        "top": 67,
+        "bottom": 307,
+        "h": 240
+      },
+      "tabsTop": 413,
+      "visibleButtonIds": [
+        "card-signature",
+        "card-burst",
+        "card-parry",
+        "card-ultimate",
+        "card-assist"
+      ],
+      "maxActionBottom": 621,
+      "fitsWithoutScroll": true,
+      "allMatchTier": true,
+      "tabInfo": {
+        "core": {
+          "label": "基本",
+          "count": "3/4",
+          "selected": false,
+          "hasReady": true,
+          "hasRecommended": false
+        },
+        "special": {
+          "label": "奥義",
+          "count": "5/5",
+          "selected": true,
+          "hasReady": true,
+          "hasRecommended": false
+        },
+        "tactical": {
+          "label": "戦術",
+          "count": "4/4",
+          "selected": false,
+          "hasReady": false,
+          "hasRecommended": true
+        }
+      }
+    },
+    "tactical": {
+      "tier": "tactical",
+      "viewport": {
+        "vw": 360,
+        "vh": 680
+      },
+      "scrollY": 0,
+      "horizontalOverflow": false,
+      "headerHidden": true,
+      "journalCollapsed": true,
+      "stageRect": {
+        "top": 67,
+        "bottom": 307,
+        "h": 240
+      },
+      "tabsTop": 413,
+      "visibleButtonIds": [
+        "card-aerial",
+        "card-awaken",
+        "card-breaker",
+        "card-mirage"
+      ],
+      "maxActionBottom": 573,
+      "fitsWithoutScroll": true,
+      "allMatchTier": true,
+      "tabInfo": {
+        "core": {
+          "label": "基本",
+          "count": "3/4",
+          "selected": false,
+          "hasReady": true,
+          "hasRecommended": false
+        },
+        "special": {
+          "label": "奥義",
+          "count": "5/5",
+          "selected": false,
+          "hasReady": true,
+          "hasRecommended": false
+        },
+        "tactical": {
+          "label": "戦術",
+          "count": "4/4",
+          "selected": true,
+          "hasReady": false,
+          "hasRecommended": true
+        }
+      }
+    },
+    "intentExpandCheck": {
+      "expanded": true,
+      "detailVisible": true
+    },
+    "cinemaCheck": {
+      "camAngle": "low-hero-up",
+      "heroMotionStrip": "assets/isekai-sprites/zhao-yun-signature.jpg",
+      "scrollY": 0,
+      "rect": {
+        "top": 68,
+        "bottom": 306,
+        "h": 238
+      },
+      "inViewport": true
+    }
+  },
+  "devtools": {
+    "pageErrors": [],
+    "consoleErrors": [],
+    "httpErrors": [],
+    "failedRequests": []
+  }
+}
