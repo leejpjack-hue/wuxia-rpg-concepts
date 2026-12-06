@@ -31,6 +31,9 @@ export function makePlayer(hero) {
     chainTime: 0,
     chain: 0,
     lastEvaded: null,
+    equippedWeaponId: null,
+    equippedWeaponTemper: 0,
+    weaponAppliedStats: { power: 0, maxHp: 0, flowBonus: 0, costDelta: 0 },
   };
 }
 export function takeDamage(p, amount) {

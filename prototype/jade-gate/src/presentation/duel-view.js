@@ -3,6 +3,7 @@ import { DuelCinematic } from "./duel-cinematic.js";
 import { HERO_TECHNIQUES } from "../content/duels.js";
 import { ASSIST_DAMAGE } from "../domain/card-combat.js";
 import { heroById } from "../content/heroes.js";
+import { weaponById } from "../content/weapons.js";
 import { curioById, techniqueCost } from "../content/curios.js";
 import { signatureById, oathFor } from "../content/expansion.js";
 import { signatureArtFor, specialArtFor, expansionArtAvailable } from "../content/expansion-art.js";
@@ -474,6 +475,15 @@ export class DuelView {
     const badgeEl = this.$("hero-isekai-badge");
     if (badgeEl && heroMeta?.isekai) {
       badgeEl.textContent = this.language === "ja" ? heroMeta.isekai.badgeJa : heroMeta.isekai.badge;
+    }
+    const weaponChip = this.$("hero-weapon-chip");
+    if (weaponChip) {
+      const equipped = g.runMode === "campaign" ? weaponById(p.equippedWeaponId) : null;
+      weaponChip.hidden = !equipped;
+      if (equipped) {
+        const temper = p.equippedWeaponTemper > 0 ? ` +${p.equippedWeaponTemper}` : "";
+        weaponChip.textContent = `⚔ ${this.t(equipped.name)}${temper}`;
+      }
     }
     const heroCard = this.$("hero-card");
     heroCard.style.setProperty("--fighter-color", heroMeta?.isekai?.auraColor || p.color);
