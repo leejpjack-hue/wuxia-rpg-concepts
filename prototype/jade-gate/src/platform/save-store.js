@@ -2,6 +2,12 @@ import { HEROES, HERO_IDS } from "../content/heroes.js";
 import { ACTS, CULTIVATIONS, actById } from "../content/campaign.js";
 import { CURIO_IDS } from "../content/curios.js";
 import { MERIDIAN_NODES, migrateRanks } from "../content/meridians.js";
+import {
+  WEAPON_IDS,
+  MAX_WEAPON_TEMPER,
+  canHeroEquipWeapon,
+  clampWeaponTemper,
+} from "../content/weapons.js";
 export const SAVE_VERSION = 2;
 export const SAVE_KEY = "blades-profile-v2";
 const number = (v, fallback = 0, max = 1e8) =>
@@ -27,8 +33,11 @@ export const defaultProfile = () => ({
   wallet: 0,
   ranks: {},
   meridian: [],
+  weapons: [],
+  weaponTemper: {},
+  equippedWeapons: {},
   earnedHeroes: [],
-  codex: { heroes: {}, rivals: {}, curios: {} },
+  codex: { heroes: {}, rivals: {}, curios: {}, weapons: {} },
   reputation: { people: 0, ashen: 0 },
   recruits: [],
   wander: { bestStage: 0, runs: 0 },
@@ -119,6 +128,19 @@ export function sanitizeCheckpoint(raw) {
     curios: Array.isArray(raw.curios)
       ? [...new Set(raw.curios)].filter((id) => CURIO_IDS.includes(id)).slice(0, 8)
       : [],
+    // Campaign equipped weapon snapshot riding with the checkpoint.
+    weaponId:
+      typeof raw.weaponId === "string" &&
+      WEAPON_IDS.includes(raw.weaponId) &&
+      canHeroEquipWeapon(raw.heroId, raw.weaponId)
+        ? raw.weaponId
+        : null,
+    weaponTemper:
+      typeof raw.weaponId === "string" &&
+      WEAPON_IDS.includes(raw.weaponId) &&
+      canHeroEquipWeapon(raw.heroId, raw.weaponId)
+        ? clampWeaponTemper(raw.weaponTemper)
+        : 0,
     // Open-field campaign progress: the areas and camps already scattered.
     openField: Array.isArray(raw.openField)
       ? [...new Set(raw.openField)]
@@ -217,13 +239,37 @@ export function sanitizeProfile(raw) {
   )
     result.checkpoint = null;
   result.lastQuickParty = sanitizeQuickParty(raw.lastQuickParty);
+  // Campaign weapon collection, +1..+3 Temper upgrades, and per-hero type-restricted equips.
+  result.weapons = Array.isArray(raw.weapons)
+    ? [...new Set(raw.weapons)]
+        .filter((id) => typeof id === "string" && WEAPON_IDS.includes(id))
+        .slice(0, WEAPON_IDS.length)
+    : [];
+  result.weaponTemper = {};
+  for (const id of result.weapons) {
+    result.weaponTemper[id] = integer(raw.weaponTemper?.[id], 0, MAX_WEAPON_TEMPER);
+  }
+  result.equippedWeapons = {};
+  if (raw.equippedWeapons && typeof raw.equippedWeapons === "object") {
+    for (const heroId of HERO_IDS) {
+      const weaponId = raw.equippedWeapons[heroId];
+      if (
+        typeof weaponId === "string" &&
+        result.weapons.includes(weaponId) &&
+        canHeroEquipWeapon(heroId, weaponId)
+      ) {
+        result.equippedWeapons[heroId] = weaponId;
+      }
+    }
+  }
   // Expansion profile state: codex sightings, sect reputation, recruits, wander records.
-  for (const group of ["heroes", "rivals", "curios"])
+  for (const group of ["heroes", "rivals", "curios", "weapons"])
     result.codex[group] = Object.fromEntries(
       Object.entries(raw.codex?.[group] || {})
         .filter(([id, seen]) => typeof id === "string" && id.length <= 40 && seen)
         .slice(0, 60),
     );
+  for (const id of result.weapons) result.codex.weapons[id] = true;
   result.reputation = {
     people: integer(raw.reputation?.people, 0, 10000),
     ashen: integer(raw.reputation?.ashen, 0, 10000),
