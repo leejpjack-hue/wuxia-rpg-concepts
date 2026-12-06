@@ -1,0 +1,76 @@
+{
+  "ok": true,
+  "armoryBeforeCount": 5,
+  "armoryAfter": {
+    "kicker": "武器庫",
+    "title": "趙雲 · 剣",
+    "copy": "装備中: 銀龍剣 +2 (攻撃力＋22% · 最大体力＋22 · 攻撃ごとの気＋4) · 物語専用武器 · 主要な敵の撃破時に10%で獲得 · 重複時は鍛錬＋1（最大＋3）。",
+    "btns": [
+      {
+        "text": "青釭剣 — 初期武器",
+        "disabled": false
+      },
+      {
+        "text": "✓ 銀龍剣 +2 — 攻撃力＋22% · 最大体力＋22 · 攻撃ごとの気＋4",
+        "disabled": true
+      },
+      {
+        "text": "血月天子剣 — 攻撃力＋20% · 最大体力＋18 · 奥義の消費気−5",
+        "disabled": false
+      },
+      {
+        "text": "方天画戟 +1 · 必要武器種：戟・槍 — 攻撃力＋26% · 最大体力＋20 · 攻撃ごとの気＋4",
+        "disabled": true
+      },
+      {
+        "text": "鳴弦斬刀 · 必要武器種：刀 — 攻撃力＋15% · 奥義の消費気−5",
+        "disabled": true
+      }
+    ],
+    "englishLeaks": []
+  },
+  "menuState": {
+    "armoryBtn": "武器庫 4/15",
+    "record": "新たな伝説が待っています。最高記録はこの端末に保存されます。 · 装備中: 銀龍剣 +2"
+  },
+  "afterReload": {
+    "weapons": [
+      "silver-dragon-jian",
+      "blood-moon-jian",
+      "sky-piercer",
+      "zither-wire-saber"
+    ],
+    "weaponTemper": {
+      "silver-dragon-jian": 2,
+      "blood-moon-jian": 0,
+      "sky-piercer": 1,
+      "zither-wire-saber": 0
+    },
+    "equippedWeapons": {
+      "zhao-yun": "silver-dragon-jian"
+    },
+    "armoryBtn": "武器庫 4/15"
+  },
+  "campaignDuel": {
+    "mode": "playing",
+    "runMode": "campaign",
+    "equippedWeaponId": "silver-dragon-jian",
+    "equippedWeaponTemper": 2,
+    "maxHp": 142,
+    "power": 1.22,
+    "chipVisible": true,
+    "chipText": "⚔ 銀龍剣 +2"
+  },
+  "quickPlayDuel": {
+    "runMode": "quickplay",
+    "equippedWeaponId": null,
+    "maxHp": 120,
+    "power": 1,
+    "chipHidden": true
+  },
+  "devtools": {
+    "pageErrors": [],
+    "consoleErrors": [],
+    "httpErrors": []
+  }
+}
