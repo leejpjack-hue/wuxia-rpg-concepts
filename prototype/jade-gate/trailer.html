@@ -6,24 +6,6 @@
   <meta name="theme-color" content="#080d0e">
   <title>四人の刃 — 10秒トレーラー</title>
   <link rel="stylesheet" href="trailer.css">
-  <style>
-    /* Harmonize trailer header brand with game UI and ensure smooth hardware composition */
-    .brand { display: flex; align-items: center; gap: 14px; font-size: 13px; letter-spacing: 2px; }
-    .brand small { display: block; font-size: 8px; color: var(--muted); letter-spacing: 3px; margin-top: 3px; }
-    .seal { font-family: serif; font-size: 29px; border: 1px solid var(--gold); color: var(--gold); width: 40px; height: 44px; display: grid; place-content: center; }
-    .screen { cursor: pointer; contain: layout style paint; }
-    .camera, .backdrop, .landscape, .wanderer, .foreground, .hero-line, .duel-card, .closeup, .traveler, .title-art {
-      will-change: transform;
-    }
-    .cover { cursor: pointer; transition: opacity .25s ease, background .25s ease; }
-    .cover:hover .play-circle { transform: scale(1.08); border-color: #fff; color: #fff; box-shadow: 0 0 20px var(--gold); }
-    .play-circle { transition: transform .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease; }
-    .title-lockup p { font-size: clamp(9px, 1.1vw, 14px); letter-spacing: .3em; color: var(--gold); margin: 0 0 10px; text-transform: uppercase; }
-    .title-lockup h1 { font: 500 clamp(32px, 7vw, 92px)/1.05 Georgia, "Hiragino Mincho ProN", serif; letter-spacing: .08em; margin: 0 0 18px; }
-    .title-lockup span:last-child { font-size: clamp(11px, 1.3vw, 18px); letter-spacing: .25em; color: #eeddbb; }
-    .duel-card span { font-size: clamp(9px, 1.3vw, 17px); letter-spacing: .1em; text-align: center; }
-    .duel-card small { font-size: clamp(7px, .9vw, 11px); letter-spacing: .14em; text-transform: uppercase; }
-  </style>
 </head>
 <body>
   <header>
@@ -34,24 +16,185 @@
     <a id="back" href="./">ゲームへ ↗</a>
   </header>
   <main>
-    <div class="editorial"><p id="eyebrow">江湖の物語 · 公式ティーザー</p><span>01 / 10 SECONDS</span></div>
-    <section id="screen" class="screen" aria-label="ゲームトレーラー" data-scene="title">
+    <div class="editorial"><p id="eyebrow">江湖の物語 · 公式トレーラー</p><span>01 / 10 SECONDS · SAKUGA PV</span></div>
+    <section id="screen" class="screen" aria-label="ゲームトレーラー" data-scene="title" data-mood="legend">
       <div class="letterbox top"></div><div class="letterbox bottom"></div>
       <div id="camera" class="camera">
-        <div class="scene" data-shot="pass"><img class="backdrop" src="assets/arena.png" alt=""><div class="mist"></div><img id="wanderer" class="wanderer" src="assets/chibi/zhao-yun.jpg" alt=""><img class="foreground" src="assets/bamboo-thicket-blocker.png" alt=""><span class="vertical-script">山河有盡<br>寸刃不移</span></div>
-        <div class="scene" data-shot="legends"><img class="backdrop" src="assets/bamboo-river.png" alt=""><div class="hero-line"><img src="assets/isekai/guan-yu.jpg" alt=""><img src="assets/isekai/hu-sanniang.jpg" alt=""><img src="assets/isekai/zhao-yun.jpg" alt=""><img src="assets/isekai/qin-liangyu.jpg" alt=""><img src="assets/isekai/lu-bu.jpg" alt=""></div></div>
-        <div class="scene" data-shot="duel"><img class="backdrop" src="assets/mount-canglan.png" alt=""><div class="duel-grid"></div><div class="duel-card hero"><span id="duel-hero-name">趙雲 · 白龍</span><div class="fighter-frame"><img id="duel-hero" src="assets/isekai/zhao-yun.jpg" alt="趙雲"></div><small id="duel-hero-skill">龍の突撃 / DRAGON RUSH</small></div><span class="versus" id="duel-versus">對</span><div class="duel-card rival"><span id="duel-rival-name">呂布 · 飛将</span><div class="fighter-frame"><img id="duel-rival" src="assets/isekai/lu-bu-rival.jpg" alt="呂布"></div><small id="duel-rival-skill">SKYBREAKER</small></div><div class="qi-aura"></div><div class="speed-lines"></div><div class="slash"></div><div class="shock-ring"></div><div class="impact-word" id="impact-word">蒼龍破</div></div>
-        <div class="scene" data-shot="journey"><img class="landscape river" src="assets/bamboo-river.png" alt=""><img class="landscape mountain" src="assets/mount-canglan.png" alt=""><img class="landscape citadel" src="assets/meridian-citadel.png" alt=""><img class="traveler" src="assets/chibi/zhao-yun.jpg" alt=""><div class="route-line"></div><span id="location" class="location"></span></div>
-        <div class="scene title-scene" data-shot="title"><img class="backdrop" src="assets/bamboo-river.png" alt=""><div class="title-art"><img src="assets/isekai/lu-zhishen.jpg" alt=""><img src="assets/isekai/zhao-yun.jpg" alt=""><img src="assets/isekai/hu-sanniang.jpg" alt=""></div><div class="title-lockup"><span class="title-seal">四</span><p id="end-kicker">BLADES OF THE FOUR</p><h1 id="end-title">四人の刃</h1><span id="end-line">今、江湖へ。</span></div></div>
-        <div id="closeup" class="closeup" aria-hidden="true"><img data-focus="zhao-yun" src="assets/isekai/zhao-yun.jpg" alt=""><img data-focus="hu-sanniang" src="assets/isekai/hu-sanniang.jpg" alt=""><img data-focus="lu-zhishen" src="assets/isekai/lu-zhishen.jpg" alt=""><div class="portrait-shade"></div><div class="portrait-rule"></div><div class="portrait-caption"><span id="portrait-role"></span><strong id="portrait-name"></strong></div></div>
+        <!-- SCENE 1: PASS IGNITION (0.00–2.15s) -->
+        <div class="scene" data-shot="pass">
+          <img class="backdrop vibrant" src="assets/arena.png" alt="">
+          <div class="energy-wash cyan-gold"></div>
+          <div class="mist"></div>
+          <div class="opening-shards" aria-hidden="true">
+            <div class="shard" style="--shard-accent:#7cf5e2;--i:0"><img data-cutout="assets/isekai/zhao-yun.jpg" src="assets/isekai/zhao-yun.jpg" alt=""></div>
+            <div class="shard" style="--shard-accent:#ff6d88;--i:1"><img data-cutout="assets/isekai/hu-sanniang.jpg" src="assets/isekai/hu-sanniang.jpg" alt=""></div>
+            <div class="shard" style="--shard-accent:#e5a4ff;--i:2"><img data-cutout="assets/isekai/diaochan.jpg" src="assets/isekai/diaochan.jpg" alt=""></div>
+            <div class="shard" style="--shard-accent:#58e8a8;--i:3"><img data-cutout="assets/isekai/guan-yu.jpg" src="assets/isekai/guan-yu.jpg" alt=""></div>
+          </div>
+          <img id="wanderer" class="wanderer" data-cutout="assets/isekai/zhao-yun.jpg" src="assets/isekai/zhao-yun.jpg" alt="">
+          <span class="vertical-script">山河有盡<br>寸刃不移</span>
+        </div>
+
+        <!-- SCENE 2: HOT HOUSE OF LEGENDS — 柔倩 × 剛烈 (2.15–4.20s) -->
+        <div class="scene" data-shot="legends">
+          <img class="backdrop vibrant" src="assets/bamboo-river.png" alt="">
+          <div class="energy-wash rose-gold"></div>
+          <div class="hero-line">
+            <img style="--slot:-3;--dist:3;--accent:#58e8a8" data-cutout="assets/isekai/guan-yu.jpg" src="assets/isekai/guan-yu.jpg" alt="">
+            <img style="--slot:-2;--dist:2;--accent:#e5a4ff" data-cutout="assets/isekai/diaochan.jpg" src="assets/isekai/diaochan.jpg" alt="">
+            <img style="--slot:-1;--dist:1;--accent:#ff8da8" data-cutout="assets/isekai/mu-guiying.jpg" src="assets/isekai/mu-guiying.jpg" alt="">
+            <img style="--slot:0;--dist:0;--accent:#7cf5e2" data-cutout="assets/isekai/zhao-yun.jpg" src="assets/isekai/zhao-yun.jpg" alt="">
+            <img style="--slot:1;--dist:1;--accent:#ff6d88" data-cutout="assets/isekai/hu-sanniang.jpg" src="assets/isekai/hu-sanniang.jpg" alt="">
+            <img style="--slot:2;--dist:2;--accent:#ffd08a" data-cutout="assets/isekai/yang-yuhuan.jpg" src="assets/isekai/yang-yuhuan.jpg" alt="">
+            <img style="--slot:3;--dist:3;--accent:#c484ff" data-cutout="assets/isekai/lu-bu.jpg" src="assets/isekai/lu-bu.jpg" alt="">
+          </div>
+        </div>
+
+        <!-- SCENE 3: SAKUGA EYE-FLASH & LIVE 5-FRAME CLASH (4.20–6.50s) -->
+        <div class="scene" data-shot="duel">
+          <img class="backdrop intense" src="assets/mount-canglan.png" alt="">
+          <div class="energy-wash clash-aura"></div>
+          <div class="duel-grid"></div>
+          <div class="duel-card hero">
+            <span id="duel-hero-name">趙雲 · 扈三娘</span>
+            <div class="fighter-frame"><img id="duel-hero" data-cutout="assets/isekai/zhao-yun.jpg" src="assets/isekai/zhao-yun.jpg" alt="趙雲"></div>
+            <small id="duel-hero-skill">九天白龍閃 × 紅月舞</small>
+          </div>
+          <span class="versus" id="duel-versus">對</span>
+          <div class="duel-card rival">
+            <span id="duel-rival-name">呂布 · 飛将</span>
+            <div class="fighter-frame"><img id="duel-rival" data-cutout="assets/isekai/lu-bu-rival.jpg" src="assets/isekai/lu-bu-rival.jpg" alt="呂布"></div>
+            <small id="duel-rival-skill">落天画戟 · SKYBREAKER</small>
+          </div>
+          <div class="qi-aura"></div>
+          <div class="speed-lines"></div>
+          <div class="slash"></div>
+          <div class="shock-ring"></div>
+          <div class="impact-word" id="impact-word">紅月蒼龍破</div>
+        </div>
+
+        <!-- SCENE 4: MULTI-STYLE CHAPTER SQUAD BURSTS (6.50–8.00s) -->
+        <div class="scene" data-shot="journey">
+          <img class="landscape river" src="assets/bamboo-river.png" alt="">
+          <img class="landscape mountain" src="assets/mount-canglan.png" alt="">
+          <img class="landscape citadel" src="assets/meridian-citadel.png" alt="">
+          <div class="energy-wash journey-wash"></div>
+          <div class="squad-stage squad-river" aria-hidden="true">
+            <img style="--idx:0;--accent:#e5a4ff" data-cutout="assets/isekai/diaochan.jpg" src="assets/isekai/diaochan.jpg" alt="">
+            <img style="--idx:1;--accent:#ff9ec2" data-cutout="assets/isekai/lin-daiyu.jpg" src="assets/isekai/lin-daiyu.jpg" alt="">
+            <img style="--idx:2;--accent:#ff6d88" data-cutout="assets/isekai/hu-sanniang.jpg" src="assets/isekai/hu-sanniang.jpg" alt="">
+            <img style="--idx:3;--accent:#7cf5e2" data-cutout="assets/isekai/zhao-yun.jpg" src="assets/isekai/zhao-yun.jpg" alt="">
+          </div>
+          <div class="squad-stage squad-mountain" aria-hidden="true">
+            <img style="--idx:0;--accent:#ff8da8" data-cutout="assets/isekai/mu-guiying.jpg" src="assets/isekai/mu-guiying.jpg" alt="">
+            <img style="--idx:1;--accent:#6ec4ff" data-cutout="assets/isekai/liang-hongyu.jpg" src="assets/isekai/liang-hongyu.jpg" alt="">
+            <img style="--idx:2;--accent:#ff7b5c" data-cutout="assets/isekai/sun-shangxiang.jpg" src="assets/isekai/sun-shangxiang.jpg" alt="">
+            <img style="--idx:3;--accent:#f5b85c" data-cutout="assets/isekai/lu-zhishen.jpg" src="assets/isekai/lu-zhishen.jpg" alt="">
+          </div>
+          <div class="squad-stage squad-citadel" aria-hidden="true">
+            <img style="--idx:0;--accent:#8ef0d8" data-cutout="assets/isekai/zhao-min.jpg" src="assets/isekai/zhao-min.jpg" alt="">
+            <img style="--idx:1;--accent:#ffd08a" data-cutout="assets/isekai/yang-yuhuan.jpg" src="assets/isekai/yang-yuhuan.jpg" alt="">
+            <img style="--idx:2;--accent:#58e8a8" data-cutout="assets/isekai/guan-yu.jpg" src="assets/isekai/guan-yu.jpg" alt="">
+            <img style="--idx:3;--accent:#c484ff" data-cutout="assets/isekai/lu-bu.jpg" src="assets/isekai/lu-bu.jpg" alt="">
+          </div>
+          <img class="traveler" data-cutout="assets/isekai/zhao-yun.jpg" src="assets/isekai/zhao-yun.jpg" alt="">
+          <div class="route-line"></div>
+          <span id="location" class="location"></span>
+        </div>
+
+        <!-- SCENE 5: GRAND HOT HOUSE OF LEGENDS FINALE (8.00–10.00s) -->
+        <div class="scene title-scene" data-shot="title">
+          <img class="backdrop vibrant" src="assets/meridian-citadel.png" alt="">
+          <div class="energy-wash legend-glow"></div>
+          <div class="title-art">
+            <img class="tier-back" style="--slot:-4;--accent:#58e8a8" data-cutout="assets/isekai/guan-yu.jpg" src="assets/isekai/guan-yu.jpg" alt="">
+            <img class="tier-back" style="--slot:-3;--accent:#6ec4ff" data-cutout="assets/isekai/liang-hongyu.jpg" src="assets/isekai/liang-hongyu.jpg" alt="">
+            <img class="tier-mid grace" style="--slot:-2;--accent:#e5a4ff" data-cutout="assets/isekai/diaochan.jpg" src="assets/isekai/diaochan.jpg" alt="">
+            <img class="tier-mid grace" style="--slot:-1;--accent:#ff8da8" data-cutout="assets/isekai/mu-guiying.jpg" src="assets/isekai/mu-guiying.jpg" alt="">
+            <img class="tier-lead" style="--slot:0;--accent:#7cf5e2" data-cutout="assets/isekai/zhao-yun.jpg" src="assets/isekai/zhao-yun.jpg" alt="">
+            <img class="tier-lead grace" style="--slot:1;--accent:#ff6d88" data-cutout="assets/isekai/hu-sanniang.jpg" src="assets/isekai/hu-sanniang.jpg" alt="">
+            <img class="tier-mid grace" style="--slot:2;--accent:#ffd08a" data-cutout="assets/isekai/yang-yuhuan.jpg" src="assets/isekai/yang-yuhuan.jpg" alt="">
+            <img class="tier-mid grace" style="--slot:3;--accent:#8ef0d8" data-cutout="assets/isekai/zhao-min.jpg" src="assets/isekai/zhao-min.jpg" alt="">
+            <img class="tier-back" style="--slot:4;--accent:#c484ff" data-cutout="assets/isekai/lu-bu.jpg" src="assets/isekai/lu-bu.jpg" alt="">
+          </div>
+          <div class="title-scrim"></div>
+          <div class="title-lockup">
+            <span class="title-seal">四</span>
+            <p id="end-kicker">BLADES OF THE FOUR</p>
+            <h1 id="end-title">四人の刃</h1>
+            <span id="end-line">百花群雄、今、伝説を創れ。</span>
+          </div>
+        </div>
+
+        <!-- FOCUS SPOTLIGHT OVERLAY: POWER, 柔倩 SILK GALLERY, FURY SHARDS & EYE-FLASH -->
+        <div id="closeup" class="closeup" aria-hidden="true">
+          <div class="closeup-bg"></div>
+
+          <!-- 柔倩 (Grace & Charm) 5-Heroine Flowing Silk Gallery -->
+          <div class="style-gallery grace-gallery" id="grace-gallery">
+            <div class="gallery-card" style="--accent:#e5a4ff;--g:0"><img data-cutout="assets/isekai/diaochan.jpg" src="assets/isekai/diaochan.jpg" alt=""><span data-grace-label="0">貂蝉 · 閉月舞</span></div>
+            <div class="gallery-card" style="--accent:#ffd08a;--g:1"><img data-cutout="assets/isekai/yang-yuhuan.jpg" src="assets/isekai/yang-yuhuan.jpg" alt=""><span data-grace-label="1">楊玉環 · 霓裳扇</span></div>
+            <div class="gallery-card" style="--accent:#ff9ec2;--g:2"><img data-cutout="assets/isekai/lin-daiyu.jpg" src="assets/isekai/lin-daiyu.jpg" alt=""><span data-grace-label="2">林黛玉 · 落花剣</span></div>
+            <div class="gallery-card" style="--accent:#ff8da8;--g:3"><img data-cutout="assets/isekai/mu-guiying.jpg" src="assets/isekai/mu-guiying.jpg" alt=""><span data-grace-label="3">穆桂英 · 桜花槍</span></div>
+            <div class="gallery-card" style="--accent:#8ef0d8;--g:4"><img data-cutout="assets/isekai/zhao-min.jpg" src="assets/isekai/zhao-min.jpg" alt=""><span data-grace-label="4">趙敏 · 倚天双剣</span></div>
+          </div>
+
+          <!-- 剛烈 (Power & Styles) 5-Warrior Kinetic Gallery -->
+          <div class="style-gallery power-gallery" id="power-gallery">
+            <div class="gallery-card" style="--accent:#c484ff;--g:0"><img data-cutout="assets/isekai/lu-bu.jpg" src="assets/isekai/lu-bu.jpg" alt=""><span data-power-label="0">呂布 · 鬼神方天</span></div>
+            <div class="gallery-card" style="--accent:#58e8a8;--g:1"><img data-cutout="assets/isekai/guan-yu.jpg" src="assets/isekai/guan-yu.jpg" alt=""><span data-power-label="1">関羽 · 青龍偃月</span></div>
+            <div class="gallery-card" style="--accent:#ff7b5c;--g:2"><img data-cutout="assets/isekai/sun-shangxiang.jpg" src="assets/isekai/sun-shangxiang.jpg" alt=""><span data-power-label="2">孫尚香 · 紅蓮双剣</span></div>
+            <div class="gallery-card" style="--accent:#6ec4ff;--g:3"><img data-cutout="assets/isekai/liang-hongyu.jpg" src="assets/isekai/liang-hongyu.jpg" alt=""><span data-power-label="3">梁紅玉 · 蒼波双刀</span></div>
+            <div class="gallery-card" style="--accent:#f5b85c;--g:4"><img data-cutout="assets/isekai/wu-song.jpg" src="assets/isekai/wu-song.jpg" alt=""><span data-power-label="4">武松 · 伏虎双戒</span></div>
+          </div>
+
+          <!-- Opening Power Companion Shards (shown behind Zhao Yun during oath) -->
+          <div class="style-gallery oath-gallery" id="oath-gallery">
+            <div class="gallery-card" style="--accent:#58e8a8;--g:0"><img data-cutout="assets/isekai/guan-yu.jpg" src="assets/isekai/guan-yu.jpg" alt=""></div>
+            <div class="gallery-card" style="--accent:#ff7b5c;--g:1"><img data-cutout="assets/isekai/sun-shangxiang.jpg" src="assets/isekai/sun-shangxiang.jpg" alt=""></div>
+            <div class="gallery-card" style="--accent:#ff8da8;--g:2"><img data-cutout="assets/isekai/mu-guiying.jpg" src="assets/isekai/mu-guiying.jpg" alt=""></div>
+          </div>
+
+          <!-- Sakuga 3-Band Macro Eye-Flash Cut-In (challenge cut 4.20–4.95s) -->
+          <div class="eye-clash" id="eye-clash">
+            <div class="eye-band top"><img src="assets/isekai/eyes/zhao-yun-eyes.jpg" alt=""></div>
+            <div class="eye-band mid"><img src="assets/isekai/eyes/hu-sanniang-eyes.jpg" alt=""></div>
+            <div class="eye-band bot"><img src="assets/isekai/eyes/lu-bu-eyes.jpg" alt=""></div>
+          </div>
+
+          <!-- Lead Focus Cutout Portraits -->
+          <img class="focus-hero" data-focus="zhao-yun" data-cutout="assets/isekai/zhao-yun.jpg" src="assets/isekai/zhao-yun.jpg" alt="">
+          <img class="focus-hero grace-hero" data-focus="hu-sanniang" data-cutout="assets/isekai/hu-sanniang.jpg" src="assets/isekai/hu-sanniang.jpg" alt="">
+          <img class="focus-hero" data-focus="lu-zhishen" data-cutout="assets/isekai/lu-zhishen.jpg" src="assets/isekai/lu-zhishen.jpg" alt="">
+          <img class="focus-hero grace-hero" data-focus="mu-guiying" data-cutout="assets/isekai/mu-guiying.jpg" src="assets/isekai/mu-guiying.jpg" alt="">
+
+          <div class="portrait-shade"></div>
+          <div class="portrait-rule"></div>
+          <div class="portrait-caption">
+            <span id="portrait-role"></span>
+            <strong id="portrait-name"></strong>
+            <em id="portrait-style"></em>
+          </div>
+        </div>
+
+        <!-- LIVE CLOCK-SAMPLED SAKUGA FX CANVAS (Silk Ribbons, Petals, 5-Frame Clash, Slashes) -->
+        <canvas id="trailer-fx" class="trailer-fx" width="1280" height="720" aria-hidden="true"></canvas>
       </div>
-      <div class="impact"></div><div class="cut-wipe"></div>
-      <div class="vignette"></div><div id="embers" class="embers" aria-hidden="true"></div>
+
+      <div class="impact"></div>
+      <div class="cut-wipe"></div>
+      <div class="vignette"></div>
+      <div id="embers" class="embers" aria-hidden="true"></div>
       <div id="copy" class="copy"><p id="shot-kicker"></p><h2 id="shot-title"></h2></div>
       <p id="subtitle" class="subtitle"></p>
-      <div class="film-meta"><span>四俠傳</span><span id="film-time">00:00 / 00:10</span></div>
-      <button id="cover" class="cover" aria-label="再生"><span class="play-circle" id="cover-icon">▶</span><span id="cover-label">音声付きで再生</span><small id="cover-hint">10 SEC · MUSIC + VOICE</small></button>
+      <div class="film-meta"><span>四俠傳 · 百花群雄</span><span id="film-time">00:00 / 00:10</span></div>
+      <button id="cover" class="cover" aria-label="再生">
+        <span class="play-circle" id="cover-icon">▶</span>
+        <span id="cover-label">音声付きで再生</span>
+        <small id="cover-hint">10 SEC · HIGH-ENERGY PV · MUSIC + VOICE</small>
+      </button>
     </section>
+
     <div class="transport">
       <button id="play" class="primary" disabled>準備中…</button>
       <div class="track" role="progressbar" aria-label="再生位置" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><span id="progress"></span></div>
@@ -59,11 +202,11 @@
       <button id="mute" aria-pressed="false">音声：入</button>
       <label><span class="sr-only">Language / 言語</span><select id="trailer-language"><option value="ja">日本語</option><option value="en">English</option></select></label>
     </div>
-    <div class="below"><p id="description">刃が交わる、その一瞬を。探索とカード決闘で紡ぐ武侠RPG。</p><a id="cta" href="./">物語を始める ↗</a></div>
+    <div class="below"><p id="description">柔倩の舞と剛烈の覇が交差する、群雄集結の武侠カードRPG。</p><a id="cta" href="./">物語を始める ↗</a></div>
     <p id="status" role="status" aria-live="polite"></p>
     <details><summary id="transcript-label">ナレーション全文</summary><p id="transcript"></p></details>
   </main>
-  <footer><span>BLADES OF THE FOUR</span><span id="footer-copy">十六の伝説 · 四つの章 · 一つの誓い</span></footer>
+  <footer><span>BLADES OF THE FOUR</span><span id="footer-copy">十六の伝説 · 百花群雄 · 一つの誓い</span></footer>
   <script type="module" src="trailer.js"></script>
 </body>
 </html>

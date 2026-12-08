@@ -1,9 +1,12 @@
-import manifest from './docs/asset-manifest.json' with {type:'json'};
+import manifest from './docs/asset-manifest.json' with { type: 'json' };
 import { TrailerView } from './src/presentation/trailer-view.js';
 import { TRAILER_DURATION, TRAILER_VOICE, TRAILER_CARD_LABELS } from './src/content/trailer.js';
 import { TrailerAudio } from './src/platform/trailer-audio.js';
 
-const $ = id => document.getElementById(id), screen = $('screen'), audio = new TrailerAudio(), view = new TrailerView(document, manifest);
+const $ = id => document.getElementById(id);
+const screen = $('screen');
+const audio = new TrailerAudio();
+const view = new TrailerView(document, manifest);
 
 const words = {
   ja: {
@@ -14,15 +17,15 @@ const words = {
     loading: '準備中…',
     cover: '音声付きで再生',
     coverReplay: 'もう一度再生',
-    coverHint: '10 SEC · MUSIC + VOICE',
+    coverHint: '10 SEC · HIGH-ENERGY PV · MUSIC + VOICE',
     brandTitle: '四人の刃',
     brandSub: '武侠カードRPG',
     back: 'ゲームへ ↗',
-    eyebrow: '江湖の物語 · 公式ティーザー',
-    description: '刃が交わる、その一瞬を。探索とカード決闘で紡ぐ武侠RPG。',
+    eyebrow: '江湖の物語 · 公式トレーラー',
+    description: '柔倩の舞と剛烈の覇が交差する、群雄集結の武侠カードRPG。',
     cta: '物語を始める ↗',
     transcript: 'ナレーション全文',
-    footer: '十六の伝説 · 四つの章 · 一つの誓い',
+    footer: '十六の伝説 · 百花群雄 · 一つの誓い',
     sound: '音声：入',
     muted: '音声：切',
     paused: '一時停止中。再開すると音声と映像が一緒に続きます。',
@@ -36,7 +39,7 @@ const words = {
     impactWord: TRAILER_CARD_LABELS.ja.impactWord,
     endKicker: 'BLADES OF THE FOUR',
     endTitle: '四人の刃',
-    endLine: '今、江湖へ。',
+    endLine: '百花群雄、今、伝説を創れ。',
   },
   en: {
     play: 'Play ▶',
@@ -46,15 +49,15 @@ const words = {
     loading: 'Preparing…',
     cover: 'PLAY WITH SOUND',
     coverReplay: 'REPLAY',
-    coverHint: '10 SEC · MUSIC + VOICE',
+    coverHint: '10 SEC · HIGH-ENERGY PV · MUSIC + VOICE',
     brandTitle: 'BLADES OF THE FOUR',
     brandSub: 'A WUXIA CARD RPG',
     back: 'Play the game ↗',
-    eyebrow: 'A STORY OF THE JIANGHU · OFFICIAL TEASER',
-    description: 'A moment of steel. A world of legends. Explore the passes. Decide the duel.',
+    eyebrow: 'A STORY OF THE JIANGHU · OFFICIAL TRAILER',
+    description: 'Grace meets fury. Silk, steel, and sixteen distinct styles collide to forge a legend.',
     cta: 'Begin your journey ↗',
     transcript: 'Narration transcript',
-    footer: 'SIXTEEN LEGENDS · FOUR CHAPTERS · ONE OATH',
+    footer: 'SIXTEEN LEGENDS · GRACE & FURY · ONE OATH',
     sound: 'Sound on',
     muted: 'Sound off',
     paused: 'Paused. Resume continues picture and sound together.',
@@ -68,7 +71,7 @@ const words = {
     impactWord: TRAILER_CARD_LABELS.en.impactWord,
     endKicker: 'A WUXIA CARD RPG',
     endTitle: 'BLADES OF THE FOUR',
-    endLine: 'YOUR JOURNEY STARTS NOW.',
+    endLine: 'FORGE THE LEGEND NOW.',
   },
 };
 
@@ -78,7 +81,11 @@ try {
   if (saved?.settings?.language === 'en') language = 'en';
 } catch {}
 
-let state = 'ready', ready = false, time = 0, raf = 0, generation = 0;
+let state = 'ready';
+let ready = false;
+let time = 0;
+let raf = 0;
+let generation = 0;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 screen.classList.toggle('reduced', reduced.matches);
 reduced.addEventListener('change', () => render(time, state === 'ready'));
@@ -146,7 +153,17 @@ function labels() {
 
   const playBtn = $('play');
   if (playBtn) {
-    playBtn.textContent = t(state === 'loading' || !ready ? 'loading' : state === 'playing' ? 'pause' : state === 'paused' ? 'resume' : state === 'ended' ? 'replay' : 'play');
+    playBtn.textContent = t(
+      state === 'loading' || !ready
+        ? 'loading'
+        : state === 'playing'
+          ? 'pause'
+          : state === 'paused'
+            ? 'resume'
+            : state === 'ended'
+              ? 'replay'
+              : 'play',
+    );
     playBtn.disabled = !ready || state === 'loading';
   }
 
@@ -158,10 +175,6 @@ function labels() {
 
 function render(seconds, poster = false) {
   view.render(seconds, language, { poster, reduced: reduced.matches, state });
-  if (language === 'en' && $('portrait-name')?.textContent === 'LU ZHISHEN') {
-    const roleEl = $('portrait-role');
-    if (roleEl && roleEl.textContent === 'THE TEMPLE STORM') roleEl.textContent = 'THE FLOWER MONK';
-  }
 }
 
 function tick() {
@@ -284,13 +297,34 @@ window.addEventListener('pagehide', event => {
   audio.dispose();
 });
 
+// Expose deterministic inspection hook for E2E capscreen verification without altering playback.
+window.__trailerDebug = {
+  get ready() { return ready; },
+  sample(seconds, opts = {}) {
+    if (opts.language && (opts.language === 'ja' || opts.language === 'en')) {
+      language = opts.language;
+      labels();
+    }
+    $('cover').hidden = !opts.poster;
+    return view.render(seconds, language, {
+      poster: !!opts.poster,
+      reduced: !!opts.reduced,
+      state: opts.poster ? 'ready' : 'playing',
+    });
+  },
+};
+
 labels();
 render(0, true);
 
 const frameImages = view.assetFiles.map(file => { const image = new Image(); image.src = file; return image; });
-const loaded = await Promise.allSettled([...document.images, ...frameImages].map(image => image.decode()));
+const [loaded] = await Promise.all([
+  Promise.allSettled([...document.images, ...frameImages].map(image => image.decode())),
+  view.preloadVisuals(),
+]);
 ready = true;
 labels();
+render(0, true);
 
 if (loaded.some(result => result.status === 'rejected')) $('status').textContent = t('imageError');
 else if (reduced.matches) $('status').textContent = t('reduced');
