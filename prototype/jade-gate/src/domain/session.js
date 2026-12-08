@@ -19,10 +19,24 @@ import { seededRandom } from "../engine/clock.js";
 import { DUEL_ENEMIES, isNamedRivalKind, isEscortKind, rosterForEncounter, escortSquadFor } from "../content/duels.js";
 import {
   applyCultivation,
+  applyEquippedWeapon,
+  swapPlayerWeapon,
   awardResult,
   hasPerk,
   strikeNode,
 } from "./progression.js";
+import {
+  weaponById,
+  canHeroEquipWeapon,
+  weaponTypeForHero,
+  WEAPON_TYPE_LABELS,
+  effectiveWeaponStats,
+} from "../content/weapons.js";
+import {
+  isKeyEnemy,
+  rollKeyEnemyWeaponDrop,
+  applyWeaponDrop,
+} from "./weapon-drops.js";
 let sequence = 0;
 let defaultContentValidated = false;
 export class GameSession {
@@ -32,6 +46,7 @@ export class GameSession {
       bus = new EventBus(),
       runId = () => `${Date.now().toString(36)}-${++sequence}`,
       combatFactory = createCombat,
+      rng = Math.random,
     } = {},
   ) {
     if (!defaultContentValidated) {
@@ -48,6 +63,7 @@ export class GameSession {
     this.bus = bus;
     this.makeRunId = runId;
     this.combatFactory = combatFactory;
+    this.rng = rng;
     this.profile = store.load();
     this.machine = new StateMachine();
     this.g = null;
@@ -134,7 +150,10 @@ export class GameSession {
   }
   createRun(hero, act, runMode, party = null) {
     const p = makePlayer(hero);
-    if (runMode === "campaign") applyCultivation(p, this.profile);
+    if (runMode === "campaign") {
+      applyCultivation(p, this.profile);
+      applyEquippedWeapon(p, this.profile);
+    }
     const runId = this.makeRunId();
     this.g = {
       mode: this.mode,
@@ -392,6 +411,8 @@ export class GameSession {
       totalKills: g.totalKills,
       turns: g.turns || 0,
       curios: [...g.curios],
+      weaponId: p.equippedWeaponId || null,
+      weaponTemper: p.equippedWeaponTemper || 0,
       map: g.map ? { row: g.map.row, cleared: [...g.map.cleared] } : null,
       openField: g.openField ? [...g.openField.cleared] : null,
     };
@@ -767,6 +788,25 @@ export class GameSession {
     const removed = this.roam.removeContacted();
     if (!removed) return;
     this.g.lastDefeatedKind = removed.kind;
+    // Campaign key-enemy 10% random weapon drop (with +1 Temper on duplicates, persisted immediately).
+    if (this.g.runMode === "campaign" && isKeyEnemy(removed.kind)) {
+      const drop = rollKeyEnemyWeaponDrop(removed.kind, this.profile, this.rng);
+      if (drop.dropped) {
+        applyWeaponDrop(this.profile, drop);
+        if (drop.outcome === "temper" && this.g.p.equippedWeaponId === drop.weapon.id) {
+          swapPlayerWeapon(this.g.p, drop.weapon.id, drop.temper);
+        }
+        this.g.lastWeaponDrop = drop;
+        this.save();
+        this.bus.emit("weapon:dropped", drop);
+        const dropMsg = drop.outcome === "new"
+          ? `Weapon dropped: ${drop.weapon.name}`
+          : drop.outcome === "temper"
+            ? `Weapon tempered: ${drop.weapon.name} +${drop.temper}`
+            : `Max temper reached: ${drop.weapon.name} · +${drop.renownBonus} Renown`;
+        this.bus.emit("notice", { text: dropMsg });
+      }
+    }
     // Open field: a fallen boss or named legend breaks their camp. Legends
     // fight to the last — a partner legend stands and the camp keeps its post.
     const leader = DUEL_ENEMIES[removed.kind]?.boss || isNamedRivalKind(removed.kind);
@@ -1072,6 +1112,12 @@ export class GameSession {
       turns: cp.turns || 0,
     });
     Object.assign(this.g.p, cp.player);
+    const cpWeaponId = cp.weaponId || null;
+    const cpWeaponTemper = cp.weaponTemper || 0;
+    this.g.p.equippedWeaponId = cpWeaponId;
+    this.g.p.equippedWeaponTemper = cpWeaponTemper;
+    this.g.p.weaponAppliedStats = effectiveWeaponStats(cpWeaponId, cpWeaponTemper);
+    applyEquippedWeapon(this.g.p, this.profile);
     if (this.g.map && cp.map) {
       this.g.map.row = Math.max(0, Math.min(cp.map.row, this.act.map.rows.length - 1));
       this.g.map.cleared = cp.map.cleared.filter((node) =>
@@ -1135,6 +1181,45 @@ export class GameSession {
       this.bus.emit("audio:sfx", { type: "upgrade" });
     }
     return bought;
+  }
+  /** Equip or unequip (`weaponId = null`) a Campaign weapon matching `heroId`'s weapon type. */
+  equipWeapon(heroId, weaponId) {
+    const allowedPause = this.mode === "paused" && this.pausedFrom === "exploring";
+    if (!["menu", "waystation", "exploring"].includes(this.mode) && !allowedPause) {
+      return false;
+    }
+    const hero = heroById(heroId);
+    if (!hero) throw new Error("Unknown hero.");
+    this.profile.equippedWeapons ||= {};
+    if (weaponId === null || weaponId === "") {
+      delete this.profile.equippedWeapons[heroId];
+      if (this.g?.runMode === "campaign" && this.g.p?.id === heroId) {
+        swapPlayerWeapon(this.g.p, null, 0);
+      }
+      this.save();
+      this.bus.emit("audio:sfx", { type: "ui_click" });
+      this.bus.emit("notice", { text: `${hero.name} returns to their default weapon.` });
+      return true;
+    }
+    const weapon = weaponById(weaponId);
+    if (!weapon || !this.profile.weapons?.includes(weaponId)) {
+      throw new Error("You have not obtained this weapon yet.");
+    }
+    if (!canHeroEquipWeapon(heroId, weaponId)) {
+      const want = WEAPON_TYPE_LABELS[weaponTypeForHero(heroId)]?.name || weaponTypeForHero(heroId);
+      throw new Error(`${hero.name} can only equip ${want} weapons.`);
+    }
+    this.profile.equippedWeapons[heroId] = weaponId;
+    const temper = this.profile.weaponTemper?.[weaponId] || 0;
+    if (this.g?.runMode === "campaign" && this.g.p?.id === heroId) {
+      swapPlayerWeapon(this.g.p, weaponId, temper);
+    }
+    this.save();
+    this.bus.emit("audio:sfx", { type: "ui_click" });
+    this.bus.emit("notice", {
+      text: temper > 0 ? `Equipped ${weapon.name} +${temper}` : `Equipped ${weapon.name}`,
+    });
+    return true;
   }
   setSetting(key, value) {
     if (!Object.hasOwn(this.profile.settings, key))

@@ -1,4 +1,10 @@
 import { VESSELS, nodeById } from "../content/meridians.js";
+import {
+  weaponById,
+  canHeroEquipWeapon,
+  clampWeaponTemper,
+  effectiveWeaponStats,
+} from "../content/weapons.js";
 export function meridianState(profile, id) {
   const node = nodeById(id);
   if (!node) throw new Error(`Unknown acupoint: ${id}`);
@@ -38,6 +44,43 @@ export function applyCultivation(player, profile) {
   }
   if (hasPerk(profile, "dantian")) player.cost = Math.max(20, player.cost - 5);
   if (hasPerk(profile, "dragons-cavity")) player.teaPots = 2;
+}
+
+/** Return `{ weapon, temper }` currently equipped by `heroId` in `profile`, else null. */
+export function equippedWeaponFor(profile, heroId) {
+  const id = profile?.equippedWeapons?.[heroId];
+  if (!id || !profile?.weapons?.includes(id) || !canHeroEquipWeapon(heroId, id)) return null;
+  const weapon = weaponById(id);
+  if (!weapon) return null;
+  return { weapon, temper: clampWeaponTemper(profile.weaponTemper?.[id] || 0) };
+}
+
+/** Swap a live Campaign player's weapon stats cleanly without double-stacking. */
+export function swapPlayerWeapon(player, weaponId, temper = 0) {
+  const prev = player.weaponAppliedStats || { power: 0, maxHp: 0, flowBonus: 0, costDelta: 0 };
+  const next = weaponId ? effectiveWeaponStats(weaponId, temper) : { power: 0, maxHp: 0, flowBonus: 0, costDelta: 0 };
+  const dPower = next.power - (prev.power || 0);
+  const dHp = next.maxHp - (prev.maxHp || 0);
+  const dFlow = next.flowBonus - (prev.flowBonus || 0);
+  const dCost = next.costDelta - (prev.costDelta || 0);
+  player.power = Number(Math.max(0.1, (player.power || 1) + dPower).toFixed(4));
+  player.maxHp = Math.max(1, (player.maxHp || 1) + dHp);
+  player.hp = Math.max(1, Math.min(player.maxHp, (player.hp || 1) + Math.max(0, dHp)));
+  player.flowBonus = Math.max(0, (player.flowBonus || 0) + dFlow);
+  player.cost = Math.max(20, (player.cost || 40) + dCost);
+  player.equippedWeaponId = weaponId || null;
+  player.equippedWeaponTemper = weaponId ? clampWeaponTemper(temper) : 0;
+  player.weaponAppliedStats = next;
+  return next;
+}
+
+/** Apply the hero's equipped Campaign weapon (Campaign only; Quick Play stays normalized). */
+export function applyEquippedWeapon(player, profile) {
+  const eq = equippedWeaponFor(profile, player?.id);
+  if (!eq) {
+    return swapPlayerWeapon(player, null, 0);
+  }
+  return swapPlayerWeapon(player, eq.weapon.id, eq.temper);
 }
 export function awardResult(profile, run, won, act) {
   if (won && profile.completedRuns.includes(run.runId)) return false;

@@ -3,9 +3,18 @@ import { campaignActUnlocked, campaignHeroUnlocked } from "../domain/unlocks.js"
 import { HEROES, heroById } from "../content/heroes.js";
 import { UPGRADES } from "../content/disciplines.js";
 import { ACTS, CULTIVATIONS, actById } from "../content/campaign.js";
-import { meridianState } from "../domain/progression.js";
+import { meridianState, equippedWeaponFor } from "../domain/progression.js";
 import { VESSELS, MERIDIAN_NODES, nodeById } from "../content/meridians.js";
 import { curioById, EVENTS, CURIOS as CURIOS_LIST } from "../content/curios.js";
+import {
+  WEAPONS,
+  WEAPON_TYPE_LABELS,
+  MAX_WEAPON_TEMPER,
+  weaponById,
+  weaponTypeForHero,
+  canHeroEquipWeapon,
+  formatWeaponStatSummary,
+} from "../content/weapons.js";
 import { JUDGEMENT, SHOP_STOCK, shopItemById, signatureById } from "../content/expansion.js";
 import { DUEL_ENEMIES } from "../content/duels.js";
 import { signatureArtFor, expansionArtAvailable } from "../content/expansion-art.js";
@@ -97,11 +106,22 @@ export class GameView {
       this.perform(() => session.continueCheckpoint());
     this.$("open-codex").onclick = () => {
       this.onGesture();
+      this.armoryOpen = false;
       this.codexPausedFromPass = session.mode === "exploring";
       this.codexOpen = true;
       if (this.codexPausedFromPass) session.pause();
       this.render();
     };
+    if (this.$("open-armory")) {
+      this.$("open-armory").onclick = () => {
+        this.onGesture();
+        this.codexOpen = false;
+        this.armoryPausedFromPass = session.mode === "exploring";
+        this.armoryOpen = true;
+        if (this.armoryPausedFromPass) session.pause();
+        this.render();
+      };
+    }
     this.$("start-wander").onclick = () =>
       this.perform(() => {
         const party = this.partyIds.length === 3
@@ -145,7 +165,7 @@ export class GameView {
         const languageChanged = this.language !== session.profile.settings.language;
         this.settings();
         this.refreshMenu();
-        if (languageChanged || session.mode === "waystation") this.render();
+        if (languageChanged || session.mode === "waystation" || this.armoryOpen) this.render();
       }),
       session.bus.on("notice", ({ text }) => this.notice(text)),
       session.bus.on("boss:phase", ({ name }) => this.notice(name)),
@@ -252,9 +272,13 @@ export class GameView {
       this.$("hero-description").textContent = this.t(hero.description);
     }
     const record = profile.records[this.heroId];
+    const eq = this.runMode === "campaign" ? equippedWeaponFor(profile, this.heroId) : null;
+    const eqSuffix = eq
+      ? ` · ${this.t("Equipped")}: ${this.t(eq.weapon.name)}${eq.temper > 0 ? ` +${eq.temper}` : ""}`
+      : "";
     this.$("record").textContent = this.t(record
       ? `Personal best: ${record.best} renown · ${record.wins} victories`
-      : "A new legend awaits. Your best run is saved on this device.");
+      : "A new legend awaits. Your best run is saved on this device.") + eqSuffix;
     const partyReady = this.runMode !== "quickplay" || this.partyIds.length === 3;
     this.$("start").disabled = !this.ready || !partyReady;
     this.$("start").textContent = this.t(this.ready
@@ -270,11 +294,16 @@ export class GameView {
       this.runMode === "campaign"
         ? this.t(`Campaign · ${profile.wallet} Renown · Continue restores the saved encounter boundary or a story, upgrade, or tea-house scene — not a mid-duel turn or mid-turn snapshot.`)
         : `${this.t("Pick 3 → roam bamboo → duel → tap follower chip to swap → next rival")} · ${this.partyIds.length}/3`;
+    if (this.$("open-armory")) {
+      const ownedCount = (profile.weapons || []).length;
+      this.$("open-armory").textContent = `${this.t("Armory")} ${ownedCount}/${WEAPONS.length}`;
+    }
     if (this.$("open-codex")) {
-      const codex = profile.codex || { heroes: {}, rivals: {}, curios: {} };
-      const total = HEROES.filter((hero) => !hero.hidden).length + Object.keys(DUEL_ENEMIES).length + 12;
+      const codex = profile.codex || { heroes: {}, rivals: {}, curios: {}, weapons: {} };
+      const total = HEROES.filter((hero) => !hero.hidden).length + Object.keys(DUEL_ENEMIES).length + 12 + WEAPONS.length;
       const seen = Object.keys(codex.heroes || {}).length +
-        Object.keys(codex.rivals || {}).length + Object.keys(codex.curios || {}).length;
+        Object.keys(codex.rivals || {}).length + Object.keys(codex.curios || {}).length +
+        Object.keys(codex.weapons || {}).length;
       this.$("open-codex").textContent = `${this.t("Codex")} ${seen}/${total}`;
     }
     if (this.$("start-wander")) {
@@ -499,7 +528,7 @@ export class GameView {
   /** The codex: legends, rivals and curios recorded so far. */
   renderCodex() {
     const session = this.session;
-    const codex = session.profile.codex || { heroes: {}, rivals: {}, curios: {} };
+    const codex = session.profile.codex || { heroes: {}, rivals: {}, curios: {}, weapons: {} };
     this.modal("CODEX · 図鑑", "Records of the jianghu", "Entries are recorded as you meet them on the pass.");
     const groups = [
       ["Legends", HEROES.map((hero) => ({
@@ -512,7 +541,18 @@ export class GameView {
         name: def.name, cn: "", art: def.art,
         line: def.title,
       }))],
-      ["Curios", [],],
+      ["Curios", []],
+      ["Weapons", WEAPONS.map((w) => {
+        const temper = session.profile.weaponTemper?.[w.id] || 0;
+        const stats = formatWeaponStatSummary(w, temper, (s) => this.t(s));
+        return {
+          known: !!(codex.weapons?.[w.id] || session.profile.weapons?.includes(w.id)),
+          name: temper > 0 ? `${this.t(w.name)} +${temper}` : w.name,
+          cn: w.cn,
+          art: null,
+          line: `${this.t(WEAPON_TYPE_LABELS[w.type]?.name || w.type)} · ${stats}`,
+        };
+      })],
     ];
     for (const curio of CURIOS_LIST) {
       groups[2][1].push({
@@ -559,6 +599,90 @@ export class GameView {
       } else this.render();
     }, { primary: true });
   }
+  /** Campaign Armory: view owned weapons, +1..+3 Temper upgrades, and type-restricted equip slots. */
+  renderArmory() {
+    const session = this.session;
+    const profile = session.profile;
+    const activeHeroId =
+      (session.mode === "waystation" || session.mode === "paused") && session.g?.p?.id
+        ? session.g.p.id
+        : this.heroId;
+    const hero = heroById(activeHeroId) || HEROES[0];
+    const heroType = weaponTypeForHero(hero);
+    const typeLabel = this.t(WEAPON_TYPE_LABELS[heroType]?.name || heroType);
+    const owned = (profile.weapons || []).map((id) => weaponById(id)).filter(Boolean);
+    const compatible = owned.filter((w) => canHeroEquipWeapon(hero, w));
+    const others = owned.filter((w) => !canHeroEquipWeapon(hero, w));
+    const current = equippedWeaponFor(profile, hero.id);
+    const currentSummary = current
+      ? `${this.t(current.weapon.name)}${current.temper > 0 ? ` +${current.temper}` : ""} (${formatWeaponStatSummary(current.weapon, current.temper, (s) => this.t(s))})`
+      : `${this.t(hero.weapon)} (${this.t("Default weapon")})`;
+    this.modal(
+      "ARMORY · 武器庫",
+      `${this.t(hero.name)} · ${typeLabel}`,
+      `${this.t("Equipped")}: ${currentSummary} · ${this.t("Campaign weapons · key enemies have a 10% drop rate · duplicate drops grant +1 Temper up to +3.")}`,
+    );
+
+    const compatHeading = this.document.createElement("p");
+    compatHeading.className = "vessel-heading";
+    compatHeading.textContent = `${this.t("Compatible weapons")} · ${typeLabel} (${compatible.length})`;
+    this.$("choices").appendChild(compatHeading);
+
+    const defBtn = this.button(
+      `${!current ? "✓ " : ""}${this.t(hero.weapon)} — ${this.t("Default weapon")}`,
+      () => session.equipWeapon(hero.id, null),
+      { disabled: !current, parent: "choices" },
+    );
+    defBtn.className = !current ? "upgrade weapon-equipped" : "upgrade";
+
+    if (!compatible.length) {
+      const emptyBtn = this.button(
+        "Defeat key enemies in Campaign for a 10% chance to drop weapons.",
+        () => {},
+        { disabled: true, parent: "choices" },
+      );
+      emptyBtn.className = "upgrade codex-entry";
+    } else {
+      for (const w of compatible) {
+        const temper = profile.weaponTemper?.[w.id] || 0;
+        const isEq = current?.weapon?.id === w.id;
+        const temperTag = temper > 0 ? ` +${temper}${temper >= MAX_WEAPON_TEMPER ? ` (${this.t("MAX")})` : ""}` : "";
+        const stats = formatWeaponStatSummary(w, temper, (s) => this.t(s));
+        const btn = this.button(
+          `${isEq ? "✓ " : ""}${this.t(w.name)}${temperTag} — ${stats}`,
+          () => session.equipWeapon(hero.id, w.id),
+          { disabled: isEq, parent: "choices" },
+        );
+        btn.className = isEq ? "upgrade weapon-equipped" : "upgrade";
+      }
+    }
+
+    if (others.length) {
+      const otherHeading = this.document.createElement("p");
+      otherHeading.className = "vessel-heading";
+      otherHeading.textContent = `${this.t("Other weapon types")} (${others.length})`;
+      this.$("choices").appendChild(otherHeading);
+      for (const w of others) {
+        const temper = profile.weaponTemper?.[w.id] || 0;
+        const reqType = WEAPON_TYPE_LABELS[w.type]?.name || w.type;
+        const stats = formatWeaponStatSummary(w, temper, (s) => this.t(s));
+        const btn = this.button(
+          `${this.t(w.name)}${temper > 0 ? ` +${temper}` : ""} · ${this.t(`Requires ${reqType}`)} — ${stats}`,
+          () => {},
+          { disabled: true, parent: "choices" },
+        );
+        btn.className = "upgrade codex-entry";
+      }
+    }
+
+    this.button("Close", () => {
+      this.armoryOpen = false;
+      if (this.armoryPausedFromPass) {
+        this.armoryPausedFromPass = false;
+        session.resume();
+      } else this.render();
+    }, { primary: true });
+  }
   render() {
     const session = this.session,
       mode = session.mode,
@@ -573,14 +697,15 @@ export class GameView {
     this.$("roam").inert = mode !== "exploring";
     this.$("play").inert = mode !== "playing";
     this.$("selection").inert = mode !== "menu";
-    // The codex only ever shows over the menu or a pause; anywhere else a
-    // queued codexOpen is stale (e.g. a mid-duel click) and must not linger.
+    // The codex only ever shows over the menu or a pause; armory also opens at the tea house.
     if (mode !== "menu" && mode !== "paused") this.codexOpen = false;
+    if (mode !== "menu" && mode !== "paused" && mode !== "waystation") this.armoryOpen = false;
     if (mode === "menu") {
       this.refreshMenu();
       if (this.codexOpen) this.renderCodex();
+      else if (this.armoryOpen) this.renderArmory();
       else this.$("overlay").hidden = true;
-      if (!wasMenu && this.ready && !this.codexOpen) this.$("start").focus();
+      if (!wasMenu && this.ready && !this.codexOpen && !this.armoryOpen) this.$("start").focus();
       return;
     }
     this.speech.cancel();
@@ -613,6 +738,8 @@ export class GameView {
     } else if (mode === "paused") {
       if (this.codexOpen) {
         this.renderCodex();
+      } else if (this.armoryOpen) {
+        this.renderArmory();
       } else {
         const campaign = session.g?.runMode === "campaign";
         const midDuel = campaign && session.pausedFrom === "playing";
@@ -626,6 +753,12 @@ export class GameView {
               : "The journey is paused. Campaign Continue returns to the last encounter checkpoint.",
         );
         this.button("Resume journey", () => session.resume(), { primary: true });
+        if (campaign && !midDuel) {
+          this.button("Armory", () => {
+            this.armoryOpen = true;
+            this.render();
+          });
+        }
         this.button("Return to roster", () => session.menu());
       }
     } else if (mode === "upgrade") {
@@ -645,6 +778,11 @@ export class GameView {
         b.className = "upgrade";
       }
     } else if (mode === "waystation") {
+      if (this.armoryOpen) {
+        this.renderArmory();
+        this.$("overlay").querySelector("button:not(:disabled)")?.focus();
+        return;
+      }
       this.modal(
         "THE TEA HOUSE · 草庵茶肆",
         "Rest between the storms.",
@@ -707,6 +845,10 @@ export class GameView {
           { primary: true, disabled: !next?.available },
         );
       }
+      this.button("Armory", () => {
+        this.armoryOpen = true;
+        this.render();
+      });
       this.button("Return to roster", () => session.menu());
     } else if (mode === "victory" || mode === "defeat") {
       const won = mode === "victory";

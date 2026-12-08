@@ -178,6 +178,20 @@
   color: #08181b; background: linear-gradient(120deg, var(--fighter-color, #7cf5e2), #eefaff);
   box-shadow: 0 0 12px color-mix(in srgb, var(--fighter-color, #7cf5e2) 45%, transparent);
 }
+.weapon-chip {
+  display: inline-block; margin: 0 0 6px 6px; padding: 2px 8px; border-radius: 999px;
+  font-size: 9px; font-weight: 700; letter-spacing: 0.6px;
+  color: #fff6dc; background: linear-gradient(120deg, #3a2b18, #241c13);
+  border: 1px solid #d4af68; box-shadow: 0 0 10px #d4af6844;
+}
+.weapon-chip[hidden] { display: none !important; }
+.upgrade.weapon-equipped:disabled {
+  opacity: 1;
+  border-color: #d4af68;
+  background: linear-gradient(135deg, #2d261a, #1d2724);
+  color: #fff6dc;
+  box-shadow: 0 0 12px #d4af6833;
+}
 .fighter-card.ally .fighter-art {
   box-shadow: inset 0 0 28px color-mix(in srgb, var(--fighter-color, #7cf5e2) 30%, transparent);
 }
@@ -353,6 +367,15 @@ html[lang="ja"] .duel-actions button[data-tier="tactical"]::after { content: "æˆ
   .duel-table.duel-live-stage .fighter-title,
   .duel-table.duel-live-stage .isekai-badge {
     display: none;
+  }
+  .duel-table.duel-live-stage .weapon-chip {
+    margin: 0 0 3px;
+    padding: 1px 6px;
+    font-size: 8px;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .duel-table.duel-live-stage .fighter-info { padding: 6px 8px 7px; }
   .duel-table.duel-live-stage .fighter-info h2 {
