@@ -1,0 +1,37 @@
+{
+  "ok": true,
+  "cutoutAudit": {
+    "totalCutouts": 53,
+    "keyed": 53,
+    "broken": []
+  },
+  "graceMeta": {
+    "scene": "legends",
+    "shot": "crimson",
+    "mood": "grace",
+    "name": "扈三娘",
+    "role": "柔倩 · 紅月双刀",
+    "style": "百花繚乱 · 舞う刃と柔き光"
+  },
+  "clashMeta": {
+    "canvasClash": true,
+    "nonZeroSamples": 19021,
+    "pose": "strike",
+    "travel": 1
+  },
+  "enReducedCheck": {
+    "lang": "en",
+    "title": "BLADES OF THE FOUR",
+    "line": "FORGE THE LEGEND NOW.",
+    "allEffectsZero": true
+  },
+  "mobileCheck": {
+    "horizontalOverflow": false,
+    "screenWidth": 358.8125
+  },
+  "devtools": {
+    "pageErrors": [],
+    "consoleErrors": [],
+    "httpErrors": []
+  }
+}

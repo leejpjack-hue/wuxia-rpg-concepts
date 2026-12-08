@@ -83,3 +83,39 @@ test('reduced motion retains every scene and subtitle while disabling all camera
     assert.ok(Object.values(reduced.effects).every(value => value === 0));
   }
 });
+
+test('hot-house ensemble, 柔倩 grace cast, eye cut-ins, and 5-frame Sakuga strips all exist on disk', async () => {
+  const {
+    TRAILER_GRACE_CAST,
+    TRAILER_POWER_CAST,
+    TRAILER_ENSEMBLE,
+    TRAILER_CHAPTER_SQUADS,
+    TRAILER_EYE_CUTINS,
+    TRAILER_ACTION_STRIPS,
+  } = await import('../src/content/trailer.js');
+
+  assert.ok(TRAILER_GRACE_CAST.length >= 5, 'at least 5 heroines in the 柔倩 grace cast');
+  assert.ok(TRAILER_POWER_CAST.length >= 5, 'at least 5 warriors in the power cast');
+  assert.ok(TRAILER_ENSEMBLE.length >= 9, 'grand hot-house ensemble features 9+ distinct characters');
+  assert.ok(TRAILER_ENSEMBLE.filter(c => c.grace).length >= 5, 'ensemble balances feminine 柔倩 heroines and power warriors');
+
+  for (const item of [...TRAILER_GRACE_CAST, ...TRAILER_POWER_CAST]) {
+    assert.ok(item.ja && item.en, `${item.id} has JA and EN style labels`);
+    assert.ok(readFileSync(new URL(`../assets/isekai/${item.id}.jpg`, import.meta.url)).length > 0);
+  }
+  for (const item of TRAILER_ENSEMBLE) {
+    assert.ok(readFileSync(new URL(`../assets/isekai/${item.id}.jpg`, import.meta.url)).length > 0);
+  }
+  for (const squad of Object.values(TRAILER_CHAPTER_SQUADS)) {
+    assert.ok(squad.length >= 4, 'each chapter burst deploys a multi-character squad');
+    for (const id of squad) {
+      assert.ok(readFileSync(new URL(`../assets/isekai/${id}.jpg`, import.meta.url)).length > 0);
+    }
+  }
+  for (const id of TRAILER_EYE_CUTINS) {
+    assert.ok(readFileSync(new URL(`../assets/isekai/eyes/${id}-eyes.jpg`, import.meta.url)).length > 0);
+  }
+  for (const strip of TRAILER_ACTION_STRIPS) {
+    assert.ok(readFileSync(new URL(`../${strip.src}`, import.meta.url)).length > 0);
+  }
+});
