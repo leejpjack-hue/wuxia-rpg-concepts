@@ -99,6 +99,8 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
       assistReady: false,
       assistLimit: 1 + (g.assistLimitBonus || 0),
       openingStun: opening,
+      // The teachable duel: first encounter, nobody has fallen yet.
+      firstDuel: (g.encounterIndex || 0) === 0 && (g.roam?.defeated ?? 0) === 0,
       status: {
         hero: { bleed: null, poison: null, stunned: false },
         enemy: { bleed: null, poison: null, vulnerable: null },
@@ -148,6 +150,31 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
   function log(text) {
     g.duel.log.unshift(text);
     if (g.duel.log.length > 8) g.duel.log.length = 8;
+  }
+
+  /** One plain sentence for the teachable duel: win or loss, and what ended it. */
+  function sealFirstDuel(won, parts) {
+    const d = g.duel;
+    if (!d?.firstDuel || d.result) return;
+    const rival = parts.rival || "the rival";
+    let sentence;
+    if (won && parts.assist) sentence = `You win: the assist dropped ${rival}.`;
+    else if (won && parts.status) sentence = `You win: ${parts.status} dropped ${rival}.`;
+    else if (won) sentence = `You win: your ${parts.move} dropped ${rival}.`;
+    else if (parts.status) sentence = `You lose: ${parts.status} dropped you.`;
+    else sentence = `You lose: ${rival}'s ${parts.move} dropped you.`;
+    d.result = { won, sentence, pending: true };
+  }
+
+  function finishingMove(action, hero, extraArt, signature) {
+    if (action === "technique") return hero.skill;
+    if (action === "signature") return signature?.name || hero.skill;
+    if (extraArt?.name) return extraArt.name;
+    return "Strike";
+  }
+
+  function statusWord(kind) {
+    return kind === "bleed" ? "bleeding" : "poison";
   }
 
   function defeatRival(enemy) {
@@ -206,6 +233,7 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
     d.lastIncoming = Math.min(p.hp, incoming);
     p.hp = Math.max(0, p.hp - incoming);
     p.damageTaken += d.lastIncoming;
+    if (d.lastIncoming > 0 && p.hp <= 0) sealFirstDuel(false, { rival: enemy.name, move: next.name });
     log(
       spec.hits > 1
         ? `${enemy.name} uses ${next.name.toLowerCase()}: ${spec.hits} hits, ${d.lastIncoming} damage.`
@@ -256,6 +284,11 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
         target.hp = Math.max(0, target.hp - damage);
         status.turns--;
         if (!status.turns) d.status[side][kind] = null;
+        if (damage > 0 && target.hp <= 0) {
+          const word = statusWord(kind);
+          if (side === "hero") sealFirstDuel(false, { status: word });
+          else sealFirstDuel(true, { rival: target.name, status: word });
+        }
         log(
           side === "hero"
             ? `${kind === "bleed" ? "Bleed" : "Poison"} sears you for ${damage}.`
@@ -571,6 +604,7 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
       d.combo = 0;
     }
     if (enemy.hp <= 0) {
+      sealFirstDuel(true, { rival: enemy.name, move: finishingMove(action, p, extraArt, signature) });
       defeatRival(enemy);
     } else {
       enemyReply(enemy, next, protect, stunned);
@@ -610,7 +644,10 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
       log(`${follower.name} answers the ${oath.name} (${oath.cn}): ${dealt} damage, +${oath.assistFlow} Flow.`);
     } else log(`${follower.name} assists: ${dealt} damage.`);
     bus.emit("audio:sfx", { type: "strike", param: follower.id });
-    if (enemy.hp <= 0) defeatRival(enemy);
+    if (enemy.hp <= 0) {
+      sealFirstDuel(true, { rival: enemy.name, assist: true });
+      defeatRival(enemy);
+    }
     bus.emit("card:changed");
     bus.emit("notice", { text: `${follower.name} assists (+${dealt} damage)` });
     return { followerId, followerName: follower.name, damage: dealt, oath: oath?.name || null };

@@ -208,6 +208,10 @@
       </div>
       <section class="turn-panel" aria-label="行動を選択" data-i18n-aria="Choose your action">
         <div class="turn-heading"><div><p class="eyebrow" data-i18n="READ THE RIVAL · CHOOSE YOUR MOVE">敵を読み、一手を選べ</p></div><span id="turn-status" role="status" aria-live="polite" data-i18n="Your turn. Take your time.">あなたの番です。じっくり考えましょう。</span></div>
+        <div id="duel-result" class="duel-result" hidden>
+          <p id="duel-result-line" role="status"></p>
+          <button type="button" id="duel-result-continue" data-i18n="Continue">続ける</button>
+        </div>
         <aside id="tutor-duel" class="first-run-tutor" data-tutor-root hidden aria-label="初回の指南" data-i18n-aria="First-run tutor">
           <p class="eyebrow" data-i18n="FIRST RUN">初回</p>
           <h2 data-i18n="The first card duel">最初のカード決闘</h2>

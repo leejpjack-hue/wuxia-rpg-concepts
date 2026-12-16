@@ -26,6 +26,8 @@ const isBrowserRuntime = () => typeof Image !== "undefined" && typeof document !
 export class GameView {
   constructor(session, document, onGesture = () => {}) {
     this.session = session;
+    // Hold the first-duel sentence on the table before the pass or defeat screen.
+    session.presentFirstDuelResult = true;
     this.language = session.profile.settings.language;
     this.t = text => translate(text, session.profile.settings.language);
     this.document = document;

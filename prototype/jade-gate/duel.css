@@ -69,6 +69,12 @@
 #battle-log { list-style: none; margin: 9px 0 0; padding: 0; max-height: 100px; overflow: auto; font-size: 11px; color: #aebdb4; }
 #battle-log li { padding: 4px 0; border-bottom: 1px solid #34413a70; }
 #battle-log li:first-child { color: var(--gold); }
+.duel-result {
+  margin: 14px 0 12px; padding: 16px 18px;
+  background: #1a100c; border: 2px solid #e7c27a; border-radius: 4px;
+}
+.duel-result p { margin: 0 0 12px; font: 22px/1.35 Georgia, serif; color: #fffaf3; }
+.duel-result button { font-size: 16px; }
 #banner { color: var(--gold); font-size: 12px; }
 /* Carried curios render as glyph chips beside the renown counter. */
 .curio-icons { display: inline-flex; gap: 4px; align-items: center; }

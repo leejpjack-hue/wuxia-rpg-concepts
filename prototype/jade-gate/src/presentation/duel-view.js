@@ -99,6 +99,8 @@ export class DuelView {
       };
     const assistBtn = this.$("card-assist");
     if (assistBtn) assistBtn.onclick = () => this.assist();
+    const resultContinue = this.$("duel-result-continue");
+    if (resultContinue) resultContinue.onclick = () => session.acknowledgeFirstDuelResult();
     const intentBadge = this.$("intent-badge");
     if (intentBadge) {
       intentBadge.onclick = () => {
@@ -134,6 +136,13 @@ export class DuelView {
     this.keydown = (event) => {
       if (event.repeat || event.altKey || event.metaKey || event.ctrlKey ||
           ["INPUT", "TEXTAREA", "SELECT"].includes(event.target.tagName)) return;
+      if (session.g?.duel?.result?.pending) {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          session.acknowledgeFirstDuelResult();
+        }
+        return;
+      }
       if (event.key === "Escape" && ["playing", "paused"].includes(session.mode)) {
         event.preventDefault();
         session.pause();
@@ -157,6 +166,7 @@ export class DuelView {
         }
       }),
       session.bus.on("card:changed", () => this.render()),
+      session.bus.on("duel:result", () => this.render()),
       session.bus.on("state:changed", ({ previous, current }) => {
         this.cinematic.cancel();
         this.busy = false;
@@ -497,7 +507,8 @@ export class DuelView {
     this.meter("hero-health", p.hp, p.maxHp);
     this.meter("hero-flow", p.flow, 100);
     this.$("round-number").textContent = this.t(`TURN ${d.round}`);
-    this.$("duel-number").textContent = this.t(`DUEL ${Math.min(d.defeated + 1, d.total)} / ${d.total}`);
+    const duelShown = d.result?.pending ? Math.max(1, d.defeated) : Math.min(d.defeated + 1, d.total);
+    this.$("duel-number").textContent = this.t(`DUEL ${Math.min(duelShown, d.total)} / ${d.total}`);
     const comboBadge = this.$("duel-combo-badge");
     if (comboBadge) {
       const showCombo = (d.combo || 0) >= 2;
@@ -632,7 +643,10 @@ export class DuelView {
     }
     this.renderAssist(mode, d, enemy);
     this.syncTierTabs();
-    this.$("turn-status").textContent = this.t(this.busy ? "Blades meet…" : d.log[0] || "Your turn. Take your time.");
+    this.$("turn-status").hidden = !!d.result?.pending;
+    this.$("turn-status").textContent = this.t(
+      d.result?.pending ? d.result.sentence : (this.busy ? "Blades meet…" : d.log[0] || "Your turn. Take your time."),
+    );
     this.$("journal-count").textContent = this.t(`${g.turns} turns taken`);
     const logKey = `${g.turns}:${d.log.join("|")}:${this.language}`;
     if (this._lastLogKey !== logKey) {
@@ -641,6 +655,31 @@ export class DuelView {
         const li = this.document.createElement("li"); li.textContent = this.t(text); return li;
       }));
     }
+    this.renderFirstDuelResult(d);
+  }
+
+  /** One sentence for the first duel, on the table, before the next screen. */
+  renderFirstDuelResult(d) {
+    const pending = !!d.result?.pending;
+    const panel = this.$("duel-result");
+    if (panel) panel.hidden = !pending;
+    const line = this.$("duel-result-line");
+    if (pending && line) line.textContent = this.t(d.result.sentence);
+    for (const id of ["duel-actions", "intent-badge", "stance-picker", "duel-tier-tabs", "technique-help"]) {
+      const node = this.$(id);
+      if (node) node.hidden = pending ? true : false;
+    }
+    const tutor = this.$("tutor-duel");
+    if (pending && tutor) tutor.hidden = true;
+    const pause = this.$("pause");
+    if (pause) pause.disabled = pending ? true : this.session.mode !== "playing";
+    const journal = this.$("battle-journal");
+    if (pending && journal && !this._collapsedResultLog) {
+      journal.open = false;
+      this._collapsedResultLog = true;
+    }
+    if (!pending) this._collapsedResultLog = false;
+    if (pending) this.stopLiveStageLoop();
   }
 
   /** Assist stays on the rival card. Enable it after the lead has dealt damage. */
