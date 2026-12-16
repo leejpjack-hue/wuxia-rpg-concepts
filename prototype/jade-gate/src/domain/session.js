@@ -777,6 +777,19 @@ export class GameSession {
       this.beginDialogue(areaEncounter.intro);
       return true;
     }
+    const isFirstDuel = (this.g.encounterIndex || 0) === 0 && (this.g.roam?.defeated ?? 0) === 0;
+    this.g.firstDuelRetry = isFirstDuel
+      ? {
+          heroId: this.g.p.id,
+          runMode: this.g.runMode,
+          actId: this.g.actId,
+          party: this.g.party
+            ? { lead: this.g.party.lead, followers: [...(this.g.party.followers || [])] }
+            : null,
+          rivalIndex: index,
+          rivalKind: enemy.kind,
+        }
+      : null;
     this.combat.begin?.(enemy.kind, enemy.id, ambush, !!areaEncounter?.elite);
     this.transition("playing");
     this.bus.emit("audio:sfx", { type: "ui_click" });
@@ -794,6 +807,7 @@ export class GameSession {
       return;
     }
     if (duel?.result?.pending && duel.result.won) duel.result.pending = false;
+    this.g.firstDuelRetry = null;
     const removed = this.roam.removeContacted();
     if (!removed) return;
     this.g.lastDefeatedKind = removed.kind;
@@ -1075,6 +1089,59 @@ export class GameSession {
     duel.resultHold = null;
     if (hold === "win") this.endDuel();
     else this.finish(false);
+    return true;
+  }
+  /** True when the player has just lost the opening duel and can retry it directly. */
+  canRetryFirstDuel() {
+    const g = this.g;
+    if (!g?.firstDuelRetry || !g.duel?.firstDuel) return false;
+    if (!["campaign", "quickplay"].includes(g.runMode)) return false;
+    if (this.mode === "playing") return g.duel.resultHold === "loss" && g.duel.result?.won === false;
+    if (this.mode === "defeat") return true;
+    return false;
+  }
+  /**
+   * Restart the opening duel cleanly at the encounter boundary after a first-duel defeat.
+   * Never unlocks an act and preserves encounter-boundary checkpoint honesty (not mid-turn save).
+   */
+  retryFirstDuel() {
+    if (!this.canRetryFirstDuel()) return false;
+    const snap = this.g.firstDuelRetry;
+    const hero = HEROES.find((h) => h.id === snap.heroId);
+    const act = actById(snap.actId);
+    if (!hero || !act?.available) return false;
+    if (snap.runMode === "campaign" && !campaignActUnlocked(this.profile, snap.actId)) return false;
+    if (snap.runMode === "campaign" && !campaignHeroUnlocked(this.profile, snap.heroId)) return false;
+
+    if (this.mode === "playing" && this.g.duel?.resultHold === "loss") {
+      this.g.duel.result.pending = false;
+      this.g.duel.resultHold = null;
+      awardResult(this.profile, this.g, false, this.act);
+      this.save();
+    }
+
+    const resolvedParty = snap.runMode === "quickplay"
+      ? this.normalizeParty(snap.heroId, snap.party)
+      : { lead: snap.heroId, followers: [] };
+
+    this.createRun(hero, act, snap.runMode, resolvedParty);
+    if (snap.runMode === "campaign") this.checkpoint("combat");
+    this.transition("exploring");
+
+    const field = this.g.roam?.field || [];
+    let target = -1;
+    if (
+      snap.rivalIndex >= 0 &&
+      snap.rivalIndex < field.length &&
+      !isRanged(field[snap.rivalIndex].kind) &&
+      field[snap.rivalIndex].kind === snap.rivalKind
+    ) {
+      target = snap.rivalIndex;
+    }
+    if (target < 0) target = field.findIndex((rival) => rival.kind === snap.rivalKind && !isRanged(rival.kind));
+    if (target < 0) target = field.findIndex((rival) => !isRanged(rival.kind));
+    if (target >= 0) this.beginDuel(target);
+    this.bus.emit("notice", { text: "First duel restarted." });
     return true;
   }
   finish(won) {

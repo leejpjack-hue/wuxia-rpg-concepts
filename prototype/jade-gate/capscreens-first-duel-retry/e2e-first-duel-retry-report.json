@@ -1,0 +1,67 @@
+{
+  "ok": true,
+  "firstSetup": {
+    "mode": "playing",
+    "rivalKind": "hero-guan-yu",
+    "firstDuel": true
+  },
+  "lossBanner": {
+    "visible": true,
+    "line": "関羽の強攻撃を受け、あなたは敗れた。",
+    "retryVisible": true,
+    "retryText": "この決闘にもう一度挑む",
+    "continueText": "続ける",
+    "leaks": []
+  },
+  "defeatModal": {
+    "mode": "defeat",
+    "title": "立ち上がり、再び挑め。",
+    "copy": "趙雲 · 名声0 · 撃破0人 · 1ターン。 もう一度挑むと、この最初の決闘を最初からやり直します（新しい章は解禁されません）。",
+    "btns": [
+      {
+        "text": "この決闘にもう一度挑む",
+        "primary": true
+      },
+      {
+        "text": "もう一度挑む",
+        "primary": false
+      },
+      {
+        "text": "別の英雄を選ぶ",
+        "primary": false
+      }
+    ],
+    "completedActs": [],
+    "leaks": []
+  },
+  "afterRetry": {
+    "mode": "playing",
+    "actId": "jade-gate",
+    "hp": 120,
+    "maxHp": 120,
+    "enemyKind": "hero-guan-yu",
+    "enemyHp": 128,
+    "enemyMaxHp": 128,
+    "round": 1,
+    "turns": 0,
+    "firstDuel": true,
+    "completedActs": [],
+    "checkpointStage": "combat",
+    "duelResultHidden": true
+  },
+  "afterReloadContinue": {
+    "cpBefore": "combat",
+    "resumed": true,
+    "mode": "exploring",
+    "actId": "jade-gate",
+    "hp": 120,
+    "maxHp": 120,
+    "turns": 0,
+    "completedActs": []
+  },
+  "devtools": {
+    "pageErrors": [],
+    "consoleErrors": [],
+    "httpErrors": []
+  }
+}

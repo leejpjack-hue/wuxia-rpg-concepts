@@ -723,4 +723,7 @@ export const messages = {
   'Adder Venom Rings': '毒蛇環',
   'Vortex Meridian Fan': '気渦鉄扇',
   'Cloud-Step Jade Fan': '雲歩玉扇',
+  'Retry this duel': 'この決闘にもう一度挑む',
+  'Retry restarts this first duel from the start — no new act is unlocked.': 'もう一度挑むと、この最初の決闘を最初からやり直します（新しい章は解禁されません）。',
+  'First duel restarted.': '最初の決闘をやり直します。',
 };
