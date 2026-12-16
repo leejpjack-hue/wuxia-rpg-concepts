@@ -25,6 +25,11 @@ export class FirstRunTutor {
     this.sync();
   }
   sync() {
+    if (this.session.g?.duel?.result?.pending) {
+      this.$("tutor-duel").hidden = true;
+      this.$("tutor-move").hidden = true;
+      return;
+    }
     const lesson = tutorLesson(this.session.profile.settings, this.session.mode);
     this.$("tutor-move").hidden = lesson !== "move";
     this.$("tutor-duel").hidden = lesson !== "duel";

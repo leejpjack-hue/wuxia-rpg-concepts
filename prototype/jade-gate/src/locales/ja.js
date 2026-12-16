@@ -652,6 +652,12 @@ export const messages = {
   "The monk's beads hum: +15 Flow.": '数珠が低く響く：気＋15。',
   '{name} · second stance': '{name} · 第二の構え',
   'This encounter has no card duel yet.': 'この戦場にはカード決闘がまだ用意されていません。',
+  'bleeding': '出血',
+  'You win: your {move} dropped {name}.': 'あなたの{move}が{name}を倒し、勝利した。',
+  'You win: {status} dropped {name}.': '{status}が{name}を倒し、勝利した。',
+  'You win: the assist dropped {name}.': '援護が{name}を倒し、勝利した。',
+  "You lose: {name}'s {move} dropped you.": '{name}の{move}を受け、あなたは敗れた。',
+  'You lose: {status} dropped you.': '{status}を受け、あなたは敗れた。',
 
   // Session notices, errors & assist labels.
   'Ally': '仲間',

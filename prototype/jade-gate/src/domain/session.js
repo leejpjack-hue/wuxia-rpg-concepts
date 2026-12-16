@@ -785,6 +785,15 @@ export class GameSession {
   }
   endDuel() {
     if (this.mode !== "playing" || !this.g?.roam) return;
+    const duel = this.g.duel;
+    // The first duel stays on the table until the player has read the sentence.
+    if (duel?.resultHold === "win") return;
+    if (this.presentFirstDuelResult && duel?.result?.pending && duel.result.won) {
+      duel.resultHold = "win";
+      this.bus.emit("duel:result");
+      return;
+    }
+    if (duel?.result?.pending && duel.result.won) duel.result.pending = false;
     const removed = this.roam.removeContacted();
     if (!removed) return;
     this.g.lastDefeatedKind = removed.kind;
@@ -1057,8 +1066,27 @@ export class GameSession {
     this.bus.emit("audio:sfx", { type: "ui_click" });
     return true;
   }
+  /** The player has read the first-duel sentence; continue the existing end. */
+  acknowledgeFirstDuelResult() {
+    const duel = this.g?.duel;
+    if (!duel?.result?.pending || !duel.resultHold) return false;
+    const hold = duel.resultHold;
+    duel.result.pending = false;
+    duel.resultHold = null;
+    if (hold === "win") this.endDuel();
+    else this.finish(false);
+    return true;
+  }
   finish(won) {
     if (!["playing", "exploring"].includes(this.mode)) return;
+    const duel = this.g?.duel;
+    if (!won && duel?.resultHold === "loss") return;
+    if (!won && this.presentFirstDuelResult && duel?.result?.pending && duel.result.won === false) {
+      duel.resultHold = "loss";
+      this.bus.emit("duel:result");
+      return;
+    }
+    if (!won && duel?.result?.pending && duel.result.won === false) duel.result.pending = false;
     if (won) this.g.score += Math.max(0, Math.round(this.g.p.hp * 3));
     if (this.g.runMode === "wander") {
       const wander = (this.profile.wander ||= { bestStage: 0, runs: 0 });
@@ -1081,6 +1109,7 @@ export class GameSession {
     } else this.transition(won ? "victory" : "defeat");
   }
   pause() {
+    if (this.g?.duel?.result?.pending) return;
     if (this.mode === "playing" || this.mode === "exploring") {
       this.pausedFrom = this.mode;
       this.transition("paused");
