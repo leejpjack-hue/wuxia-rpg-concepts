@@ -854,15 +854,26 @@ export class GameView {
       this.button("Return to roster", () => session.menu());
     } else if (mode === "victory" || mode === "defeat") {
       const won = mode === "victory";
+      const canRetryFirst = !won && session.canRetryFirstDuel();
+      const summary = `${g.p.name} · ${g.score} renown · ${g.totalKills} foes defeated · ${g.turns || 0} turns.`;
       this.modal(
         won ? "THE OATH ENDURES" : "EVERY LEGEND BEGINS AGAIN",
         won ? "The gate is yours." : "Rise, and try again.",
-        `${g.p.name} · ${g.score} renown · ${g.totalKills} foes defeated · ${g.turns || 0} turns.`,
+        canRetryFirst
+          ? `${this.t(summary)} ${this.t("Retry restarts this first duel from the start — no new act is unlocked.")}`
+          : summary,
       );
+      if (canRetryFirst) {
+        this.button(
+          "Retry this duel",
+          () => session.retryFirstDuel(),
+          { primary: true },
+        );
+      }
       this.button(
         "Walk the path again",
         () => session.start(g.p.id, g.runMode, g.actId, g.party),
-        { primary: true },
+        { primary: !canRetryFirst },
       );
       this.button("Choose another hero", () => session.menu());
     }
