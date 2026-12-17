@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "audit": {
+    "scene": "zhaovillage",
+    "backdropSrc": "assets/bamboo-roam.png",
+    "backdropLoaded": true,
+    "castCount": 2,
+    "visibleBroken": []
+  },
+  "devtools": {
+    "pageErrors": [],
+    "consoleErrors": [],
+    "httpErrors": []
+  }
+}
