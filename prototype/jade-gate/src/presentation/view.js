@@ -15,6 +15,7 @@ import {
   canHeroEquipWeapon,
   formatWeaponStatSummary,
 } from "../content/weapons.js";
+import { weaponSourceEnemyName } from "../domain/weapon-drops.js";
 import { JUDGEMENT, SHOP_STOCK, shopItemById, signatureById } from "../content/expansion.js";
 import { DUEL_ENEMIES } from "../content/duels.js";
 import { signatureArtFor, expansionArtAvailable } from "../content/expansion-art.js";
@@ -611,18 +612,23 @@ export class GameView {
         : this.heroId;
     const hero = heroById(activeHeroId) || HEROES[0];
     const heroType = weaponTypeForHero(hero);
-    const typeLabel = this.t(WEAPON_TYPE_LABELS[heroType]?.name || heroType);
+    const rawTypeName = WEAPON_TYPE_LABELS[heroType]?.name || heroType;
+    const typeLabel = this.t(rawTypeName);
     const owned = (profile.weapons || []).map((id) => weaponById(id)).filter(Boolean);
     const compatible = owned.filter((w) => canHeroEquipWeapon(hero, w));
     const others = owned.filter((w) => !canHeroEquipWeapon(hero, w));
     const current = equippedWeaponFor(profile, hero.id);
+    const sourceTextFor = (weaponId) => {
+      const enemyName = weaponSourceEnemyName(profile.weaponSources?.[weaponId]);
+      return enemyName ? this.t(`Dropped by ${enemyName}`) : this.t("Source not recorded");
+    };
     const currentSummary = current
-      ? `${this.t(current.weapon.name)}${current.temper > 0 ? ` +${current.temper}` : ""} (${formatWeaponStatSummary(current.weapon, current.temper, (s) => this.t(s))})`
-      : `${this.t(hero.weapon)} (${this.t("Default weapon")})`;
+      ? `${this.t(current.weapon.name)}${current.temper > 0 ? ` +${current.temper}` : ""} (${typeLabel} · ${formatWeaponStatSummary(current.weapon, current.temper, (s) => this.t(s))})`
+      : `${this.t(hero.weapon)} (${typeLabel} · ${this.t("Default weapon")})`;
     this.modal(
       "ARMORY · 武器庫",
       `${this.t(hero.name)} · ${typeLabel}`,
-      `${this.t("Equipped")}: ${currentSummary} · ${this.t("Campaign weapons · key enemies have a 10% drop rate · duplicate drops grant +1 Temper up to +3.")}`,
+      `${this.t(`Stored: ${owned.length}`)} · ${this.t("Equipped")}: ${currentSummary} · ${this.t(`${hero.name} can only equip ${rawTypeName} weapons.`)}`,
     );
 
     const compatHeading = this.document.createElement("p");
@@ -631,7 +637,7 @@ export class GameView {
     this.$("choices").appendChild(compatHeading);
 
     const defBtn = this.button(
-      `${!current ? "✓ " : ""}${this.t(hero.weapon)} — ${this.t("Default weapon")}`,
+      `${!current ? "✓ " : ""}${this.t(hero.weapon)} · ${typeLabel} · ${this.t(!current ? "Equipped" : "Default weapon")}`,
       () => session.equipWeapon(hero.id, null),
       { disabled: !current, parent: "choices" },
     );
@@ -650,8 +656,10 @@ export class GameView {
         const isEq = current?.weapon?.id === w.id;
         const temperTag = temper > 0 ? ` +${temper}${temper >= MAX_WEAPON_TEMPER ? ` (${this.t("MAX")})` : ""}` : "";
         const stats = formatWeaponStatSummary(w, temper, (s) => this.t(s));
+        const statusTag = this.t(isEq ? "Equipped" : "Stored");
+        const sourceTag = sourceTextFor(w.id);
         const btn = this.button(
-          `${isEq ? "✓ " : ""}${this.t(w.name)}${temperTag} — ${stats}`,
+          `${isEq ? "✓ " : ""}${this.t(w.name)}${temperTag} · ${typeLabel} · ${statusTag} · ${sourceTag} — ${stats}`,
           () => session.equipWeapon(hero.id, w.id),
           { disabled: isEq, parent: "choices" },
         );
@@ -668,8 +676,9 @@ export class GameView {
         const temper = profile.weaponTemper?.[w.id] || 0;
         const reqType = WEAPON_TYPE_LABELS[w.type]?.name || w.type;
         const stats = formatWeaponStatSummary(w, temper, (s) => this.t(s));
+        const sourceTag = sourceTextFor(w.id);
         const btn = this.button(
-          `${this.t(w.name)}${temper > 0 ? ` +${temper}` : ""} · ${this.t(`Requires ${reqType}`)} — ${stats}`,
+          `${this.t(w.name)}${temper > 0 ? ` +${temper}` : ""} · ${this.t(reqType)} · ${this.t("Stored")} · ${this.t(`Requires ${reqType}`)} · ${sourceTag} — ${stats}`,
           () => {},
           { disabled: true, parent: "choices" },
         );

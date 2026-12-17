@@ -1,6 +1,7 @@
 import { HEROES, HERO_IDS } from "../content/heroes.js";
 import { ACTS, CULTIVATIONS, actById } from "../content/campaign.js";
 import { CURIO_IDS } from "../content/curios.js";
+import { DUEL_ENEMIES, isNamedRivalKind } from "../content/duels.js";
 import { MERIDIAN_NODES, migrateRanks } from "../content/meridians.js";
 import {
   WEAPON_IDS,
@@ -35,6 +36,7 @@ export const defaultProfile = () => ({
   meridian: [],
   weapons: [],
   weaponTemper: {},
+  weaponSources: {},
   equippedWeapons: {},
   earnedHeroes: [],
   codex: { heroes: {}, rivals: {}, curios: {}, weapons: {} },
@@ -248,6 +250,21 @@ export function sanitizeProfile(raw) {
   result.weaponTemper = {};
   for (const id of result.weapons) {
     result.weaponTemper[id] = integer(raw.weaponTemper?.[id], 0, MAX_WEAPON_TEMPER);
+  }
+  result.weaponSources = {};
+  if (raw.weaponSources && typeof raw.weaponSources === "object") {
+    for (const id of result.weapons) {
+      const source = raw.weaponSources[id];
+      if (
+        typeof source === "string" &&
+        source.length > 0 &&
+        source.length <= 64 &&
+        (Object.hasOwn(DUEL_ENEMIES, source) ||
+          (isNamedRivalKind(source) && HERO_IDS.includes(source.slice(5))))
+      ) {
+        result.weaponSources[id] = source;
+      }
+    }
   }
   result.equippedWeapons = {};
   if (raw.equippedWeapons && typeof raw.equippedWeapons === "object") {
