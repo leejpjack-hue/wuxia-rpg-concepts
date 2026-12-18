@@ -37,6 +37,7 @@ import {
   rollKeyEnemyWeaponDrop,
   applyWeaponDrop,
 } from "./weapon-drops.js";
+import { firstDuelWinNextStep } from "./first-win-next.js";
 let sequence = 0;
 let defaultContentValidated = false;
 export class GameSession {
@@ -778,6 +779,7 @@ export class GameSession {
       return true;
     }
     const isFirstDuel = (this.g.encounterIndex || 0) === 0 && (this.g.roam?.defeated ?? 0) === 0;
+    if (!isFirstDuel) this.g.firstWinGuide = false;
     this.g.firstDuelRetry = isFirstDuel
       ? {
           heroId: this.g.p.id,
@@ -807,6 +809,7 @@ export class GameSession {
       return;
     }
     if (duel?.result?.pending && duel.result.won) duel.result.pending = false;
+    if (duel?.firstDuel && !this.g.firstWinGuideDismissed) this.g.firstWinGuide = true;
     this.g.firstDuelRetry = null;
     const removed = this.roam.removeContacted();
     if (!removed) return;
@@ -1087,8 +1090,22 @@ export class GameSession {
     const hold = duel.resultHold;
     duel.result.pending = false;
     duel.resultHold = null;
-    if (hold === "win") this.endDuel();
-    else this.finish(false);
+    if (hold === "win") {
+      if (!this.g.firstWinGuideDismissed) this.g.firstWinGuide = true;
+      this.endDuel();
+    } else this.finish(false);
+    return true;
+  }
+  /** Plain-language next already-unlocked destination after winning the first duel (#168). */
+  firstDuelWinNextStep() {
+    return firstDuelWinNextStep(this);
+  }
+  /** Hide the post-first-win signpost once the player acknowledges it. */
+  dismissFirstWinGuide() {
+    if (!this.g) return false;
+    this.g.firstWinGuide = false;
+    this.g.firstWinGuideDismissed = true;
+    this.bus.emit("first-win-guide:changed");
     return true;
   }
   /** True when the player has just lost the opening duel and can retry it directly. */
@@ -1154,6 +1171,7 @@ export class GameSession {
       return;
     }
     if (!won && duel?.result?.pending && duel.result.won === false) duel.result.pending = false;
+    this.g.firstWinGuide = false;
     if (won) this.g.score += Math.max(0, Math.round(this.g.p.hp * 3));
     if (this.g.runMode === "wander") {
       const wander = (this.profile.wander ||= { bestStage: 0, runs: 0 });

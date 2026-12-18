@@ -75,6 +75,7 @@
 }
 .duel-result[hidden], .duel-result button[hidden] { display: none !important; }
 .duel-result p { margin: 0 0 12px; font: 22px/1.35 Georgia, serif; color: #fffaf3; }
+.duel-result .duel-result-next { margin: -4px 0 14px; font: 15px/1.5 system-ui, sans-serif; color: #e7f6ee; }
 .duel-result-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .duel-result button { font-size: 16px; }
 .duel-result .primary {

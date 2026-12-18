@@ -1,0 +1,44 @@
+{
+  "ok": true,
+  "desktopWin": {
+    "mode": "playing",
+    "line": "あなたの攻撃が関羽を倒し、勝利した。",
+    "next": "次へ：翠門関へ戻り、東へ進んで顧大嫂に挑もう（先鋒を突破せよ）。",
+    "button": "峠へ戻る",
+    "nextHidden": false,
+    "retryHidden": true,
+    "leaks": []
+  },
+  "desktopPass": {
+    "mode": "exploring",
+    "heading": "先鋒を突破せよ",
+    "copy": "翠門関を東へ進み、顧大嫂と次の決闘を始めよう。経路図で峠全体も確認できる。",
+    "goal": "灰旗の守将を倒すとこの章を突破し、草庵茶肆へ進めます。",
+    "openBtn": "経路図を開く",
+    "doneBtn": "わかった",
+    "routeMenuOpen": true,
+    "routeDetailsOpen": true,
+    "mapLocation": "現在地は峠の西です。 最寄りの目印は東にある道端の祠です。",
+    "completedActs": [],
+    "overflowX": false,
+    "leaks": []
+  },
+  "desktopDismissed": true,
+  "mobileWin": {
+    "overflowX": false,
+    "nextHidden": false,
+    "button": "峠へ戻る"
+  },
+  "mobilePass": {
+    "mode": "exploring",
+    "overflowX": false,
+    "inViewport": true,
+    "completedActs": [],
+    "leaks": []
+  },
+  "devtools": {
+    "pageErrors": [],
+    "consoleErrors": [],
+    "httpErrors": []
+  }
+}
