@@ -1,0 +1,27 @@
+{
+  "ok": true,
+  "desktop": {
+    "mode": "paused",
+    "checkpointStage": "combat",
+    "copy": "保管中：3 · 装備中: 銀龍剣 +2 (剣 · 攻撃力＋22% · 最大体力＋22 · 攻撃ごとの気＋4) · 趙雲は剣の武器のみ装備できます。",
+    "items": [
+      "青釭剣 · 剣 · 初期武器",
+      "✓ 銀龍剣 +2 · 剣 · 装備中 · 入手元：灰旗の守将 — 攻撃力＋22% · 最大体力＋22 · 攻撃ごとの気＋4",
+      "血月天子剣 · 剣 · 保管中 · 入手元：記録なし — 攻撃力＋20% · 最大体力＋18 · 奥義の消費気−5",
+      "方天画戟 +1 · 戟・槍 · 保管中 · 必要武器種：戟・槍 · 入手元：呂布 — 攻撃力＋26% · 最大体力＋20 · 攻撃ごとの気＋4"
+    ],
+    "leaks": []
+  },
+  "desktopAfterClose": "exploring",
+  "mobile": {
+    "mode": "paused",
+    "overflowX": false,
+    "itemsCount": 4,
+    "leaks": []
+  },
+  "devtools": {
+    "pageErrors": [],
+    "consoleErrors": [],
+    "httpErrors": []
+  }
+}

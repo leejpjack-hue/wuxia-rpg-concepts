@@ -130,6 +130,7 @@
 .reduced-motion *, .reduced-motion *::before, .reduced-motion *::after { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .duel-table *, .duel-actions * { animation: none !important; transition: none !important; } }
 @media (max-width: 700px) {
+  .modal #choices:has(.vessel-heading) { max-height: 38vh; }
   .duel-table { grid-template-columns: minmax(0,1fr) 45px minmax(0,1fr); gap: 10px; padding: 17px 12px; }
   .fighter-art { height: 180px; }
   .fighter-info { padding: 10px; }

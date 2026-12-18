@@ -5,6 +5,7 @@
  * key-enemy gating, and Temper capping are 100% deterministically unit-testable.
  */
 import { DUEL_ENEMIES, isNamedRivalKind } from "../content/duels.js";
+import { heroById } from "../content/heroes.js";
 import {
   MAX_WEAPON_TEMPER,
   DUPLICATE_MAX_TEMPER_RENOWN,
@@ -46,6 +47,16 @@ export function weaponPoolForEnemy(enemyKind) {
   return [];
 }
 
+/** Resolve the plain-language enemy name for a recorded drop source kind, or null if unknown. */
+export function weaponSourceEnemyName(enemyKind) {
+  if (!enemyKind || typeof enemyKind !== "string") return null;
+  if (DUEL_ENEMIES[enemyKind]?.name) return DUEL_ENEMIES[enemyKind].name;
+  if (isNamedRivalKind(enemyKind)) {
+    return heroById(enemyKind.replace(/^hero-/, ""))?.name || null;
+  }
+  return null;
+}
+
 /** True iff defeating `enemyKind` qualifies for a 10% weapon drop roll. */
 export function isKeyEnemy(enemyKind) {
   if (!enemyKind || typeof enemyKind !== "string") return false;
@@ -64,18 +75,18 @@ export function isKeyEnemy(enemyKind) {
 export function rollKeyEnemyWeaponDrop(enemyKind, profile = null, rng = Math.random) {
   const pool = weaponPoolForEnemy(enemyKind);
   if (!pool.length) {
-    return { dropped: false, keyEnemy: false, weapon: null, outcome: "none", temper: 0, renownBonus: 0 };
+    return { dropped: false, keyEnemy: false, weapon: null, droppedBy: null, outcome: "none", temper: 0, renownBonus: 0 };
   }
   const roll = rng();
   if (!(roll < WEAPON_DROP_RATE)) {
-    return { dropped: false, keyEnemy: true, weapon: null, outcome: "none", temper: 0, renownBonus: 0 };
+    return { dropped: false, keyEnemy: true, weapon: null, droppedBy: null, outcome: "none", temper: 0, renownBonus: 0 };
   }
   const pickRoll = rng();
   const clamped = Number.isFinite(pickRoll) ? Math.max(0, Math.min(0.9999999, pickRoll)) : 0;
   const weaponId = pool[Math.floor(clamped * pool.length)];
   const weapon = weaponById(weaponId);
   if (!weapon) {
-    return { dropped: false, keyEnemy: true, weapon: null, outcome: "none", temper: 0, renownBonus: 0 };
+    return { dropped: false, keyEnemy: true, weapon: null, droppedBy: null, outcome: "none", temper: 0, renownBonus: 0 };
   }
   const owned = Array.isArray(profile?.weapons) && profile.weapons.includes(weapon.id);
   if (!owned) {
@@ -83,6 +94,7 @@ export function rollKeyEnemyWeaponDrop(enemyKind, profile = null, rng = Math.ran
       dropped: true,
       keyEnemy: true,
       weapon,
+      droppedBy: enemyKind,
       outcome: "new",
       temper: 0,
       renownBonus: 0,
@@ -94,6 +106,7 @@ export function rollKeyEnemyWeaponDrop(enemyKind, profile = null, rng = Math.ran
       dropped: true,
       keyEnemy: true,
       weapon,
+      droppedBy: enemyKind,
       outcome: "temper",
       temper: currentTemper + 1,
       renownBonus: 0,
@@ -103,6 +116,7 @@ export function rollKeyEnemyWeaponDrop(enemyKind, profile = null, rng = Math.ran
     dropped: true,
     keyEnemy: true,
     weapon,
+    droppedBy: enemyKind,
     outcome: "max-renown",
     temper: MAX_WEAPON_TEMPER,
     renownBonus: DUPLICATE_MAX_TEMPER_RENOWN,
@@ -114,18 +128,21 @@ export function applyWeaponDrop(profile, drop) {
   if (!profile || !drop?.dropped || !drop.weapon) return false;
   profile.weapons ||= [];
   profile.weaponTemper ||= {};
+  profile.weaponSources ||= {};
   profile.codex ||= { heroes: {}, rivals: {}, curios: {}, weapons: {} };
   profile.codex.weapons ||= {};
   const id = drop.weapon.id;
   if (drop.outcome === "new") {
     if (!profile.weapons.includes(id)) profile.weapons.push(id);
     profile.weaponTemper[id] = clampWeaponTemper(profile.weaponTemper[id] || 0);
+    if (drop.droppedBy) profile.weaponSources[id] = drop.droppedBy;
     profile.codex.weapons[id] = true;
     return true;
   }
   if (drop.outcome === "temper") {
     if (!profile.weapons.includes(id)) profile.weapons.push(id);
     profile.weaponTemper[id] = clampWeaponTemper(drop.temper);
+    if (drop.droppedBy && !profile.weaponSources[id]) profile.weaponSources[id] = drop.droppedBy;
     profile.codex.weapons[id] = true;
     return true;
   }

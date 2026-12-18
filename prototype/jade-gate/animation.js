@@ -869,9 +869,11 @@ export const EPISODES = [
 ];
 
 /* ---------------- 動畫圖像包（docs/animation-image-pack-2026-10-05） ----------------
- *  人手繪 keyframe 直接做鏡頭：有幀嘅場景播繪製鏡頭（講嘢/眨眼用變體幀，
- *  有限動畫），決鬥七拍用逐拍幀；所有場景背景換專用場景板。 */
+ *  Optional hand-drawn keyframe pack under `assets/animation/`. The pack was removed
+ *  from the repository in commit `1c8a0814`; when absent from `docs/asset-manifest.json`,
+ *  keep each scene's on-disk `art.*` backdrop and sprite/portrait stage choreography. */
 const PACK = "assets/animation";
+const PACK_AVAILABLE = manifest.some((row) => String(row.file || "").startsWith(`${PACK}/`));
 const BG_PACK = {
   zhaovillage: "bg-village", prologue: "bg-gate-night", oath: "bg-refugee-camp",
   vanguard: "bg-gate-camp", warden: "bg-gate-courtyard", "act1-fall": "bg-gate-dawn",
@@ -884,11 +886,13 @@ const BG_PACK = {
   judges: "bg-judges", investigators: "bg-court", court: "bg-garden", legends: "bg-garden",
   causeway: "bg-bridge", final: "bg-bridge", home: "bg-bridge-home",
 };
-for (const ep of EPISODES)
-  for (const scene of ep.scenes) {
-    const plate = BG_PACK[scene.id];
-    if (plate) scene.backdrop = `${PACK}/background/${plate}.png`;
-  }
+if (PACK_AVAILABLE) {
+  for (const ep of EPISODES)
+    for (const scene of ep.scenes) {
+      const plate = BG_PACK[scene.id];
+      if (plate) scene.backdrop = `${PACK}/background/${plate}.png`;
+    }
+}
 
 const FRAME_PACK = {
   zhaovillage: [
@@ -1235,6 +1239,7 @@ const FIGHT_FRAMES = {
  *  講嘢幀喺對白期間 ~2.4Hz 開合口、週期眨眼（有限動畫，全部由 clock 決定——
  *  seek 都係確定性重現）。baseKey 只計基礎幀，變體切換唔重啟鏡頭呼吸。 */
 function frameFor(scene, local) {
+  if (!PACK_AVAILABLE) return null;
   const frames = FRAME_PACK[scene.id];
   if (!frames) return null;
   let frame = null;
@@ -1379,7 +1384,7 @@ function render() {
   // 分鏡：當前鏡頭決定機位。切鏡硬切（cut dip）。
   const shot = shotAt(scene, local);
   // 圖像包優先：有手繪幀嘅鏡頭直接成圖出街（對白/眨眼用變體幀）；決鬥七拍幀優先過定鏡幀。
-  const fightFrames = shot.kind === "fight" ? FIGHT_FRAMES[`${scene.id}:${shot.t}`] || null : null;
+  const fightFrames = PACK_AVAILABLE && shot.kind === "fight" ? FIGHT_FRAMES[`${scene.id}:${shot.t}`] || null : null;
   const keyframe = fightFrames ? null : frameFor(scene, local);
   const onFrames = !!(keyframe || fightFrames);
   const shotKey = `${scene.id}:${shot.t}:${onFrames ? "frame" : shot.kind}:${shot.focus || ""}:${shot.rival || ""}`;
