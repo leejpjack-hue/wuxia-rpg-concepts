@@ -682,6 +682,10 @@ export class DuelView {
     }
     const tutor = this.$("tutor-duel");
     if (pending && tutor) tutor.hidden = true;
+    for (const id of ["duel-reference", "duel-reference-open"]) {
+      const node = this.$(id);
+      if (pending && node) node.hidden = true;
+    }
     const pause = this.$("pause");
     if (pause) pause.disabled = pending ? true : this.session.mode !== "playing";
     const journal = this.$("battle-journal");

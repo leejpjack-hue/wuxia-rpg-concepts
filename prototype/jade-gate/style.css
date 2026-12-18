@@ -537,10 +537,12 @@ kbd {
   flex-wrap: wrap;
   gap: 8px;
 }
-.first-run-tutor button {
+.first-run-tutor button,
+.duel-reference-open {
   font-size: 13px;
   padding: 8px 14px;
 }
+.duel-reference-open { margin-top: 8px; }
 .modal {
   max-width: 760px;
   width: 100%;

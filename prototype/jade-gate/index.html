@@ -207,7 +207,7 @@
         </article>
       </div>
       <section class="turn-panel" aria-label="行動を選択" data-i18n-aria="Choose your action">
-        <div class="turn-heading"><div><p class="eyebrow" data-i18n="READ THE RIVAL · CHOOSE YOUR MOVE">敵を読み、一手を選べ</p></div><span id="turn-status" role="status" aria-live="polite" data-i18n="Your turn. Take your time.">あなたの番です。じっくり考えましょう。</span></div>
+        <div class="turn-heading"><div><p class="eyebrow" data-i18n="READ THE RIVAL · CHOOSE YOUR MOVE">敵を読み、一手を選べ</p><button type="button" id="duel-reference-open" class="duel-reference-open" hidden data-i18n="How this duel works">この決闘の仕組み</button></div><span id="turn-status" role="status" aria-live="polite" data-i18n="Your turn. Take your time.">あなたの番です。じっくり考えましょう。</span></div>
         <div id="duel-result" class="duel-result" hidden>
           <p id="duel-result-line" role="status"></p>
           <div class="duel-result-actions">
@@ -223,6 +223,16 @@
           <div class="tutor-actions">
             <button type="button" id="tutor-duel-done" data-i18n="Got it">わかった</button>
             <button type="button" id="tutor-skip-duel" data-i18n="Skip tutor forever">指南を以後表示しない</button>
+          </div>
+        </aside>
+        <aside id="duel-reference" class="first-run-tutor" hidden aria-label="この決闘の仕組み" data-i18n-aria="How this duel works">
+          <p class="eyebrow" data-i18n="REFERENCE">参照</p>
+          <h2 data-i18n="How this duel works">この決闘の仕組み</h2>
+          <p id="duel-reference-pass"><strong data-i18n="Walk the pass">峠を歩む</strong> <span data-i18n="Move with WASD or the arrow keys, or the on-screen pad. Walk into a swordsman to start a card duel.">WASDか矢印キー、または画面の移動パッドで進む。剣士に触れるとカード決闘が始まる。</span></p>
+          <p id="duel-reference-turn"><strong data-i18n="YOUR TURN">あなたの番</strong> <span data-i18n="Your turn. Take your time.">あなたの番です。じっくり考えましょう。</span> <span data-i18n="Only your action advances the duel.">行動を選ぶまで決闘は進みません。</span></p>
+          <p id="duel-reference-intent"><strong data-i18n="NEXT MOVE">敵の次の行動</strong> <span data-i18n="The rival's next move is shown before you choose, with its damage.">一手を選ぶ前に、敵の次の行動とダメージが表示される。</span></p>
+          <div class="tutor-actions">
+            <button type="button" id="duel-reference-close" data-i18n="Close">閉じる</button>
           </div>
         </aside>
         <div class="intent-badge" id="intent-badge"><span data-i18n="NEXT MOVE">敵の次の行動</span><strong id="enemy-intent"></strong><p id="intent-detail"></p><small id="intent-next"></small><small id="enemy-focus" hidden></small></div>
