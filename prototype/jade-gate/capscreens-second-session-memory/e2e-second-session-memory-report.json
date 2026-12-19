@@ -1,0 +1,70 @@
+{
+  "ok": true,
+  "menuBadge": "図鑑 5/113",
+  "teaMatchesSession1": true,
+  "desktopTea": {
+    "mode": "waystation",
+    "copy": "所持名声：450。経絡図のツボを打つ——効果は次の物語の旅から適用されます。チェックポイントはここに保存されました。",
+    "choices": [
+      "任脈 · 一点ごとに最大体力＋15",
+      "✓ 気海",
+      "膻中 · 450 名声",
+      "玉堂 · 必要 膻中",
+      "督脈 · 一点ごとに初期気＋10",
+      "✓ 長強",
+      "命門 · 350 名声",
+      "玉枕 · 必要 命門",
+      "帯脈 · 一点ごとにダメージ＋5%",
+      "帯脈穴 · 400 名声",
+      "五枢 · 必要 帯脈穴",
+      "帯刃 · 必要 五枢",
+      "交会のツボ · 条件付きの効果",
+      "丹田 · すべての旅で奥義の気消費が5減る。 · 500 名声",
+      "鳳眼 · 奇妙な品の選択肢が一つ増える。 · 650 名声 · 必要 命門",
+      "竜穴 · 各戦場を回復の茶二壺から始める。 · 800 名声 · 必要 膻中 + 帯脈穴"
+    ],
+    "actions": [
+      "竹林の囁きと渡河へ向かう",
+      "武器庫",
+      "図鑑",
+      "英雄選択へ戻る"
+    ],
+    "wallet": 450,
+    "completedActs": [],
+    "overflowX": false,
+    "leaks": []
+  },
+  "desktopCodex": {
+    "choices": [
+      "英雄 · 1/36 記録済み",
+      "趙雲 — 白龍趙雲",
+      "敵 · 3/52 記録済み",
+      "関羽 — 青龍",
+      "峠の弓兵 — 交差する矢",
+      "灰旗の守将 — 翠門関の番人",
+      "奇妙な品 · 1/10 記録済み",
+      "玉佩 — 各決闘で最初の防御は体力も6回復する。",
+      "武器 · 0/15 記録済み"
+    ],
+    "leaks": []
+  },
+  "mobileTea": {
+    "mode": "waystation",
+    "overflowX": false,
+    "actionsVisible": true,
+    "lastActionBottom": 655,
+    "viewportHeight": 700,
+    "squashedChoices": 0
+  },
+  "mobileCodex": {
+    "overflowX": false,
+    "closeVisible": true,
+    "closeBottom": 655,
+    "leaks": []
+  },
+  "devtools": {
+    "pageErrors": [],
+    "consoleErrors": [],
+    "httpErrors": []
+  }
+}

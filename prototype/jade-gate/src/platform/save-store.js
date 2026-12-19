@@ -280,11 +280,16 @@ export function sanitizeProfile(raw) {
     }
   }
   // Expansion profile state: codex sightings, sect reputation, recruits, wander records.
+  const validCodex = {
+    heroes: (id) => HERO_IDS.includes(id),
+    rivals: (id) => Object.hasOwn(DUEL_ENEMIES, id),
+    curios: (id) => CURIO_IDS.includes(id),
+    weapons: (id) => WEAPON_IDS.includes(id),
+  };
   for (const group of ["heroes", "rivals", "curios", "weapons"])
     result.codex[group] = Object.fromEntries(
       Object.entries(raw.codex?.[group] || {})
-        .filter(([id, seen]) => typeof id === "string" && id.length <= 40 && seen)
-        .slice(0, 60),
+        .filter(([id, seen]) => typeof id === "string" && seen && validCodex[group](id)),
     );
   for (const id of result.weapons) result.codex.weapons[id] = true;
   result.reputation = {

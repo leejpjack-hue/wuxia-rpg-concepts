@@ -168,7 +168,7 @@ export class GameView {
         const languageChanged = this.language !== session.profile.settings.language;
         this.settings();
         this.refreshMenu();
-        if (languageChanged || session.mode === "waystation" || this.armoryOpen) this.render();
+        if (languageChanged || session.mode === "waystation" || this.armoryOpen || this.codexOpen) this.render();
       }),
       session.bus.on("notice", ({ text }) => this.notice(text)),
       session.bus.on("boss:phase", ({ name }) => this.notice(name)),
@@ -302,11 +302,7 @@ export class GameView {
       this.$("open-armory").textContent = `${this.t("Armory")} ${ownedCount}/${WEAPONS.length}`;
     }
     if (this.$("open-codex")) {
-      const codex = profile.codex || { heroes: {}, rivals: {}, curios: {}, weapons: {} };
-      const total = HEROES.filter((hero) => !hero.hidden).length + Object.keys(DUEL_ENEMIES).length + 12 + WEAPONS.length;
-      const seen = Object.keys(codex.heroes || {}).length +
-        Object.keys(codex.rivals || {}).length + Object.keys(codex.curios || {}).length +
-        Object.keys(codex.weapons || {}).length;
+      const { seen, total } = this.codexCounts(profile);
       this.$("open-codex").textContent = `${this.t("Codex")} ${seen}/${total}`;
     }
     if (this.$("start-wander")) {
@@ -528,6 +524,16 @@ export class GameView {
       }
     }
   }
+  /** Single source of truth for Codex recorded/total counts across Menu badge and modal. */
+  codexCounts(profile) {
+    const codex = profile?.codex || { heroes: {}, rivals: {}, curios: {}, weapons: {} };
+    const heroes = HEROES.filter((hero) => !!codex.heroes?.[hero.id]).length;
+    const rivals = Object.keys(DUEL_ENEMIES).filter((kind) => !!codex.rivals?.[kind]).length;
+    const curios = CURIOS_LIST.filter((curio) => !!codex.curios?.[curio.id]).length;
+    const weapons = WEAPONS.filter((w) => !!(codex.weapons?.[w.id] || profile?.weapons?.includes(w.id))).length;
+    const total = HEROES.length + Object.keys(DUEL_ENEMIES).length + CURIOS_LIST.length + WEAPONS.length;
+    return { seen: heroes + rivals + curios + weapons, total };
+  }
   /** The codex: legends, rivals and curios recorded so far. */
   renderCodex() {
     const session = this.session;
@@ -708,8 +714,8 @@ export class GameView {
     this.$("roam").inert = mode !== "exploring";
     this.$("play").inert = mode !== "playing";
     this.$("selection").inert = mode !== "menu";
-    // The codex only ever shows over the menu or a pause; armory also opens at the tea house.
-    if (mode !== "menu" && mode !== "paused") this.codexOpen = false;
+    // Codex and Armory show over the menu, pause, or the tea house.
+    if (mode !== "menu" && mode !== "paused" && mode !== "waystation") this.codexOpen = false;
     if (mode !== "menu" && mode !== "paused" && mode !== "waystation") this.armoryOpen = false;
     if (mode === "menu") {
       this.refreshMenu();
@@ -766,7 +772,13 @@ export class GameView {
         this.button("Resume journey", () => session.resume(), { primary: true });
         if (campaign && !midDuel) {
           this.button("Armory", () => {
+            this.codexOpen = false;
             this.armoryOpen = true;
+            this.render();
+          });
+          this.button("Codex", () => {
+            this.armoryOpen = false;
+            this.codexOpen = true;
             this.render();
           });
         }
@@ -789,6 +801,11 @@ export class GameView {
         b.className = "upgrade";
       }
     } else if (mode === "waystation") {
+      if (this.codexOpen) {
+        this.renderCodex();
+        this.$("overlay").querySelector("button:not(:disabled)")?.focus();
+        return;
+      }
       if (this.armoryOpen) {
         this.renderArmory();
         this.$("overlay").querySelector("button:not(:disabled)")?.focus();
@@ -857,7 +874,13 @@ export class GameView {
         );
       }
       this.button("Armory", () => {
+        this.codexOpen = false;
         this.armoryOpen = true;
+        this.render();
+      });
+      this.button("Codex", () => {
+        this.armoryOpen = false;
+        this.codexOpen = true;
         this.render();
       });
       this.button("Return to roster", () => session.menu());

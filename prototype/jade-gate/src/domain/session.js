@@ -74,7 +74,8 @@ export class GameSession {
     this.pausedFrom = null;
     this.disposers = [
       bus.on("roam:contact", () => this.beginDuel()),
-      bus.on("roam:rival-defeated", () => {
+      bus.on("roam:rival-defeated", (event) => {
+        if (event?.kind) this.unlockCodex("rivals", event.kind);
         if (this.mode === "exploring" && !this.g.roam.field.length) {
           // Open field: the act boss is melee and only falls in a duel, so an
           // emptied field means something is off — never auto-finish there.
@@ -1216,6 +1217,7 @@ export class GameSession {
     const hero = HEROES.find((h) => h.id === cp.heroId),
       act = actById(cp.actId);
     if (!hero || !campaignHeroUnlocked(this.profile, hero.id) || !act?.available) return false;
+    this.unlockCodex("heroes", hero.id);
     this.createRun(hero, act, "campaign");
     Object.assign(this.g, {
       runId: cp.runId,
