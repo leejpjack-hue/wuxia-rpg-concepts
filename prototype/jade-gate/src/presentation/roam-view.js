@@ -193,8 +193,32 @@ export class RoamView {
     for (const button of this.roamActionButtons) button.onclick = () => {
       this.onGesture(); this.actions.push(button.dataset.roamAction);
     };
-    this.off = [session.bus.on("settings:changed", () => this.sync()), session.bus.on("state:changed", () => { this.clearKeys(); this.sync(); }),
-      session.bus.on("roam:rival-defeated", () => this.sync())];
+    const firstWinDone = this.$("first-win-next-done");
+    if (firstWinDone) {
+      firstWinDone.onclick = () => {
+        this.onGesture();
+        session.dismissFirstWinGuide();
+      };
+    }
+    const firstWinMap = this.$("first-win-open-map");
+    if (firstWinMap) {
+      firstWinMap.onclick = () => {
+        this.onGesture();
+        const menu = this.$("roam-menu");
+        if (menu) menu.open = true;
+        const routeDetails = this.$("roam-route-details") || this.$("roam-route-map")?.closest?.("details");
+        if (routeDetails) routeDetails.open = true;
+        this.draw();
+        routeDetails?.scrollIntoView?.({ block: "nearest" });
+      };
+    }
+    this._lastFirstWinKey = "";
+    this.off = [
+      session.bus.on("settings:changed", () => this.sync()),
+      session.bus.on("state:changed", () => { this.clearKeys(); this.sync(); }),
+      session.bus.on("roam:rival-defeated", () => this.sync()),
+      session.bus.on("first-win-guide:changed", () => this.renderFirstWinGuide()),
+    ];
     // Bind once: requestAnimationFrame must not receive an unbound method.
     this.tick = (now) => this.loop(now);
     this.sync();
@@ -271,6 +295,7 @@ export class RoamView {
     // it lags one fight behind the duel HUD and reads like a renown drop.
     if (session.g?.roam) this.$("roam-score").textContent = this.t(session.g.score);
     if (!active || !session.g?.roam) {
+      this.renderFirstWinGuide?.();
       this.stopLoop?.();
       return;
     }
@@ -421,6 +446,34 @@ export class RoamView {
     }
     this.draw();
     this.$("roam").focus({ preventScroll: true });
+  }
+  /** Plain-language next-place signpost on the pass right after winning the first duel (#168). */
+  renderFirstWinGuide() {
+    const panel = this.$("first-win-next");
+    if (!panel) return;
+    const step = this.session.mode === "exploring" ? this.session.firstDuelWinNextStep?.() : null;
+    const lang = this.session?.profile?.settings?.language || "ja";
+    const key = step ? `${lang}|${step.heading}|${step.passLine || ""}|${step.goalLine || ""}` : "hidden";
+    if (this._lastFirstWinKey === key) return;
+    this._lastFirstWinKey = key;
+    panel.hidden = !step;
+    if (!step) return;
+    const heading = this.$("first-win-next-heading");
+    if (heading) heading.textContent = this.t(step.heading);
+    const copy = this.$("first-win-next-copy");
+    if (copy) copy.textContent = this.t(step.passLine || step.line);
+    const goal = this.$("first-win-next-goal");
+    if (goal) {
+      goal.hidden = !step.goalLine;
+      goal.textContent = step.goalLine ? this.t(step.goalLine) : "";
+    }
+    const openMap = this.$("first-win-open-map");
+    if (openMap) {
+      openMap.hidden = !step.showRouteMap;
+      openMap.textContent = this.t("Open route map");
+    }
+    const done = this.$("first-win-next-done");
+    if (done) done.textContent = this.t("Got it");
   }
   /** Lead vitals are live; cosmetic followers always display catalog health. */
   drawPartyHud(g) {
@@ -591,13 +644,15 @@ export class RoamView {
       }
     }
     const routeCanvas = this.$("roam-route-map");
-    if (this.$("roam-menu")?.open && routeCanvas?.closest("details")?.open) {
-      paintRouteMap(routeCanvas.getContext("2d"), routeMapModel(g, cam), routeCanvas.width, routeCanvas.height);
+    const routeDetails = this.$("roam-route-details") || routeCanvas?.closest?.("details");
+    if (this.$("roam-menu")?.open && routeDetails?.open) {
+      paintRouteMap(routeCanvas?.getContext?.("2d"), routeMapModel(g, cam), routeCanvas.width, routeCanvas.height);
       const description = this.$("roam-map-location");
       const location = routeMapLocation(g, this.t);
-      if (description.textContent !== location) description.textContent = location;
+      if (description && description.textContent !== location) description.textContent = location;
     }
     this.drawPartyHud(g);
+    this.renderFirstWinGuide?.();
     const sneak = this.$("roam-sneak");
     if (sneak) sneak.setAttribute("aria-pressed", String(!!g.roam.sneaking));
     const buttons = this.roamActionButtons || this.document.querySelectorAll("[data-roam-action]");

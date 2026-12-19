@@ -53,6 +53,7 @@ export class FirstRunTutor {
       session.bus.on("state:changed", () => this.sync()),
       session.bus.on("settings:changed", () => this.sync()),
       session.bus.on("duel:result", () => this.sync()),
+      session.bus.on("first-win-guide:changed", () => this.sync()),
     ];
     this.sync();
   }
@@ -66,7 +67,8 @@ export class FirstRunTutor {
       return;
     }
     const lesson = tutorLesson(this.session.profile.settings, this.session.mode);
-    this.$("tutor-move").hidden = lesson !== "move";
+    const showingFirstWinNext = this.session.mode === "exploring" && !!this.session.g?.firstWinGuide;
+    this.$("tutor-move").hidden = lesson !== "move" || showingFirstWinNext;
     this.$("tutor-duel").hidden = lesson !== "duel";
     const available = duelReferenceAvailable(this.session);
     if (!available) this.referenceOpen = false;

@@ -667,6 +667,13 @@ export class DuelView {
     if (panel) panel.hidden = !pending;
     const line = this.$("duel-result-line");
     if (pending && line) line.textContent = this.t(d.result.sentence);
+    const isWin = pending && d.result?.won === true;
+    const nextStep = isWin ? this.session.firstDuelWinNextStep?.() : null;
+    const nextNote = this.$("duel-result-next");
+    if (nextNote) {
+      nextNote.hidden = !nextStep;
+      nextNote.textContent = nextStep ? this.t(nextStep.line) : "";
+    }
     const retry = this.$("duel-result-retry");
     if (retry) {
       const canRetry = pending && d.result?.won === false && this.session.canRetryFirstDuel();
@@ -675,7 +682,10 @@ export class DuelView {
       retry.textContent = this.t("Retry this duel");
     }
     const cont = this.$("duel-result-continue");
-    if (cont) cont.textContent = this.t("Continue");
+    if (cont) {
+      cont.textContent = this.t(nextStep?.actionLabel || "Continue");
+      cont.classList?.toggle?.("primary", isWin);
+    }
     for (const id of ["duel-actions", "intent-badge", "stance-picker", "duel-tier-tabs", "technique-help"]) {
       const node = this.$(id);
       if (node) node.hidden = pending ? true : false;
