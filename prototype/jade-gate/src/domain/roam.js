@@ -243,7 +243,7 @@ export function createRoam(g, bus, { encounter, roster: explicitRoster, areas, a
         if (g.duel) g.duel.defeated = roam.defeated;
         // No orphaned projectiles after their shooter falls.
         roam.shots = roam.shots.filter(s => s.owner !== enemy.id);
-        bus.emit('roam:rival-defeated', { id: enemy.id });
+        bus.emit('roam:rival-defeated', { id: enemy.id, kind: enemy.kind });
       }
     }
     // Flow rewards the pass itself, not each rival it clips.
