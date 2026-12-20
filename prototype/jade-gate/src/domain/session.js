@@ -812,6 +812,7 @@ export class GameSession {
     if (duel?.result?.pending && duel.result.won) duel.result.pending = false;
     if (duel?.firstDuel && !this.g.firstWinGuideDismissed) this.g.firstWinGuide = true;
     this.g.firstDuelRetry = null;
+    this.recordLastDuelRecap();
     const removed = this.roam.removeContacted();
     if (!removed) return;
     this.g.lastDefeatedKind = removed.kind;
@@ -1084,6 +1085,21 @@ export class GameSession {
     this.bus.emit("audio:sfx", { type: "ui_click" });
     return true;
   }
+  /** Persist the plain recap of the last completed duel (opponent, outcome, reason; #170). */
+  recordLastDuelRecap() {
+    const outcome = this.g?.duel?.outcome;
+    if (!outcome) return false;
+    this.profile.lastDuelRecap = {
+      opponent: outcome.opponent,
+      opponentKind: outcome.opponentKind || null,
+      won: !!outcome.won,
+      reason: outcome.reason,
+      actId: this.g?.actId || null,
+      turns: Math.max(1, Math.floor(Number(outcome.turns) || 1)),
+    };
+    this.save();
+    return true;
+  }
   /** The player has read the first-duel sentence; continue the existing end. */
   acknowledgeFirstDuelResult() {
     const duel = this.g?.duel;
@@ -1134,6 +1150,7 @@ export class GameSession {
     if (this.mode === "playing" && this.g.duel?.resultHold === "loss") {
       this.g.duel.result.pending = false;
       this.g.duel.resultHold = null;
+      this.recordLastDuelRecap();
       awardResult(this.profile, this.g, false, this.act);
       this.save();
     }
@@ -1172,6 +1189,7 @@ export class GameSession {
       return;
     }
     if (!won && duel?.result?.pending && duel.result.won === false) duel.result.pending = false;
+    if (!won && duel?.outcome) this.recordLastDuelRecap();
     this.g.firstWinGuide = false;
     if (won) this.g.score += Math.max(0, Math.round(this.g.p.hp * 3));
     if (this.g.runMode === "wander") {
