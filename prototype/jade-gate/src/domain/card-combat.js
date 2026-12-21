@@ -152,18 +152,32 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
     if (g.duel.log.length > 8) g.duel.log.length = 8;
   }
 
-  /** One plain sentence for the teachable duel: win or loss, and what ended it. */
+  /**
+   * Record the completed duel's plain outcome (opponent, win/loss, one-sentence reason).
+   * Always fills `d.outcome` for the last-duel recap (#170); fills `d.result` only for
+   * the teachable first duel (#165) so later duels keep `d.result === undefined`.
+   */
   function sealFirstDuel(won, parts) {
     const d = g.duel;
-    if (!d?.firstDuel || d.result) return;
-    const rival = parts.rival || "the rival";
+    if (!d) return;
+    const rival = parts.rival || g.enemies?.[0]?.name || "the rival";
+    const rivalKind = parts.rivalKind || g.enemies?.[0]?.kind || null;
     let sentence;
     if (won && parts.assist) sentence = `You win: the assist dropped ${rival}.`;
     else if (won && parts.status) sentence = `You win: ${parts.status} dropped ${rival}.`;
     else if (won) sentence = `You win: your ${parts.move} dropped ${rival}.`;
     else if (parts.status) sentence = `You lose: ${parts.status} dropped you.`;
     else sentence = `You lose: ${rival}'s ${parts.move} dropped you.`;
-    d.result = { won, sentence, pending: true };
+    if (!d.outcome) {
+      d.outcome = {
+        opponent: rival,
+        opponentKind: rivalKind,
+        won: !!won,
+        reason: sentence,
+        turns: Math.max(1, d.round || 1),
+      };
+    }
+    if (d.firstDuel && !d.result) d.result = { won, sentence, pending: true };
   }
 
   function finishingMove(action, hero, extraArt, signature) {
@@ -233,7 +247,7 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
     d.lastIncoming = Math.min(p.hp, incoming);
     p.hp = Math.max(0, p.hp - incoming);
     p.damageTaken += d.lastIncoming;
-    if (d.lastIncoming > 0 && p.hp <= 0) sealFirstDuel(false, { rival: enemy.name, move: next.name });
+    if (d.lastIncoming > 0 && p.hp <= 0) sealFirstDuel(false, { rival: enemy.name, rivalKind: enemy.kind, move: next.name });
     log(
       spec.hits > 1
         ? `${enemy.name} uses ${next.name.toLowerCase()}: ${spec.hits} hits, ${d.lastIncoming} damage.`
@@ -286,8 +300,8 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
         if (!status.turns) d.status[side][kind] = null;
         if (damage > 0 && target.hp <= 0) {
           const word = statusWord(kind);
-          if (side === "hero") sealFirstDuel(false, { status: word });
-          else sealFirstDuel(true, { rival: target.name, status: word });
+          if (side === "hero") sealFirstDuel(false, { rival: g.enemies[0]?.name, rivalKind: g.enemies[0]?.kind, status: word });
+          else sealFirstDuel(true, { rival: target.name, rivalKind: target.kind, status: word });
         }
         log(
           side === "hero"
@@ -604,7 +618,7 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
       d.combo = 0;
     }
     if (enemy.hp <= 0) {
-      sealFirstDuel(true, { rival: enemy.name, move: finishingMove(action, p, extraArt, signature) });
+      sealFirstDuel(true, { rival: enemy.name, rivalKind: enemy.kind, move: finishingMove(action, p, extraArt, signature) });
       defeatRival(enemy);
     } else {
       enemyReply(enemy, next, protect, stunned);
@@ -645,7 +659,7 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
     } else log(`${follower.name} assists: ${dealt} damage.`);
     bus.emit("audio:sfx", { type: "strike", param: follower.id });
     if (enemy.hp <= 0) {
-      sealFirstDuel(true, { rival: enemy.name, assist: true });
+      sealFirstDuel(true, { rival: enemy.name, rivalKind: enemy.kind, assist: true });
       defeatRival(enemy);
     }
     bus.emit("card:changed");

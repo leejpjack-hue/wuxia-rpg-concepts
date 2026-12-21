@@ -110,6 +110,7 @@ export class GameView {
     this.$("open-codex").onclick = () => {
       this.onGesture();
       this.armoryOpen = false;
+      this.recapOpen = false;
       this.codexPausedFromPass = session.mode === "exploring";
       this.codexOpen = true;
       if (this.codexPausedFromPass) session.pause();
@@ -119,9 +120,22 @@ export class GameView {
       this.$("open-armory").onclick = () => {
         this.onGesture();
         this.codexOpen = false;
+        this.recapOpen = false;
         this.armoryPausedFromPass = session.mode === "exploring";
         this.armoryOpen = true;
         if (this.armoryPausedFromPass) session.pause();
+        this.render();
+      };
+    }
+    if (this.$("open-recap")) {
+      this.$("open-recap").onclick = () => {
+        if (!session.profile.lastDuelRecap) return;
+        this.onGesture();
+        this.codexOpen = false;
+        this.armoryOpen = false;
+        this.recapPausedFromPass = session.mode === "exploring";
+        this.recapOpen = true;
+        if (this.recapPausedFromPass) session.pause();
         this.render();
       };
     }
@@ -168,7 +182,7 @@ export class GameView {
         const languageChanged = this.language !== session.profile.settings.language;
         this.settings();
         this.refreshMenu();
-        if (languageChanged || session.mode === "waystation" || this.armoryOpen || this.codexOpen) this.render();
+        if (languageChanged || session.mode === "waystation" || this.armoryOpen || this.codexOpen || this.recapOpen) this.render();
       }),
       session.bus.on("notice", ({ text }) => this.notice(text)),
       session.bus.on("boss:phase", ({ name }) => this.notice(name)),
@@ -304,6 +318,11 @@ export class GameView {
     if (this.$("open-codex")) {
       const { seen, total } = this.codexCounts(profile);
       this.$("open-codex").textContent = `${this.t("Codex")} ${seen}/${total}`;
+    }
+    if (this.$("open-recap")) {
+      const recap = profile.lastDuelRecap;
+      this.$("open-recap").hidden = !recap;
+      this.$("open-recap").textContent = this.t("Last duel");
     }
     if (this.$("start-wander")) {
       const unlocked = (profile.completedActs || []).includes("mount-canglan");
@@ -700,11 +719,53 @@ export class GameView {
       } else this.render();
     }, { primary: true });
   }
+  /** Plain-language recap of the last completed duel (distinct from Codex; #170). */
+  renderLastDuelRecap() {
+    const session = this.session;
+    const recap = session.profile.lastDuelRecap;
+    if (!recap) {
+      this.recapOpen = false;
+      this.render();
+      return;
+    }
+    const outcomeWord = recap.won ? "Victory" : "Defeat";
+    this.modal(
+      "LAST DUEL · 前回の決闘",
+      `${this.t(outcomeWord)} · ${this.t(recap.opponent)}`,
+      this.t(recap.reason),
+    );
+    const heading = this.document.createElement("p");
+    heading.className = "vessel-heading";
+    heading.textContent = this.t("LAST COMPLETED DUEL");
+    this.$("choices").appendChild(heading);
+
+    const rows = [
+      this.t(`Opponent: ${recap.opponent}`),
+      this.t(`Outcome: ${outcomeWord}`),
+      this.t(`Main reason: ${recap.reason}`),
+    ];
+    const act = recap.actId ? actById(recap.actId) : null;
+    if (act) {
+      rows.push(`${this.t(`Where: ${act.name}`)} · ${this.t(`${recap.turns} turns taken`)}`);
+    }
+    for (const label of rows) {
+      const b = this.button(label, () => {}, { disabled: true, parent: "choices" });
+      b.className = "upgrade codex-entry";
+    }
+    this.button("Close", () => {
+      this.recapOpen = false;
+      if (this.recapPausedFromPass) {
+        this.recapPausedFromPass = false;
+        session.resume();
+      } else this.render();
+    }, { primary: true });
+  }
   render() {
     const session = this.session,
       mode = session.mode,
       g = session.g;
-    const wasMenu = this.lastMode === "menu";
+    const prevMode = this.lastMode;
+    const wasMenu = prevMode === "menu";
     this.lastMode = mode;
     this.$("selection").hidden = mode !== "menu";
     this.$("roam").hidden = mode !== "exploring";
@@ -714,15 +775,23 @@ export class GameView {
     this.$("roam").inert = mode !== "exploring";
     this.$("play").inert = mode !== "playing";
     this.$("selection").inert = mode !== "menu";
-    // Codex and Armory show over the menu, pause, or the tea house.
-    if (mode !== "menu" && mode !== "paused" && mode !== "waystation") this.codexOpen = false;
-    if (mode !== "menu" && mode !== "paused" && mode !== "waystation") this.armoryOpen = false;
+    // Codex, Armory, and Last-duel recap show over menu, pause, or tea house; clear on mode jumps.
+    const enteringPauseFromPass = prevMode === "exploring" && mode === "paused";
+    if (
+      (mode !== "menu" && mode !== "paused" && mode !== "waystation") ||
+      (prevMode && prevMode !== mode && !enteringPauseFromPass)
+    ) {
+      this.codexOpen = false;
+      this.armoryOpen = false;
+      this.recapOpen = false;
+    }
     if (mode === "menu") {
       this.refreshMenu();
       if (this.codexOpen) this.renderCodex();
       else if (this.armoryOpen) this.renderArmory();
+      else if (this.recapOpen) this.renderLastDuelRecap();
       else this.$("overlay").hidden = true;
-      if (!wasMenu && this.ready && !this.codexOpen && !this.armoryOpen) this.$("start").focus();
+      if (!wasMenu && this.ready && !this.codexOpen && !this.armoryOpen && !this.recapOpen) this.$("start").focus();
       return;
     }
     this.speech.cancel();
@@ -757,13 +826,16 @@ export class GameView {
         this.renderCodex();
       } else if (this.armoryOpen) {
         this.renderArmory();
+      } else if (this.recapOpen) {
+        this.renderLastDuelRecap();
       } else {
         const campaign = session.g?.runMode === "campaign";
-        const midDuel = campaign && session.pausedFrom === "playing";
+        const midDuel = session.pausedFrom === "playing";
+        const midDuelCampaign = campaign && midDuel;
         this.modal(
           "A MOMENT OF STILLNESS",
           "The mountain can wait.",
-          midDuel
+          midDuelCampaign
             ? "Leaving this duel restores the saved encounter boundary, or the story, upgrade, or tea-house scene. Your save is intact. This mid-duel turn is not kept."
             : campaign
               ? "The journey is paused. Continue restores the saved encounter boundary or a story, upgrade, or tea-house scene — not a mid-duel turn or mid-turn snapshot."
@@ -773,12 +845,22 @@ export class GameView {
         if (campaign && !midDuel) {
           this.button("Armory", () => {
             this.codexOpen = false;
+            this.recapOpen = false;
             this.armoryOpen = true;
             this.render();
           });
           this.button("Codex", () => {
             this.armoryOpen = false;
+            this.recapOpen = false;
             this.codexOpen = true;
+            this.render();
+          });
+        }
+        if (!midDuel && session.profile.lastDuelRecap) {
+          this.button("Last duel", () => {
+            this.codexOpen = false;
+            this.armoryOpen = false;
+            this.recapOpen = true;
             this.render();
           });
         }
@@ -808,6 +890,11 @@ export class GameView {
       }
       if (this.armoryOpen) {
         this.renderArmory();
+        this.$("overlay").querySelector("button:not(:disabled)")?.focus();
+        return;
+      }
+      if (this.recapOpen) {
+        this.renderLastDuelRecap();
         this.$("overlay").querySelector("button:not(:disabled)")?.focus();
         return;
       }
@@ -875,14 +962,24 @@ export class GameView {
       }
       this.button("Armory", () => {
         this.codexOpen = false;
+        this.recapOpen = false;
         this.armoryOpen = true;
         this.render();
       });
       this.button("Codex", () => {
         this.armoryOpen = false;
+        this.recapOpen = false;
         this.codexOpen = true;
         this.render();
       });
+      if (session.profile.lastDuelRecap) {
+        this.button("Last duel", () => {
+          this.codexOpen = false;
+          this.armoryOpen = false;
+          this.recapOpen = true;
+          this.render();
+        });
+      }
       this.button("Return to roster", () => session.menu());
     } else if (mode === "victory" || mode === "defeat") {
       const won = mode === "victory";

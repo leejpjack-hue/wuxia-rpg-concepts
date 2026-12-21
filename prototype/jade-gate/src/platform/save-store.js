@@ -49,6 +49,8 @@ export const defaultProfile = () => ({
   checkpoint: null,
   // Last Quick Play party. Cosmetic followers only; never an unlock source.
   lastQuickParty: null,
+  // Plain recap of the last completed duel (distinct from codex; #170).
+  lastDuelRecap: null,
 });
 const playerFields = {
   hp: 1000,
@@ -70,6 +72,27 @@ export function sanitizeQuickParty(raw) {
     return null;
   if (new Set(ids).size !== 3) return null;
   return { lead: ids[0], followers: [ids[1], ids[2]] };
+}
+/** `{ opponent, opponentKind, won, reason, actId, turns }` of the last completed duel, or null. */
+export function sanitizeLastDuelRecap(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  if (typeof raw.opponent !== "string" || !raw.opponent.length || raw.opponent.length > 80) return null;
+  if (typeof raw.won !== "boolean") return null;
+  if (typeof raw.reason !== "string" || !raw.reason.length || raw.reason.length > 200) return null;
+  const opponentKind =
+    typeof raw.opponentKind === "string" && Object.hasOwn(DUEL_ENEMIES, raw.opponentKind)
+      ? raw.opponentKind
+      : null;
+  const actId = typeof raw.actId === "string" && actById(raw.actId) ? raw.actId : null;
+  const turns = Math.max(1, integer(raw.turns, 1, 999));
+  return {
+    opponent: raw.opponent,
+    opponentKind,
+    won: raw.won,
+    reason: raw.reason,
+    actId,
+    turns,
+  };
 }
 export function sanitizeCheckpoint(raw) {
   if (!raw || typeof raw !== "object" || !HERO_IDS.includes(raw.heroId))
@@ -241,6 +264,7 @@ export function sanitizeProfile(raw) {
   )
     result.checkpoint = null;
   result.lastQuickParty = sanitizeQuickParty(raw.lastQuickParty);
+  result.lastDuelRecap = sanitizeLastDuelRecap(raw.lastDuelRecap);
   // Campaign weapon collection, +1..+3 Temper upgrades, and per-hero type-restricted equips.
   result.weapons = Array.isArray(raw.weapons)
     ? [...new Set(raw.weapons)]

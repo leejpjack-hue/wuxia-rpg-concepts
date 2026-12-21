@@ -755,4 +755,13 @@ export const messages = {
   'Walk {direction} on {place} toward {target} for your next duel, or open the route map to see the pass.': '{place}を{direction}へ進み、{target}と次の決闘を始めよう。経路図で峠全体も確認できる。',
   'Continue along {place} ({encounter}), or open the route map to see the pass.': '{place}を進み（{encounter}）、経路図で峠全体も確認しよう。',
   'Defeating {boss} clears this act and opens the Tea House.': '{boss}を倒すとこの章を突破し、草庵茶肆へ進めます。',
+  'Last duel': '前回の決闘',
+  'LAST DUEL · 前回の決闘': '前回の決闘',
+  'LAST COMPLETED DUEL': '直近の決闘結果',
+  'Victory': '勝利',
+  'Defeat': '敗北',
+  'Opponent: {name}': '対戦相手：{name}',
+  'Outcome: {outcome}': '結果：{outcome}',
+  'Main reason: {reason}': '決着の理由：{reason}',
+  'Where: {place}': '場所：{place}',
 };

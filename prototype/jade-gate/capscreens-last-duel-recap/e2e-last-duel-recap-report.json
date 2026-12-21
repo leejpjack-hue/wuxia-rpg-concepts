@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "menuRecapVisible": true,
+  "desktop": {
+    "mode": "paused",
+    "kicker": "前回の決闘",
+    "title": "勝利 · 関羽",
+    "copy": "あなたの攻撃が関羽を倒し、勝利した。",
+    "rows": [
+      "直近の決闘結果",
+      "対戦相手：関羽",
+      "結果：勝利",
+      "決着の理由：あなたの攻撃が関羽を倒し、勝利した。",
+      "場所：翠門関 · 1ターン経過"
+    ],
+    "completedActs": [],
+    "overflowX": false,
+    "leaks": []
+  },
+  "desktopAfterClose": "exploring",
+  "mobile": {
+    "overflowX": false,
+    "closeVisible": true,
+    "squashedChoices": 0,
+    "leaks": []
+  },
+  "mobileTeaFit": {
+    "actionCount": 5,
+    "actionsVisible": true,
+    "lastActionBottom": 655,
+    "squashedChoices": 0,
+    "overflowX": false
+  },
+  "devtools": {
+    "pageErrors": [],
+    "consoleErrors": [],
+    "httpErrors": []
+  }
+}
