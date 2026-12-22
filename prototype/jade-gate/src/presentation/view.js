@@ -16,6 +16,7 @@ import {
   formatWeaponStatSummary,
 } from "../content/weapons.js";
 import { weaponSourceEnemyName } from "../domain/weapon-drops.js";
+import { followerCatalogModel } from "../domain/follower-catalog.js";
 import { JUDGEMENT, SHOP_STOCK, shopItemById, signatureById } from "../content/expansion.js";
 import { DUEL_ENEMIES } from "../content/duels.js";
 import { signatureArtFor, expansionArtAvailable } from "../content/expansion-art.js";
@@ -111,6 +112,8 @@ export class GameView {
       this.onGesture();
       this.armoryOpen = false;
       this.recapOpen = false;
+      this.followersOpen = false;
+      this.followersPausedFromPass = false;
       this.codexPausedFromPass = session.mode === "exploring";
       this.codexOpen = true;
       if (this.codexPausedFromPass) session.pause();
@@ -121,9 +124,23 @@ export class GameView {
         this.onGesture();
         this.codexOpen = false;
         this.recapOpen = false;
+        this.followersOpen = false;
+        this.followersPausedFromPass = false;
         this.armoryPausedFromPass = session.mode === "exploring";
         this.armoryOpen = true;
         if (this.armoryPausedFromPass) session.pause();
+        this.render();
+      };
+    }
+    if (this.$("open-followers")) {
+      this.$("open-followers").onclick = () => {
+        this.onGesture();
+        this.codexOpen = false;
+        this.armoryOpen = false;
+        this.recapOpen = false;
+        this.followersPausedFromPass = session.mode === "exploring";
+        this.followersOpen = true;
+        if (this.followersPausedFromPass) session.pause();
         this.render();
       };
     }
@@ -133,6 +150,8 @@ export class GameView {
         this.onGesture();
         this.codexOpen = false;
         this.armoryOpen = false;
+        this.followersOpen = false;
+        this.followersPausedFromPass = false;
         this.recapPausedFromPass = session.mode === "exploring";
         this.recapOpen = true;
         if (this.recapPausedFromPass) session.pause();
@@ -182,7 +201,7 @@ export class GameView {
         const languageChanged = this.language !== session.profile.settings.language;
         this.settings();
         this.refreshMenu();
-        if (languageChanged || session.mode === "waystation" || this.armoryOpen || this.codexOpen || this.recapOpen) this.render();
+        if (languageChanged || session.mode === "waystation" || this.armoryOpen || this.codexOpen || this.recapOpen || this.followersOpen) this.render();
       }),
       session.bus.on("notice", ({ text }) => this.notice(text)),
       session.bus.on("boss:phase", ({ name }) => this.notice(name)),
@@ -318,6 +337,12 @@ export class GameView {
     if (this.$("open-codex")) {
       const { seen, total } = this.codexCounts(profile);
       this.$("open-codex").textContent = `${this.t("Codex")} ${seen}/${total}`;
+    }
+    if (this.$("open-followers")) {
+      const model = followerCatalogModel(this.session);
+      this.$("open-followers").textContent = model.followers.length
+        ? `${this.t("Followers")} ${model.followers.length}`
+        : this.t("Followers");
     }
     if (this.$("open-recap")) {
       const recap = profile.lastDuelRecap;
@@ -760,6 +785,54 @@ export class GameView {
       } else this.render();
     }, { primary: true });
   }
+  /** Catalog-only follower modal: lists living followers with no invented duel HP or Assist control (#171). */
+  renderFollowerCatalog() {
+    const session = this.session;
+    const model = followerCatalogModel(session);
+    this.modal("FOLLOWERS · 従者一覧", "Follower catalog", model.summary);
+
+    const appendRow = (entry) => {
+      const localizedName = this.t(entry.name);
+      const prefix = this.language !== "ja" && entry.cn && entry.cn !== localizedName ? `${entry.cn} ` : "";
+      const b = this.button(
+        `${prefix}${localizedName} — ${this.t(entry.title)} · ${this.t(entry.weapon)} · ${this.t(entry.style)} · ${this.t(entry.note)}`,
+        () => {},
+        { disabled: true, parent: "choices" },
+      );
+      b.className = "upgrade codex-entry";
+    };
+
+    if (model.lead) {
+      const leadHeading = this.document.createElement("p");
+      leadHeading.className = "vessel-heading";
+      leadHeading.textContent = this.t("ACTIVE LEAD");
+      this.$("choices").appendChild(leadHeading);
+      appendRow(model.lead);
+    }
+
+    const folHeading = this.document.createElement("p");
+    folHeading.className = "vessel-heading";
+    folHeading.textContent = `${this.t("FOLLOWERS · CATALOG ONLY")} · ${model.followers.length}`;
+    this.$("choices").appendChild(folHeading);
+
+    if (!model.followers.length) {
+      const empty = this.button(this.t("No followers travel with you on this journey."), () => {}, {
+        disabled: true,
+        parent: "choices",
+      });
+      empty.className = "upgrade codex-entry";
+    } else {
+      for (const entry of model.followers) appendRow(entry);
+    }
+
+    this.button("Close", () => {
+      this.followersOpen = false;
+      if (this.followersPausedFromPass) {
+        this.followersPausedFromPass = false;
+        session.resume();
+      } else this.render();
+    }, { primary: true });
+  }
   render() {
     const session = this.session,
       mode = session.mode,
@@ -784,14 +857,17 @@ export class GameView {
       this.codexOpen = false;
       this.armoryOpen = false;
       this.recapOpen = false;
+      this.followersOpen = false;
+      this.followersPausedFromPass = false;
     }
     if (mode === "menu") {
       this.refreshMenu();
       if (this.codexOpen) this.renderCodex();
       else if (this.armoryOpen) this.renderArmory();
+      else if (this.followersOpen) this.renderFollowerCatalog();
       else if (this.recapOpen) this.renderLastDuelRecap();
       else this.$("overlay").hidden = true;
-      if (!wasMenu && this.ready && !this.codexOpen && !this.armoryOpen && !this.recapOpen) this.$("start").focus();
+      if (!wasMenu && this.ready && !this.codexOpen && !this.armoryOpen && !this.followersOpen && !this.recapOpen) this.$("start").focus();
       return;
     }
     this.speech.cancel();
@@ -826,6 +902,8 @@ export class GameView {
         this.renderCodex();
       } else if (this.armoryOpen) {
         this.renderArmory();
+      } else if (this.followersOpen) {
+        this.renderFollowerCatalog();
       } else if (this.recapOpen) {
         this.renderLastDuelRecap();
       } else {
@@ -846,13 +924,22 @@ export class GameView {
           this.button("Armory", () => {
             this.codexOpen = false;
             this.recapOpen = false;
+            this.followersOpen = false;
             this.armoryOpen = true;
             this.render();
           });
           this.button("Codex", () => {
             this.armoryOpen = false;
             this.recapOpen = false;
+            this.followersOpen = false;
             this.codexOpen = true;
+            this.render();
+          });
+          this.button("Followers", () => {
+            this.codexOpen = false;
+            this.armoryOpen = false;
+            this.recapOpen = false;
+            this.followersOpen = true;
             this.render();
           });
         }
@@ -860,11 +947,21 @@ export class GameView {
           this.button("Last duel", () => {
             this.codexOpen = false;
             this.armoryOpen = false;
+            this.followersOpen = false;
             this.recapOpen = true;
             this.render();
           });
         }
         this.button("Return to roster", () => session.menu());
+        if (!campaign && !midDuel) {
+          this.button("Followers", () => {
+            this.codexOpen = false;
+            this.armoryOpen = false;
+            this.recapOpen = false;
+            this.followersOpen = true;
+            this.render();
+          });
+        }
       }
     } else if (mode === "upgrade") {
       this.modal(

@@ -1,0 +1,57 @@
+{
+  "ok": true,
+  "desktop": {
+    "title": "従者一覧",
+    "copy": "名簿のみ：従者は先頭と共に峠を歩みますが、決闘用の個別体力は持ちません。",
+    "rows": [
+      "先頭の英雄",
+      "趙雲 — 白龍 · 青釭剣 · 精密 · 守護 · 一騎打ちで戦う先頭。",
+      "従者（名簿のみ） · 2",
+      "扈三娘 — 紅月 · 双刀 · 技巧 · 回復 · 名簿のみ · 決闘用の個別体力なし",
+      "魯智深 — 花和尚 · 鉄の禅杖 · 耐久 · 気絶 · 名簿のみ · 決闘用の個別体力なし"
+    ],
+    "actions": [
+      "閉じる"
+    ],
+    "inventedHp": false,
+    "completedActs": [],
+    "overflowX": false,
+    "leaks": []
+  },
+  "desktopAfterClose": "exploring",
+  "returnMenu": {
+    "btnText": "従者一覧 2",
+    "title": "従者一覧",
+    "copy": "名簿のみ：記憶されているクイックプレイの同行者です。決闘用の個別体力は持ちません。",
+    "rows": [
+      "先頭の英雄",
+      "趙雲 — 白龍 · 青釭剣 · 精密 · 守護 · 一騎打ちで戦う先頭。",
+      "従者（名簿のみ） · 2",
+      "扈三娘 — 紅月 · 双刀 · 技巧 · 回復 · 名簿のみ · 決闘用の個別体力なし",
+      "魯智深 — 花和尚 · 鉄の禅杖 · 耐久 · 気絶 · 名簿のみ · 決闘用の個別体力なし"
+    ],
+    "actions": [
+      "閉じる"
+    ],
+    "inventedHp": false,
+    "leaks": []
+  },
+  "mobile": {
+    "overflowX": false,
+    "closeVisible": true,
+    "squashedChoices": 0,
+    "leaks": []
+  },
+  "mobileTeaFit": {
+    "actionCount": 5,
+    "actionsVisible": true,
+    "lastActionBottom": 655,
+    "squashedChoices": 0,
+    "overflowX": false
+  },
+  "devtools": {
+    "pageErrors": [],
+    "consoleErrors": [],
+    "httpErrors": []
+  }
+}
