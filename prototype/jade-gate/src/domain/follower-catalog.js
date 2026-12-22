@@ -34,41 +34,47 @@ export function followerCatalogModel(session) {
 
   // 1. Active party run (Quick Play / Wander) with living followers on the pass.
   if (inRun && Array.isArray(g.party?.followers) && g.party.followers.length > 0) {
-    const lead = toCatalogEntry(g.party.lead || g.p?.id, "lead", "Active lead — fights duels 1v1.");
-    const followers = g.party.followers
-      .map((id) => toCatalogEntry(id, "follower", "Catalog only — walks beside the lead; no separate duel HP."))
+    const lead = toCatalogEntry(g.party.lead || g.p?.id, "lead", "Fights duels one-on-one.");
+    const followers = [...new Set(g.party.followers)]
+      .filter((id) => id !== lead?.id)
+      .map((id) => toCatalogEntry(id, "follower", "Catalog only · no duel HP"))
       .filter(Boolean);
-    return {
-      scope: "active-party",
-      lead,
-      followers,
-      summary: "Catalog only: followers walk the pass with your lead and carry no separate duel HP.",
-    };
+    if (followers.length > 0) {
+      return {
+        scope: "active-party",
+        lead,
+        followers,
+        summary: "Catalog only: followers walk the pass with your lead and carry no separate duel HP.",
+      };
+    }
   }
 
   // 2. Menu with a remembered Quick Play party from the previous visit.
   if (!inRun && Array.isArray(profile.lastQuickParty?.followers) && profile.lastQuickParty.followers.length > 0) {
-    const lead = toCatalogEntry(profile.lastQuickParty.lead, "lead", "Active lead — fights duels 1v1.");
-    const followers = profile.lastQuickParty.followers
-      .map((id) => toCatalogEntry(id, "follower", "Catalog only — walks beside the lead; no separate duel HP."))
+    const lead = toCatalogEntry(profile.lastQuickParty.lead, "lead", "Fights duels one-on-one.");
+    const followers = [...new Set(profile.lastQuickParty.followers)]
+      .filter((id) => id !== lead?.id)
+      .map((id) => toCatalogEntry(id, "follower", "Catalog only · no duel HP"))
       .filter(Boolean);
-    return {
-      scope: "saved-party",
-      lead,
-      followers,
-      summary: "Catalog only: remembered Quick Play companions carry no separate duel HP.",
-    };
+    if (followers.length > 0) {
+      return {
+        scope: "saved-party",
+        lead,
+        followers,
+        summary: "Catalog only: remembered Quick Play companions carry no separate duel HP.",
+      };
+    }
   }
 
   // 3. Campaign solo run (or fresh menu): list earned/recruited catalog companions honestly.
   const lead = inRun && g.p?.id
-    ? toCatalogEntry(g.p.id, "lead", "Active lead — fights duels 1v1.")
+    ? toCatalogEntry(g.p.id, "lead", "Fights duels one-on-one.")
     : null;
   const companionIds = [
     ...new Set([...(profile.earnedHeroes || []), ...(profile.recruits || [])]),
   ].filter((id) => id !== lead?.id);
   const followers = companionIds
-    .map((id) => toCatalogEntry(id, "roster", "Catalog companion — playable in Quick Play; no separate duel HP."))
+    .map((id) => toCatalogEntry(id, "roster", "Catalog companion · no duel HP"))
     .filter(Boolean);
 
   return {

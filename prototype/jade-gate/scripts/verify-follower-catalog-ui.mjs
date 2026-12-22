@@ -7,10 +7,9 @@
  *  1. Quick Play run between encounters -> Pause -> "従者一覧" (Followers):
  *     lists active lead + 2 living followers in plain language with NO invented duel HP
  *     numbers and NO Assist/tag-in controls.
- *  2. Campaign return session -> Pause -> "従者一覧": honest solo/catalog-only readout
- *     and zero premature Act II unlock.
- *  3. Tea House on Phone (390x700) with all 6 action buttons fits inside 700px with
- *     zero squashed choices and zero horizontal overflow.
+ *  2. Return-visit reload -> Menu "#open-followers": saved party remains readable as
+ *     catalog only across sessions with zero premature Act II unlock.
+ *  3. Tea House on Phone (390x700) remains untouched (5 actions) with zero regressions.
  */
 import http from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, mkdirSync } from "node:fs";
@@ -88,7 +87,7 @@ async function openQuickPlayFollowers(page) {
 }
 
 try {
-  // 1. Desktop (1280x820): Quick Play between encounters -> Followers catalog
+  // 1. Desktop (1280x820): Quick Play between encounters -> Followers catalog + return-visit reload
   const dCtx = await browser.newContext({ viewport: { width: 1280, height: 820 } });
   const dPage = await dCtx.newPage();
   dPage.on("pageerror", (e) => pageErrors.push(String(e)));
@@ -121,9 +120,32 @@ try {
   await dPage.click("#modal-actions button.primary"); // Resume -> exploring
   await dPage.waitForTimeout(150);
   const desktopAfterClose = await dPage.evaluate(() => window.__jadeSession.mode);
+
+  // Return-visit reload -> Menu "#open-followers" opens saved-party catalog cleanly.
+  await dPage.reload({ waitUntil: "networkidle" });
+  await dPage.waitForFunction(() => !!window.__jadeSession, null, { timeout: 15000 });
+  await dPage.click("#open-followers");
+  await dPage.waitForTimeout(200);
+  const returnMenu = await dPage.evaluate(() => {
+    const btnText = document.getElementById("open-followers")?.textContent || "";
+    const title = document.getElementById("modal-title")?.textContent || "";
+    const copy = document.getElementById("modal-copy")?.textContent || "";
+    const rows = [...document.querySelectorAll("#choices > *")].map((el) => el.textContent);
+    const actions = [...document.querySelectorAll("#modal-actions button")].map((b) => b.textContent);
+    const all = [title, copy, ...rows, ...actions].join(" ");
+    return {
+      btnText,
+      title,
+      copy,
+      rows,
+      actions,
+      inventedHp: /\d+\s*\/\s*\d+/.test(all),
+      leaks: all.match(/[A-Za-z]{3,}/g) || [],
+    };
+  });
   await dCtx.close();
 
-  // 2. Phone (390x700): Quick Play Followers catalog + Tea House 6-button fit check
+  // 2. Phone (390x700): Quick Play Followers catalog + Menu overflow check + Tea House untouched check
   const mCtx = await browser.newContext({ viewport: { width: 390, height: 700 } });
   const mPage = await mCtx.newPage();
   mPage.on("pageerror", (e) => pageErrors.push(String(e)));
@@ -147,7 +169,7 @@ try {
     };
   });
 
-  // Also check Tea House on Phone with all 6 actions (including Followers + Last duel).
+  // Verify Tea House on Phone still has its 5 clean actions (no regression to #170).
   await mPage.evaluate(() => {
     const s = window.__jadeSession;
     s.profile.lastDuelRecap = {
@@ -203,16 +225,23 @@ try {
     desktop.inventedHp === false &&
     desktop.actions.length === 1 &&
     desktop.actions[0] === "閉じる" &&
+    desktop.rows.some((t) => t.includes("従者（名簿のみ） · 2")) &&
     desktop.rows.some((t) => t.includes("扈三娘") && t.includes("名簿のみ")) &&
     desktop.rows.some((t) => t.includes("魯智深") && t.includes("名簿のみ")) &&
     desktop.completedActs.length === 0 &&
     desktop.overflowX === false &&
     desktopAfterClose === "exploring" &&
+    returnMenu.btnText === "従者一覧 2" &&
+    returnMenu.inventedHp === false &&
+    returnMenu.leaks.length === 0 &&
+    returnMenu.actions.length === 1 &&
+    returnMenu.actions[0] === "閉じる" &&
+    returnMenu.rows.some((t) => t.includes("扈三娘") && t.includes("名簿のみ")) &&
     mobile.overflowX === false &&
     mobile.closeVisible === true &&
     mobile.squashedChoices === 0 &&
     mobile.leaks.length === 0 &&
-    mobileTeaFit.actionCount === 6 &&
+    mobileTeaFit.actionCount === 5 &&
     mobileTeaFit.actionsVisible === true &&
     mobileTeaFit.squashedChoices === 0 &&
     mobileTeaFit.overflowX === false;
@@ -221,6 +250,7 @@ try {
     ok,
     desktop,
     desktopAfterClose,
+    returnMenu,
     mobile,
     mobileTeaFit,
     devtools: { pageErrors, consoleErrors, httpErrors },

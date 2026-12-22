@@ -110,16 +110,24 @@ export class GameView {
       this.perform(() => session.continueCheckpoint());
     this.$("open-codex").onclick = () => {
       this.onGesture();
+      this.armoryOpen = false;
+      this.recapOpen = false;
+      this.followersOpen = false;
+      this.followersPausedFromPass = false;
       this.codexPausedFromPass = session.mode === "exploring";
-      this.openSubModal("codex");
+      this.codexOpen = true;
       if (this.codexPausedFromPass) session.pause();
       this.render();
     };
     if (this.$("open-armory")) {
       this.$("open-armory").onclick = () => {
         this.onGesture();
+        this.codexOpen = false;
+        this.recapOpen = false;
+        this.followersOpen = false;
+        this.followersPausedFromPass = false;
         this.armoryPausedFromPass = session.mode === "exploring";
-        this.openSubModal("armory");
+        this.armoryOpen = true;
         if (this.armoryPausedFromPass) session.pause();
         this.render();
       };
@@ -127,8 +135,11 @@ export class GameView {
     if (this.$("open-followers")) {
       this.$("open-followers").onclick = () => {
         this.onGesture();
+        this.codexOpen = false;
+        this.armoryOpen = false;
+        this.recapOpen = false;
         this.followersPausedFromPass = session.mode === "exploring";
-        this.openSubModal("followers");
+        this.followersOpen = true;
         if (this.followersPausedFromPass) session.pause();
         this.render();
       };
@@ -137,8 +148,12 @@ export class GameView {
       this.$("open-recap").onclick = () => {
         if (!session.profile.lastDuelRecap) return;
         this.onGesture();
+        this.codexOpen = false;
+        this.armoryOpen = false;
+        this.followersOpen = false;
+        this.followersPausedFromPass = false;
         this.recapPausedFromPass = session.mode === "exploring";
-        this.openSubModal("recap");
+        this.recapOpen = true;
         if (this.recapPausedFromPass) session.pause();
         this.render();
       };
@@ -770,12 +785,6 @@ export class GameView {
       } else this.render();
     }, { primary: true });
   }
-  openSubModal(which = null) {
-    this.codexOpen = which === "codex";
-    this.armoryOpen = which === "armory";
-    this.recapOpen = which === "recap";
-    this.followersOpen = which === "followers";
-  }
   /** Catalog-only follower modal: lists living followers with no invented duel HP or Assist control (#171). */
   renderFollowerCatalog() {
     const session = this.session;
@@ -803,7 +812,7 @@ export class GameView {
 
     const folHeading = this.document.createElement("p");
     folHeading.className = "vessel-heading";
-    folHeading.textContent = `${this.t("FOLLOWERS · CATALOG ONLY")} (${model.followers.length})`;
+    folHeading.textContent = `${this.t("FOLLOWERS · CATALOG ONLY")} · ${model.followers.length}`;
     this.$("choices").appendChild(folHeading);
 
     if (!model.followers.length) {
@@ -839,13 +848,17 @@ export class GameView {
     this.$("roam").inert = mode !== "exploring";
     this.$("play").inert = mode !== "playing";
     this.$("selection").inert = mode !== "menu";
-    // Codex, Armory, Followers, and Last-duel recap show over menu, pause, or tea house; clear on mode jumps.
+    // Codex, Armory, and Last-duel recap show over menu, pause, or tea house; clear on mode jumps.
     const enteringPauseFromPass = prevMode === "exploring" && mode === "paused";
     if (
       (mode !== "menu" && mode !== "paused" && mode !== "waystation") ||
       (prevMode && prevMode !== mode && !enteringPauseFromPass)
     ) {
-      this.openSubModal(null);
+      this.codexOpen = false;
+      this.armoryOpen = false;
+      this.recapOpen = false;
+      this.followersOpen = false;
+      this.followersPausedFromPass = false;
     }
     if (mode === "menu") {
       this.refreshMenu();
@@ -908,21 +921,46 @@ export class GameView {
         );
         this.button("Resume journey", () => session.resume(), { primary: true });
         if (campaign && !midDuel) {
-          this.button("Armory", () => { this.openSubModal("armory"); this.render(); });
-          this.button("Codex", () => { this.openSubModal("codex"); this.render(); });
-          this.button("Followers", () => { this.openSubModal("followers"); this.render(); });
-          if (session.profile.lastDuelRecap) {
-            this.button("Last duel", () => { this.openSubModal("recap"); this.render(); });
-          }
-          this.button("Return to roster", () => session.menu());
-        } else {
-          this.button("Return to roster", () => session.menu());
-          if (!midDuel) {
-            this.button("Followers", () => { this.openSubModal("followers"); this.render(); });
-            if (session.profile.lastDuelRecap) {
-              this.button("Last duel", () => { this.openSubModal("recap"); this.render(); });
-            }
-          }
+          this.button("Armory", () => {
+            this.codexOpen = false;
+            this.recapOpen = false;
+            this.followersOpen = false;
+            this.armoryOpen = true;
+            this.render();
+          });
+          this.button("Codex", () => {
+            this.armoryOpen = false;
+            this.recapOpen = false;
+            this.followersOpen = false;
+            this.codexOpen = true;
+            this.render();
+          });
+          this.button("Followers", () => {
+            this.codexOpen = false;
+            this.armoryOpen = false;
+            this.recapOpen = false;
+            this.followersOpen = true;
+            this.render();
+          });
+        }
+        if (!midDuel && session.profile.lastDuelRecap) {
+          this.button("Last duel", () => {
+            this.codexOpen = false;
+            this.armoryOpen = false;
+            this.followersOpen = false;
+            this.recapOpen = true;
+            this.render();
+          });
+        }
+        this.button("Return to roster", () => session.menu());
+        if (!campaign && !midDuel) {
+          this.button("Followers", () => {
+            this.codexOpen = false;
+            this.armoryOpen = false;
+            this.recapOpen = false;
+            this.followersOpen = true;
+            this.render();
+          });
         }
       }
     } else if (mode === "upgrade") {
@@ -949,11 +987,6 @@ export class GameView {
       }
       if (this.armoryOpen) {
         this.renderArmory();
-        this.$("overlay").querySelector("button:not(:disabled)")?.focus();
-        return;
-      }
-      if (this.followersOpen) {
-        this.renderFollowerCatalog();
         this.$("overlay").querySelector("button:not(:disabled)")?.focus();
         return;
       }
@@ -1024,11 +1057,25 @@ export class GameView {
           { primary: true, disabled: !next?.available },
         );
       }
-      this.button("Armory", () => { this.openSubModal("armory"); this.render(); });
-      this.button("Codex", () => { this.openSubModal("codex"); this.render(); });
-      this.button("Followers", () => { this.openSubModal("followers"); this.render(); });
+      this.button("Armory", () => {
+        this.codexOpen = false;
+        this.recapOpen = false;
+        this.armoryOpen = true;
+        this.render();
+      });
+      this.button("Codex", () => {
+        this.armoryOpen = false;
+        this.recapOpen = false;
+        this.codexOpen = true;
+        this.render();
+      });
       if (session.profile.lastDuelRecap) {
-        this.button("Last duel", () => { this.openSubModal("recap"); this.render(); });
+        this.button("Last duel", () => {
+          this.codexOpen = false;
+          this.armoryOpen = false;
+          this.recapOpen = true;
+          this.render();
+        });
       }
       this.button("Return to roster", () => session.menu());
     } else if (mode === "victory" || mode === "defeat") {
