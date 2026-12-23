@@ -344,7 +344,7 @@ export function createRoam(g, bus, { encounter, roster: explicitRoster, areas, a
             g.p.hp -= damage; g.p.damageTaken += damage; roam.invulnerable = .35;
             effect('hurt', g.p.x, g.p.y, `−${damage}`);
             bus.emit('audio:sfx', { type: 'hurt', param: g.p.id });
-            if (!g.p.hp) { bus.emit('combat:defeat'); return; }
+            if (!g.p.hp) { g.defeatReason = "You lose: a falling pillar dropped you on the pass."; bus.emit('combat:defeat'); return; }
           }
           roam.pillar = null;
         }
@@ -500,7 +500,7 @@ export function createRoam(g, bus, { encounter, roster: explicitRoster, areas, a
           }
           effect('hurt',g.p.x,g.p.y,`−${damage}`);
           bus.emit('audio:sfx',{type:'hurt',param:g.p.id});
-          if (!g.p.hp) { bus.emit('combat:defeat'); return; }
+          if (!g.p.hp) { g.defeatReason = "You lose: an ambush arrow dropped you on the pass."; bus.emit('combat:defeat'); return; }
         } else effect('evade',g.p.x,g.p.y,'EVADE');
       }
     }

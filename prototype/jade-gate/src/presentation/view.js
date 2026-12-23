@@ -18,6 +18,7 @@ import {
 import { weaponSourceEnemyName } from "../domain/weapon-drops.js";
 import { followerCatalogModel } from "../domain/follower-catalog.js";
 import { continueLandingCard } from "../domain/continue-landing.js";
+import { defeatSummaryModel } from "../domain/defeat-summary.js";
 import { JUDGEMENT, SHOP_STOCK, shopItemById, signatureById } from "../content/expansion.js";
 import { DUEL_ENEMIES } from "../content/duels.js";
 import { signatureArtFor, expansionArtAvailable } from "../content/expansion-art.js";
@@ -1109,25 +1110,40 @@ export class GameView {
     } else if (mode === "victory" || mode === "defeat") {
       const won = mode === "victory";
       const canRetryFirst = !won && session.canRetryFirstDuel();
+      const canRetryBoundary = !won && !canRetryFirst && session.canRetryEncounterBoundary();
+      const defeat = !won ? defeatSummaryModel(session) : null;
       const summary = `${g.p.name} · ${g.score} renown · ${g.totalKills} foes defeated · ${g.turns || 0} turns.`;
       this.modal(
         won ? "THE OATH ENDURES" : "EVERY LEGEND BEGINS AGAIN",
         won ? "The gate is yours." : "Rise, and try again.",
-        canRetryFirst
-          ? `${this.t(summary)} ${this.t("Retry restarts this first duel from the start — no new act is unlocked.")}`
-          : summary,
+        won ? summary : `${this.t(defeat.reason)} ${this.t(defeat.nextStep)}`,
       );
+      if (!won) {
+        const placeLabel = defeat.encounterTitle
+          ? `${this.t(`Where: ${defeat.place}`)} · ${this.t(defeat.encounterTitle)}`
+          : this.t(`Where: ${defeat.place}`);
+        for (const label of [placeLabel, this.t(summary)]) {
+          const b = this.button(label, () => {}, { disabled: true, parent: "choices" });
+          b.className = "upgrade codex-entry";
+        }
+      }
       if (canRetryFirst) {
         this.button(
           "Retry this duel",
           () => session.retryFirstDuel(),
           { primary: true },
         );
+      } else if (canRetryBoundary) {
+        this.button(
+          "Retry this encounter",
+          () => session.retryEncounterBoundary(),
+          { primary: true },
+        );
       }
       this.button(
         "Walk the path again",
         () => session.start(g.p.id, g.runMode, g.actId, g.party),
-        { primary: !canRetryFirst },
+        { primary: !canRetryFirst && !canRetryBoundary },
       );
       this.button("Choose another hero", () => session.menu());
     }
