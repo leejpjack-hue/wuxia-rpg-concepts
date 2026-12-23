@@ -99,6 +99,7 @@ test("issue #169: codex of people met (including pass archers) persists identica
   assert.equal(second.game.mode, "exploring");
   assert.equal(second.game.g.duel, null);
   assert.notEqual(second.game.g.p.hp, 12);
+  second.nodes["modal-actions"].children[0].onclick();
 
   // Open Codex between encounters via Pause -> Codex.
   second.nodes["roam-pause"].onclick();
@@ -144,6 +145,7 @@ test("issue #169: tea-house meridian labels, struck points, gated perks, and cod
   first.game.menu();
   assert.equal(first.game.continueCheckpoint(), true);
   assert.equal(first.game.mode, "waystation");
+  first.nodes["modal-actions"].children[0].onclick();
 
   // Buy Sea of Qi (300) and Long Strong (250) -> unlocks Dantian Core prerequisite!
   assert.equal(first.game.buy("ren-1"), true);
@@ -175,6 +177,7 @@ test("issue #169: tea-house meridian labels, struck points, gated perks, and cod
   assert.equal(second.game.profile.checkpoint.stage, "waystation");
   assert.equal(second.game.continueCheckpoint(), true);
   assert.equal(second.game.mode, "waystation");
+  second.nodes["modal-actions"].children[0].onclick();
   assert.equal(second.nodes["modal-copy"].textContent, teaCopy1Ja);
   assert.deepEqual(readChoices(second.nodes), teaLabels1Ja);
 

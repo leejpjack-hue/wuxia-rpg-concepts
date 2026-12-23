@@ -74,6 +74,7 @@ test("issue #170: plain recap of the last completed duel is available between en
 
   // Continue back to encounter boundary and complete the duel with a win.
   assert.equal(first.game.continueCheckpoint(), true);
+  first.nodes["modal-actions"].children[0].onclick();
   const idx = first.game.g.roam.field.findIndex((r) => !r.ranged && r.kind !== "warden");
   assert.equal(first.game.beginDuel(idx), true);
   const rivalName = first.game.g.enemies[0].name;
@@ -128,9 +129,10 @@ test("issue #170: plain recap of the last completed duel is available between en
   returned.nodes["modal-actions"].children[0].onclick();
   assert.equal(returned.nodes.overlay.hidden, true);
 
-  // Continue -> Pause -> Last duel still matches after return visit; no Act unlocks changed.
+  // Continue -> landing card -> Pause -> Last duel still matches after return visit; no Act unlocks changed.
   assert.equal(returned.game.continueCheckpoint(), true);
   assert.equal(returned.game.mode, "exploring");
+  returned.nodes["modal-actions"].children[0].onclick();
   returned.nodes["roam-pause"].onclick();
   assert.ok(returned.nodes["modal-actions"].children.some((b) => b.textContent === "前回の決闘"));
   assert.equal(campaignActUnlocked(returned.game.profile, "bamboo-crossing"), false);

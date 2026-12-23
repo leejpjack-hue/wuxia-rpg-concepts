@@ -104,6 +104,7 @@ test("issue #205: weapon storage is reachable between encounters and after Conti
   assert.equal(ret.game.profile.checkpoint.stage, "combat");
   assert.equal(ret.game.continueCheckpoint(), true);
   assert.equal(ret.game.mode, "exploring");
+  ret.nodes["modal-actions"].children[0].onclick();
 
   // Open weapon storage between encounters via Pause -> Armory (exact visible UI path after Continue).
   ret.nodes["roam-pause"].onclick();

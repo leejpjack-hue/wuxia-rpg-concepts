@@ -1,0 +1,2372 @@
+
+> test
+> node --test tests/*.test.js
+
+TAP version 13
+# Subtest: animation episodes have valid scenes, backdrops, and durations
+ok 1 - animation episodes have valid scenes, backdrops, and durations
+  ---
+  duration_ms: 6.175936
+  type: 'test'
+  ...
+# Subtest: all SPEAKERS resolve to existing character art
+ok 2 - all SPEAKERS resolve to existing character art
+  ---
+  duration_ms: 0.787106
+  type: 'test'
+  ...
+# Subtest: portraitSrc finds both PNG and JPG portrait key art
+ok 3 - portraitSrc finds both PNG and JPG portrait key art
+  ---
+  duration_ms: 0.234369
+  type: 'test'
+  ...
+# Subtest: fightPhase accurately calculates combat progression
+ok 4 - fightPhase accurately calculates combat progression
+  ---
+  duration_ms: 0.613098
+  type: 'test'
+  ...
+# Subtest: all scene shots have valid focus and rival art targets
+ok 5 - all scene shots have valid focus and rival art targets
+  ---
+  duration_ms: 1.549885
+  type: 'test'
+  ...
+# Subtest: campaign validates playable acts and gates travel by preceding victories
+ok 6 - campaign validates playable acts and gates travel by preceding victories
+  ---
+  duration_ms: 2.608561
+  type: 'test'
+  ...
+# Subtest: Act II plays end to end: travel, map rows, shallows, Night Heron, tea house return
+ok 7 - Act II plays end to end: travel, map rows, shallows, Night Heron, tea house return
+  ---
+  duration_ms: 24.760731
+  type: 'test'
+  ...
+# Subtest: Act IV finale: the whole campaign clears into the Sovereign's throne and the fulfilled-oath waystation
+ok 8 - Act IV finale: the whole campaign clears into the Sovereign's throne and the fulfilled-oath waystation
+  ---
+  duration_ms: 42.947641
+  type: 'test'
+  ...
+# Subtest: Lü Bu is locked in new campaigns but playable in quick play
+ok 9 - Lü Bu is locked in new campaigns but playable in quick play
+  ---
+  duration_ms: 1.157637
+  type: 'test'
+  ...
+# Subtest: campaign walks the open pass to the boss, tea house and unlocks
+ok 10 - campaign walks the open pass to the boss, tea house and unlocks
+  ---
+  duration_ms: 10.967812
+  type: 'test'
+  ...
+# Subtest: checkpoint resumes the open pass boundary and preserves run upgrades
+ok 11 - checkpoint resumes the open pass boundary and preserves run upgrades
+  ---
+  duration_ms: 7.748386
+  type: 'test'
+  ...
+# Subtest: reload during discipline choice remains a choice, not a combat restart
+ok 12 - reload during discipline choice remains a choice, not a combat restart
+  ---
+  duration_ms: 4.751904
+  type: 'test'
+  ...
+# Subtest: reloading tea house does not grant duplicate rewards
+ok 13 - reloading tea house does not grant duplicate rewards
+  ---
+  duration_ms: 7.53192
+  type: 'test'
+  ...
+# Subtest: a failed attempt does not prevent a continued checkpoint from earning victory rewards
+ok 14 - a failed attempt does not prevent a continued checkpoint from earning victory rewards
+  ---
+  duration_ms: 5.49453
+  type: 'test'
+  ...
+# Subtest: meridian strikes charge once, gate on prerequisites, persist, and affect campaign only
+ok 15 - meridian strikes charge once, gate on prerequisites, persist, and affect campaign only
+  ---
+  duration_ms: 5.156408
+  type: 'test'
+  ...
+# Subtest: quick-play victory records scores without changing campaign wallet/checkpoint/unlocks
+ok 16 - quick-play victory records scores without changing campaign wallet/checkpoint/unlocks
+  ---
+  duration_ms: 2.599592
+  type: 'test'
+  ...
+# Subtest: Act III completion opens Act IV without changing the Story hero roles
+ok 17 - Act III completion opens Act IV without changing the Story hero roles
+  ---
+  duration_ms: 0.430842
+  type: 'test'
+  ...
+# Subtest: invalid content references fail before launching
+ok 18 - invalid content references fail before launching
+  ---
+  duration_ms: 0.596133
+  type: 'test'
+  ...
+# Subtest: Act II is live: map rows, elite encounter, boss duel content, and later acts stay gated
+ok 19 - Act II is live: map rows, elite encounter, boss duel content, and later acts stay gated
+  ---
+  duration_ms: 1.340967
+  type: 'test'
+  ...
+# Subtest: Act II dialogue pack: arrival, Night Heron exchanges for all heroes, and resolution vignettes
+ok 20 - Act II dialogue pack: arrival, Night Heron exchanges for all heroes, and resolution vignettes
+  ---
+  duration_ms: 0.945203
+  type: 'test'
+  ...
+# Subtest: Night Heron checkpoint keys: canonical round-trip and legacy alias support
+ok 21 - Night Heron checkpoint keys: canonical round-trip and legacy alias support
+  ---
+  duration_ms: 17.172747
+  type: 'test'
+  ...
+# Subtest: Act II card duel content: rosters, enemies, elite and roam creation
+ok 22 - Act II card duel content: rosters, enemies, elite and roam creation
+  ---
+  duration_ms: 0.546376
+  type: 'test'
+  ...
+# Subtest: card duels never advance while waiting; pause rejects commands
+ok 23 - card duels never advance while waiting; pause rejects commands
+  ---
+  duration_ms: 7.628553
+  type: 'test'
+  ...
+# Subtest: guard reduces the displayed incoming attack by 80% and builds Flow
+ok 24 - guard reduces the displayed incoming attack by 80% and builds Flow
+  ---
+  duration_ms: 1.023913
+  type: 'test'
+  ...
+# Subtest: unaffordable techniques, invalid actions, and exhausted tea cannot consume a turn
+ok 25 - unaffordable techniques, invalid actions, and exhausted tea cannot consume a turn
+  ---
+  duration_ms: 0.923018
+  type: 'test'
+  ...
+# Subtest: a defeated rival leaves the pass; the hero returns to exploring
+ok 26 - a defeated rival leaves the pass; the hero returns to exploring
+  ---
+  duration_ms: 1.53424
+  type: 'test'
+  ...
+# Subtest: Mountain Bell stuns the reply and Dragon Rush pierces enemy guard
+ok 27 - Mountain Bell stuns the reply and Dragon Rush pierces enemy guard
+  ---
+  duration_ms: 2.586381
+  type: 'test'
+  ...
+# Subtest: zhao-yun can roam and win all card encounters with deliberate choices
+ok 28 - zhao-yun can roam and win all card encounters with deliberate choices
+  ---
+  duration_ms: 12.66304
+  type: 'test'
+  ...
+# Subtest: lu-zhishen can roam and win all card encounters with deliberate choices
+ok 29 - lu-zhishen can roam and win all card encounters with deliberate choices
+  ---
+  duration_ms: 9.376349
+  type: 'test'
+  ...
+# Subtest: hu-sanniang can roam and win all card encounters with deliberate choices
+ok 30 - hu-sanniang can roam and win all card encounters with deliberate choices
+  ---
+  duration_ms: 5.225997
+  type: 'test'
+  ...
+# Subtest: lu-bu can roam and win all card encounters with deliberate choices
+ok 31 - lu-bu can roam and win all card encounters with deliberate choices
+  ---
+  duration_ms: 1.923659
+  type: 'test'
+  ...
+# Subtest: guan-yu can roam and win all card encounters with deliberate choices
+ok 32 - guan-yu can roam and win all card encounters with deliberate choices
+  ---
+  duration_ms: 4.45412
+  type: 'test'
+  ...
+# Subtest: wu-song can roam and win all card encounters with deliberate choices
+ok 33 - wu-song can roam and win all card encounters with deliberate choices
+  ---
+  duration_ms: 4.946352
+  type: 'test'
+  ...
+# Subtest: mu-guiying can roam and win all card encounters with deliberate choices
+ok 34 - mu-guiying can roam and win all card encounters with deliberate choices
+  ---
+  duration_ms: 3.905458
+  type: 'test'
+  ...
+# Subtest: liang-hongyu can roam and win all card encounters with deliberate choices
+ok 35 - liang-hongyu can roam and win all card encounters with deliberate choices
+  ---
+  duration_ms: 3.680855
+  type: 'test'
+  ...
+# Subtest: nie-yinniang can roam and win all card encounters with deliberate choices
+ok 36 - nie-yinniang can roam and win all card encounters with deliberate choices
+  ---
+  duration_ms: 4.281505
+  type: 'test'
+  ...
+# Subtest: sun-shangxiang can roam and win all card encounters with deliberate choices
+ok 37 - sun-shangxiang can roam and win all card encounters with deliberate choices
+  ---
+  duration_ms: 5.544952
+  type: 'test'
+  ...
+# Subtest: gu-dasao can roam and win all card encounters with deliberate choices
+ok 38 - gu-dasao can roam and win all card encounters with deliberate choices
+  ---
+  duration_ms: 4.463834
+  type: 'test'
+  ...
+# Subtest: qin-liangyu can roam and win all card encounters with deliberate choices
+ok 39 - qin-liangyu can roam and win all card encounters with deliberate choices
+  ---
+  duration_ms: 2.562949
+  type: 'test'
+  ...
+# Subtest: bao-sanniang can roam and win all card encounters with deliberate choices
+ok 40 - bao-sanniang can roam and win all card encounters with deliberate choices
+  ---
+  duration_ms: 2.820735
+  type: 'test'
+  ...
+# Subtest: dian-wei can roam and win all card encounters with deliberate choices
+ok 41 - dian-wei can roam and win all card encounters with deliberate choices
+  ---
+  duration_ms: 2.550095
+  type: 'test'
+  ...
+# Subtest: yang-zhi can roam and win all card encounters with deliberate choices
+ok 42 - yang-zhi can roam and win all card encounters with deliberate choices
+  ---
+  duration_ms: 3.623013
+  type: 'test'
+  ...
+# Subtest: card campaign restores checkpoints, reaches tea house, buys cultivation, and awards once
+ok 43 - card campaign restores checkpoints, reaches tea house, buys cultivation, and awards once
+  ---
+  duration_ms: 32.257222
+  type: 'test'
+  ...
+# Subtest: defeat rejects extra turns and retry starts a fresh card encounter
+ok 44 - defeat rejects extra turns and retry starts a fresh card encounter
+  ---
+  duration_ms: 0.70122
+  type: 'test'
+  ...
+# Subtest: WU-PARTY-09I: assist strike once per duel after lead damage; free; no Flow spend
+ok 45 - WU-PARTY-09I: assist strike once per duel after lead damage; free; no Flow spend
+  ---
+  duration_ms: 0.675611
+  type: 'test'
+  ...
+# Subtest: oath incense fields two assists per duel; the third is refused
+ok 46 - oath incense fields two assists per duel; the third is refused
+  ---
+  duration_ms: 0.34474
+  type: 'test'
+  ...
+# Subtest: WU-PARTY-09I: assist hidden/no-op without followers; resets on new duel
+ok 47 - WU-PARTY-09I: assist hidden/no-op without followers; resets on new duel
+  ---
+  duration_ms: 3.970625
+  type: 'test'
+  ...
+# Subtest: WU-PARTY-09I: mid-roam assistStrike is a no-op; HUD swapLead still between-encounter only
+ok 48 - WU-PARTY-09I: mid-roam assistStrike is a no-op; HUD swapLead still between-encounter only
+  ---
+  duration_ms: 0.685876
+  type: 'test'
+  ...
+# Subtest: every hero resolves an existing selection and duel portrait
+ok 49 - every hero resolves an existing selection and duel portrait
+  ---
+  duration_ms: 4.817835
+  type: 'test'
+  ...
+# Subtest: selection crop offsets stay separate from transparent duel bodies
+ok 50 - selection crop offsets stay separate from transparent duel bodies
+  ---
+  duration_ms: 0.271583
+  type: 'test'
+  ...
+# Subtest: actual duel render displays every new hero and restores the image after a failed old source
+ok 51 - actual duel render displays every new hero and restores the image after a failed old source
+  ---
+  duration_ms: 18.641509
+  type: 'test'
+  ...
+# Subtest: collision debug overlay is off by default
+ok 52 - collision debug overlay is off by default
+  ---
+  duration_ms: 2.016407
+  type: 'test'
+  ...
+# Subtest: collision debug overlay enables via ?debug=1 or true
+ok 53 - collision debug overlay enables via ?debug=1 or true
+  ---
+  duration_ms: 0.248807
+  type: 'test'
+  ...
+# Subtest: paintCollisionDebug strokes world, each CAM-02 blocker, and camera rect
+ok 54 - paintCollisionDebug strokes world, each CAM-02 blocker, and camera rect
+  ---
+  duration_ms: 0.507768
+  type: 'test'
+  ...
+# Subtest: paintCollisionDebug no-ops without ctx or cam
+ok 55 - paintCollisionDebug no-ops without ctx or cam
+  ---
+  duration_ms: 0.119094
+  type: 'test'
+  ...
+# Subtest: weapon hit geometry respects facing, reach, and angle wrapping
+ok 56 - weapon hit geometry respects facing, reach, and angle wrapping
+  ---
+  duration_ms: 1.033637
+  type: 'test'
+  ...
+# Subtest: damage immunity prevents repeated damage and HP never becomes negative
+ok 57 - damage immunity prevents repeated damage and HP never becomes negative
+  ---
+  duration_ms: 0.304172
+  type: 'test'
+  ...
+# Subtest: Zhao Yun: technique spends Flow, damages, and respects cooldown
+ok 58 - Zhao Yun: technique spends Flow, damages, and respects cooldown
+  ---
+  duration_ms: 5.414676
+  type: 'test'
+  ...
+# Subtest: Lu Zhishen: technique spends Flow, damages, and respects cooldown
+ok 59 - Lu Zhishen: technique spends Flow, damages, and respects cooldown
+  ---
+  duration_ms: 0.771926
+  type: 'test'
+  ...
+# Subtest: Hu Sanniang: technique spends Flow, damages, and respects cooldown
+ok 60 - Hu Sanniang: technique spends Flow, damages, and respects cooldown
+  ---
+  duration_ms: 0.602138
+  type: 'test'
+  ...
+# Subtest: Lü Bu: technique spends Flow, damages, and respects cooldown
+ok 61 - Lü Bu: technique spends Flow, damages, and respects cooldown
+  ---
+  duration_ms: 0.604015
+  type: 'test'
+  ...
+# Subtest: Guan Yu: technique spends Flow, damages, and respects cooldown
+ok 62 - Guan Yu: technique spends Flow, damages, and respects cooldown
+  ---
+  duration_ms: 2.381399
+  type: 'test'
+  ...
+# Subtest: Wu Song: technique spends Flow, damages, and respects cooldown
+ok 63 - Wu Song: technique spends Flow, damages, and respects cooldown
+  ---
+  duration_ms: 0.630766
+  type: 'test'
+  ...
+# Subtest: Mu Guiying: technique spends Flow, damages, and respects cooldown
+ok 64 - Mu Guiying: technique spends Flow, damages, and respects cooldown
+  ---
+  duration_ms: 0.606038
+  type: 'test'
+  ...
+# Subtest: Liang Hongyu: technique spends Flow, damages, and respects cooldown
+ok 65 - Liang Hongyu: technique spends Flow, damages, and respects cooldown
+  ---
+  duration_ms: 0.601545
+  type: 'test'
+  ...
+# Subtest: Nie Yinniang: technique spends Flow, damages, and respects cooldown
+ok 66 - Nie Yinniang: technique spends Flow, damages, and respects cooldown
+  ---
+  duration_ms: 0.534618
+  type: 'test'
+  ...
+# Subtest: Sun Shangxiang: technique spends Flow, damages, and respects cooldown
+ok 67 - Sun Shangxiang: technique spends Flow, damages, and respects cooldown
+  ---
+  duration_ms: 0.364888
+  type: 'test'
+  ...
+# Subtest: Gu Dasao: technique spends Flow, damages, and respects cooldown
+ok 68 - Gu Dasao: technique spends Flow, damages, and respects cooldown
+  ---
+  duration_ms: 0.456386
+  type: 'test'
+  ...
+# Subtest: Qin Liangyu: technique spends Flow, damages, and respects cooldown
+ok 69 - Qin Liangyu: technique spends Flow, damages, and respects cooldown
+  ---
+  duration_ms: 0.306209
+  type: 'test'
+  ...
+# Subtest: Bao Sanniang: technique spends Flow, damages, and respects cooldown
+ok 70 - Bao Sanniang: technique spends Flow, damages, and respects cooldown
+  ---
+  duration_ms: 0.251745
+  type: 'test'
+  ...
+# Subtest: Dian Wei: technique spends Flow, damages, and respects cooldown
+ok 71 - Dian Wei: technique spends Flow, damages, and respects cooldown
+  ---
+  duration_ms: 0.254065
+  type: 'test'
+  ...
+# Subtest: Yang Zhi: technique spends Flow, damages, and respects cooldown
+ok 72 - Yang Zhi: technique spends Flow, damages, and respects cooldown
+  ---
+  duration_ms: 0.243226
+  type: 'test'
+  ...
+# Subtest: low Flow blocks techniques without applying damage or cooldown
+ok 73 - low Flow blocks techniques without applying damage or cooldown
+  ---
+  duration_ms: 0.377759
+  type: 'test'
+  ...
+# Subtest: third swing is a finisher regardless of how many enemies the prior swing hit
+ok 74 - third swing is a finisher regardless of how many enemies the prior swing hit
+  ---
+  duration_ms: 2.048323
+  type: 'test'
+  ...
+# Subtest: perfect evades grant Flow once per attack; damage immunity alone does not
+ok 75 - perfect evades grant Flow once per attack; damage immunity alone does not
+  ---
+  duration_ms: 1.543924
+  type: 'test'
+  ...
+# Subtest: boss transitions phase once, resists light interruption, and accepts technique interruption
+ok 76 - boss transitions phase once, resists light interruption, and accepts technique interruption
+  ---
+  duration_ms: 0.791909
+  type: 'test'
+  ...
+# Subtest: enemy telegraphs inflict damage and arrows resolve collisions
+ok 77 - enemy telegraphs inflict damage and arrows resolve collisions
+  ---
+  duration_ms: 0.435321
+  type: 'test'
+  ...
+# Subtest: pause stops simulation and defeat can restart cleanly
+ok 78 - pause stops simulation and defeat can restart cleanly
+  ---
+  duration_ms: 0.666132
+  type: 'test'
+  ...
+# Subtest: dodge input survives hit-stop but does not leak across pause
+ok 79 - dodge input survives hit-stop but does not leak across pause
+  ---
+  duration_ms: 0.3919
+  type: 'test'
+  ...
+# Subtest: water-shallows movement impedance: domain-side movement slowdown and zone detection
+ok 80 - water-shallows movement impedance: domain-side movement slowdown and zone detection
+  ---
+  duration_ms: 0.875315
+  type: 'test'
+  ...
+# Subtest: roam shallows impedance: hero displacement is 60–70% of dry ground
+ok 81 - roam shallows impedance: hero displacement is 60–70% of dry ground
+  ---
+  duration_ms: 13.371829
+  type: 'test'
+  ...
+# Subtest: issue \#172: Continue opens a readable landing card at the encounter boundary, then dismiss resumes play
+ok 82 - issue \#172: Continue opens a readable landing card at the encounter boundary, then dismiss resumes play
+  ---
+  duration_ms: 25.911848
+  type: 'test'
+  ...
+# Subtest: issue \#172: after a completed encounter the landing card names place, last fight, and the next unlocked step
+ok 83 - issue \#172: after a completed encounter the landing card names place, last fight, and the next unlocked step
+  ---
+  duration_ms: 13.446726
+  type: 'test'
+  ...
+# Subtest: issue \#172: Japanese continue landing card is readable, dismissible, and leaks no English
+ok 84 - issue \#172: Japanese continue landing card is readable, dismissible, and leaks no English
+  ---
+  duration_ms: 58.439213
+  type: 'test'
+  ...
+# Subtest: Pages output routes its root to the RPG and keeps legacy portraits inside the output
+ok 85 - Pages output routes its root to the RPG and keeps legacy portraits inside the output
+  ---
+  duration_ms: 1.109209
+  type: 'test'
+  ...
+# Subtest: each pose crops exactly its own quadrant; legacy monk cells select the attack row
+ok 86 - each pose crops exactly its own quadrant; legacy monk cells select the attack row
+  ---
+  duration_ms: 2.350543
+  type: 'test'
+  ...
+# Subtest: the approved monk sheet supplies distinct normal and special contact poses without changing walking
+ok 87 - the approved monk sheet supplies distinct normal and special contact poses without changing walking
+  ---
+  duration_ms: 0.948099
+  type: 'test'
+  ...
+# Subtest: Zhao Yun isolates both complete poses and never samples the overlapping bottom row
+ok 88 - Zhao Yun isolates both complete poses and never samples the overlapping bottom row
+  ---
+  duration_ms: 0.479119
+  type: 'test'
+  ...
+# Subtest: generated duel-pose atlases are approved 2x2 cards and do not replace the monk sheet path
+ok 89 - generated duel-pose atlases are approved 2x2 cards and do not replace the monk sheet path
+  ---
+  duration_ms: 0.592814
+  type: 'test'
+  ...
+# Subtest: unreviewed, malformed or missing atlases safely retain the existing sprite
+ok 90 - unreviewed, malformed or missing atlases safely retain the existing sprite
+  ---
+  duration_ms: 0.225385
+  type: 'test'
+  ...
+# Subtest: hidden novel atlases are approved 2x2 RGBA PNGs and do not replace live PNG paths
+ok 91 - hidden novel atlases are approved 2x2 RGBA PNGs and do not replace live PNG paths
+  ---
+  duration_ms: 0.655618
+  type: 'test'
+  ...
+# Subtest: partial native overrides keep full canvases while other poses retain the existing atlas
+ok 92 - partial native overrides keep full canvases while other poses retain the existing atlas
+  ---
+  duration_ms: 0.316983
+  type: 'test'
+  ...
+# Subtest: all 23 supplied character sets render their new single-image poses without legacy crops
+ok 93 - all 23 supplied character sets render their new single-image poses without legacy crops
+  ---
+  duration_ms: 0.622146
+  type: 'test'
+  ...
+# Subtest: separate duel poses reject unknown pose names and unreviewed or non-transparent files
+ok 94 - separate duel poses reject unknown pose names and unreviewed or non-transparent files
+  ---
+  duration_ms: 0.700089
+  type: 'test'
+  ...
+# Subtest: the first-duel reference reuses the turn panel and adds no verb
+ok 95 - the first-duel reference reuses the turn panel and adds no verb
+  ---
+  duration_ms: 1.583511
+  type: 'test'
+  ...
+# Subtest: issue \#167: after the tutor is skipped, the first duel opens and closes a reference without changing HP, turn, or unlocks
+ok 96 - issue \#167: after the tutor is skipped, the first duel opens and closes a reference without changing HP, turn, or unlocks
+  ---
+  duration_ms: 18.230175
+  type: 'test'
+  ...
+# Subtest: issue \#167: skipping from the duel lesson reveals the same reference, and Got it does not
+ok 97 - issue \#167: skipping from the duel lesson reveals the same reference, and Got it does not
+  ---
+  duration_ms: 7.302689
+  type: 'test'
+  ...
+# Subtest: issue \#167: a first-duel loss still states the killing reply and retries that duel
+ok 98 - issue \#167: a first-duel loss still states the killing reply and retries that duel
+  ---
+  duration_ms: 11.034314
+  type: 'test'
+  ...
+# Subtest: issue \#167: the reference stays off once the opening duel is over
+ok 99 - issue \#167: the reference stays off once the opening duel is over
+  ---
+  duration_ms: 3.198984
+  type: 'test'
+  ...
+# Subtest: escort kinds are light duel rivals with existing sprite art
+ok 100 - escort kinds are light duel rivals with existing sprite art
+  ---
+  duration_ms: 0.811908
+  type: 'test'
+  ...
+# Subtest: escorts join only campaign passes that field a named legend
+ok 101 - escorts join only campaign passes that field a named legend
+  ---
+  duration_ms: 1.210359
+  type: 'test'
+  ...
+# Subtest: escorts deploy in a ring around the last named legend and leave it reachable only by their fall
+ok 102 - escorts deploy in a ring around the last named legend and leave it reachable only by their fall
+  ---
+  duration_ms: 17.808663
+  type: 'test'
+  ...
+# Subtest: escorts never shove into a standing hero, and orphan when their ward falls
+ok 103 - escorts never shove into a standing hero, and orphan when their ward falls
+  ---
+  duration_ms: 3.901974
+  type: 'test'
+  ...
+# Subtest: every opponent including named Story rivals has a registered sprite on disk
+ok 104 - every opponent including named Story rivals has a registered sprite on disk
+  ---
+  duration_ms: 1.719577
+  type: 'test'
+  ...
+# Subtest: required expansion inventory distinguishes generated assets from user-deferred art
+ok 105 - required expansion inventory distinguishes generated assets from user-deferred art
+  ---
+  duration_ms: 0.939342
+  type: 'test'
+  ...
+# Subtest: hero signatures, special motifs, oaths and weather map to the required filenames
+ok 106 - hero signatures, special motifs, oaths and weather map to the required filenames
+  ---
+  duration_ms: 0.292425
+  type: 'test'
+  ...
+# Subtest: every hero (and the recruit) carries a signature action
+ok 107 - every hero (and the recruit) carries a signature action
+  ---
+  duration_ms: 1.055493
+  type: 'test'
+  ...
+# Subtest: signature actions resolve: counter, execute, charged, cleanse, vanish
+ok 108 - signature actions resolve: counter, execute, charged, cleanse, vanish
+  ---
+  duration_ms: 9.874491
+  type: 'test'
+  ...
+# Subtest: the Sovereign and Zhao Min gather twice as fast below half health, as the pass tips promise
+ok 109 - the Sovereign and Zhao Min gather twice as fast below half health, as the pass tips promise
+  ---
+  duration_ms: 1.798424
+  type: 'test'
+  ...
+# Subtest: a sneaking Hidden Blade reads the night's tighter master aggro
+ok 110 - a sneaking Hidden Blade reads the night's tighter master aggro
+  ---
+  duration_ms: 1.80518
+  type: 'test'
+  ...
+# Subtest: rivals gather focus and unleash telegraphed specials; techniques break them
+ok 111 - rivals gather focus and unleash telegraphed specials; techniques break them
+  ---
+  duration_ms: 0.924988
+  type: 'test'
+  ...
+# Subtest: oath pairs double assist damage and grant Flow
+ok 112 - oath pairs double assist damage and grant Flow
+  ---
+  duration_ms: 0.782032
+  type: 'test'
+  ...
+# Subtest: weather is run-seeded and bends the pass
+ok 113 - weather is run-seeded and bends the pass
+  ---
+  duration_ms: 0.151698
+  type: 'test'
+  ...
+# Subtest: composure accrues from real-time wounds and rattles the hero
+ok 114 - composure accrues from real-time wounds and rattles the hero
+  ---
+  duration_ms: 1.089122
+  type: 'test'
+  ...
+# Subtest: the merchant trades run renown for run goods
+ok 115 - the merchant trades run renown for run goods
+  ---
+  duration_ms: 12.871678
+  type: 'test'
+  ...
+# Subtest: judgement: sparing an elite gains the people's favor and can recruit the adder
+ok 116 - judgement: sparing an elite gains the people's favor and can recruit the adder
+  ---
+  duration_ms: 10.0526
+  type: 'test'
+  ...
+# Subtest: the endless wander escalates stages and records the best run
+ok 117 - the endless wander escalates stages and records the best run
+  ---
+  duration_ms: 0.952636
+  type: 'test'
+  ...
+# Subtest: the codex records rivals, heroes and curios as they are met
+ok 118 - the codex records rivals, heroes and curios as they are met
+  ---
+  duration_ms: 0.462566
+  type: 'test'
+  ...
+# Subtest: issue \#168: after winning the first duel in Campaign, the win card and pass signpost point clearly to the next place without unlocking Act II
+ok 119 - issue \#168: after winning the first duel in Campaign, the win card and pass signpost point clearly to the next place without unlocking Act II
+  ---
+  duration_ms: 85.985671
+  type: 'test'
+  ...
+# Subtest: issue \#168: entering the second duel automatically clears the first-win pass signpost
+ok 120 - issue \#168: entering the second duel automatically clears the first-win pass signpost
+  ---
+  duration_ms: 8.693382
+  type: 'test'
+  ...
+# Subtest: issue \#168: first-duel win predicts discipline choice and Tea House accurately when those are the immediate next screen
+ok 121 - issue \#168: first-duel win predicts discipline choice and Tea House accurately when those are the immediate next screen
+  ---
+  duration_ms: 17.102586
+  type: 'test'
+  ...
+# Subtest: issue \#168: first-duel loss keeps next-place guidance hidden and Quick Play stays honest about Tea House
+ok 122 - issue \#168: first-duel loss keeps next-place guidance hidden and Quick Play stays honest about Tea House
+  ---
+  duration_ms: 14.172038
+  type: 'test'
+  ...
+# Subtest: a first-duel win states the finishing blow in one sentence, then returns to the pass
+ok 123 - a first-duel win states the finishing blow in one sentence, then returns to the pass
+  ---
+  duration_ms: 65.369291
+  type: 'test'
+  ...
+# Subtest: a first-duel loss states the killing reply in one sentence, before the defeat screen
+ok 124 - a first-duel loss states the killing reply in one sentence, before the defeat screen
+  ---
+  duration_ms: 5.486697
+  type: 'test'
+  ...
+# Subtest: a lingering wound is the reason when it, not the strike, ends the first duel
+ok 125 - a lingering wound is the reason when it, not the strike, ends the first duel
+  ---
+  duration_ms: 1.036688
+  type: 'test'
+  ...
+# Subtest: issue \#166: first-duel loss in Campaign offers an obvious retry that restarts that duel without unlocking a new act
+ok 126 - issue \#166: first-duel loss in Campaign offers an obvious retry that restarts that duel without unlocking a new act
+  ---
+  duration_ms: 84.629728
+  type: 'test'
+  ...
+# Subtest: issue \#166: continuing to the defeat screen after a first-duel loss also highlights Retry this duel and preserves Quick Play party
+ok 127 - issue \#166: continuing to the defeat screen after a first-duel loss also highlights Retry this duel and preserves Quick Play party
+  ---
+  duration_ms: 5.245676
+  type: 'test'
+  ...
+# Subtest: issue \#166: first-duel win hides retry and later-encounter loss does not show first-duel retry
+ok 128 - issue \#166: first-duel win hides retry and later-encounter loss does not show first-duel retry
+  ---
+  duration_ms: 5.050597
+  type: 'test'
+  ...
+# Subtest: the first-duel readout is the existing telegraph, placed on the choice
+ok 129 - the first-duel readout is the existing telegraph, placed on the choice
+  ---
+  duration_ms: 0.901113
+  type: 'test'
+  ...
+# Subtest: a fresh first duel shows the engine move and exact damage before a choice
+ok 130 - a fresh first duel shows the engine move and exact damage before a choice
+  ---
+  duration_ms: 57.625333
+  type: 'test'
+  ...
+# Subtest: guard still resolves from the telegraphed damage, and reduced motion matches
+ok 131 - guard still resolves from the telegraphed damage, and reduced motion matches
+  ---
+  duration_ms: 4.357429
+  type: 'test'
+  ...
+# Subtest: later duels keep the same readout without the opening emphasis
+ok 132 - later duels keep the same readout without the opening emphasis
+  ---
+  duration_ms: 1.739235
+  type: 'test'
+  ...
+# Subtest: a fresh profile teaches movement on the pass and the four actions in a duel
+ok 133 - a fresh profile teaches movement on the pass and the four actions in a duel
+  ---
+  duration_ms: 1.871339
+  type: 'test'
+  ...
+# Subtest: older played saves stay quiet; a settings-only save still gets the tutor
+ok 134 - older played saves stay quiet; a settings-only save still gets the tutor
+  ---
+  duration_ms: 1.14262
+  type: 'test'
+  ...
+# Subtest: an explicit skip or seen flag survives a later checkpoint
+ok 135 - an explicit skip or seen flag survives a later checkpoint
+  ---
+  duration_ms: 0.218666
+  type: 'test'
+  ...
+# Subtest: skip during the first pass hides the duel lesson after reload
+ok 136 - skip during the first pass hides the duel lesson after reload
+  ---
+  duration_ms: 3.425524
+  type: 'test'
+  ...
+# Subtest: campaign dialogue stays free of the tutor, then the pass lesson appears
+ok 137 - campaign dialogue stays free of the tutor, then the pass lesson appears
+  ---
+  duration_ms: 4.529622
+  type: 'test'
+  ...
+# Subtest: movement acknowledgement leaves the four duel actions to teach, and Guard still resolves
+ok 138 - movement acknowledgement leaves the four duel actions to teach, and Guard still resolves
+  ---
+  duration_ms: 2.22917
+  type: 'test'
+  ...
+# Subtest: tutor copy is Japanese by default, English on toggle, and the trailer stays a separate link
+ok 139 - tutor copy is Japanese by default, English on toggle, and the trailer stays a separate link
+  ---
+  duration_ms: 0.863684
+  type: 'test'
+  ...
+# Subtest: skip and seen flags persist through the save store
+ok 140 - skip and seen flags persist through the save store
+  ---
+  duration_ms: 0.272162
+  type: 'test'
+  ...
+# Subtest: issue \#171: followerCatalogModel exposes catalog identities only with zero invented duel HP or assist fields
+ok 141 - issue \#171: followerCatalogModel exposes catalog identities only with zero invented duel HP or assist fields
+  ---
+  duration_ms: 10.721031
+  type: 'test'
+  ...
+# Subtest: issue \#171: return-visit Menu button opens readable follower catalog for saved party and empty Campaign
+ok 142 - issue \#171: return-visit Menu button opens readable follower catalog for saved party and empty Campaign
+  ---
+  duration_ms: 55.859705
+  type: 'test'
+  ...
+# Subtest: issue \#171: follower catalog is readable between encounters in Quick Play without adding Assist or duel HP
+ok 143 - issue \#171: follower catalog is readable between encounters in Quick Play without adding Assist or duel HP
+  ---
+  duration_ms: 5.61473
+  type: 'test'
+  ...
+# Subtest: issue \#171: Campaign between encounters, mid-duel pause exclusion, and no Assist duel verbs
+ok 144 - issue \#171: Campaign between encounters, mid-duel pause exclusion, and no Assist duel verbs
+  ---
+  duration_ms: 6.482507
+  type: 'test'
+  ...
+# Subtest: archer contact and explicit challenge never open a card duel; arrows damage in real time
+ok 145 - archer contact and explicit challenge never open a card duel; arrows damage in real time
+  ---
+  duration_ms: 19.587726
+  type: 'test'
+  ...
+# Subtest: arrows use swept collision, dodge prevents damage, pause freezes projectiles, death exits exploration
+ok 146 - arrows use swept collision, dodge prevents damage, pause freezes projectiles, death exits exploration
+  ---
+  duration_ms: 2.348765
+  type: 'test'
+  ...
+# Subtest: last archer kill advances encounter once, with no orphan arrows or duplicate rewards
+ok 147 - last archer kill advances encounter once, with no orphan arrows or duplicate rewards
+  ---
+  duration_ms: 1.559529
+  type: 'test'
+  ...
+# Subtest: all actors and patrol targets remain on courtyard, including diagonal corners and dodges
+ok 148 - all actors and patrol targets remain on courtyard, including diagonal corners and dodges
+  ---
+  duration_ms: 14.491356
+  type: 'test'
+  ...
+# Subtest: cinematic preview matches actual damage and never consumes a turn
+ok 149 - cinematic preview matches actual damage and never consumes a turn
+  ---
+  duration_ms: 16.358271
+  type: 'test'
+  ...
+# Subtest: cinematic cancellation invalidates queued callbacks; finishing frame commits exactly once
+ok 150 - cinematic cancellation invalidates queued callbacks; finishing frame commits exactly once
+  ---
+  duration_ms: 0.386081
+  type: 'test'
+  ...
+# Subtest: default browser-compatible timer scheduler completes a reduced-motion turn
+ok 151 - default browser-compatible timer scheduler completes a reduced-motion turn
+  ---
+  duration_ms: 220.514591
+  type: 'test'
+  ...
+# Subtest: film cuts run in time order; a technique charges up before it strikes, a plain strike does not
+ok 152 - film cuts run in time order; a technique charges up before it strikes, a plain strike does not
+  ---
+  duration_ms: 0.35285
+  type: 'test'
+  ...
+# Subtest: duel intro opens with a gong and names both fighters, then leaves the table
+ok 153 - duel intro opens with a gong and names both fighters, then leaves the table
+  ---
+  duration_ms: 1.925628
+  type: 'test'
+  ...
+# Subtest: reduced motion skips the duel intro entirely
+ok 154 - reduced motion skips the duel intro entirely
+  ---
+  duration_ms: 0.420171
+  type: 'test'
+  ...
+# Subtest: Zhao Min uses her approved transparent ready sprite in opening and non-attack film beats
+ok 155 - Zhao Min uses her approved transparent ready sprite in opening and non-attack film beats
+  ---
+  duration_ms: 2.179735
+  type: 'test'
+  ...
+# Subtest: the supplied pose sets drive hero strikes and story-rival counters through the real film timeline
+ok 156 - the supplied pose sets drive hero strikes and story-rival counters through the real film timeline
+  ---
+  duration_ms: 7.159403
+  type: 'test'
+  ...
+# Subtest: acting during the intro cuts to the technique film; intro beats never fire and the turn commits once
+ok 157 - acting during the intro cuts to the technique film; intro beats never fire and the turn commits once
+  ---
+  duration_ms: 0.43348
+  type: 'test'
+  ...
+# Subtest: new duel film captions have Japanese translations
+ok 158 - new duel film captions have Japanese translations
+  ---
+  duration_ms: 0.196123
+  type: 'test'
+  ...
+# Subtest: strike without a sheet or attack animation keeps the idle sprite throughout
+ok 159 - strike without a sheet or attack animation keeps the idle sprite throughout
+  ---
+  duration_ms: 0.425658
+  type: 'test'
+  ...
+# Subtest: attack and technique sample every attack frame once, then restore the still before impact
+ok 160 - attack and technique sample every attack frame once, then restore the still before impact
+  ---
+  duration_ms: 1.016873
+  type: 'test'
+  ...
+# Subtest: long attacks clear at impact; cancelling invalidates frame ticks and cleans the next intro
+ok 161 - long attacks clear at impact; cancelling invalidates frame ticks and cleans the next intro
+  ---
+  duration_ms: 0.380115
+  type: 'test'
+  ...
+# Subtest: guard, tea, reduced motion and intro keep still sprites with a sheet available
+ok 162 - guard, tea, reduced motion and intro keep still sprites with a sheet available
+  ---
+  duration_ms: 0.514006
+  type: 'test'
+  ...
+# Subtest: an incoming counter plays the rival strike beats in order and the end beat waits for the hit
+ok 163 - an incoming counter plays the rival strike beats in order and the end beat waits for the hit
+  ---
+  duration_ms: 1.74043
+  type: 'test'
+  ...
+# Subtest: no incoming or reduced motion keeps the legacy reply beat without rival strike beats
+ok 164 - no incoming or reduced motion keeps the legacy reply beat without rival strike beats
+  ---
+  duration_ms: 0.450317
+  type: 'test'
+  ...
+# Subtest: signature uses the special cut and shows sig art on focus, then clears by impact
+ok 165 - signature uses the special cut and shows sig art on focus, then clears by impact
+  ---
+  duration_ms: 0.458054
+  type: 'test'
+  ...
+# Subtest: counter-special shows special telegraph art on reply/counter then clears
+ok 166 - counter-special shows special telegraph art on reply/counter then clears
+  ---
+  duration_ms: 0.383878
+  type: 'test'
+  ...
+# Subtest: assist flash shows oath emblem and follower sprite, then completes
+ok 167 - assist flash shows oath emblem and follower sprite, then completes
+  ---
+  duration_ms: 0.525717
+  type: 'test'
+  ...
+# Subtest: assist flash reduced motion skips straight to complete
+ok 168 - assist flash reduced motion skips straight to complete
+  ---
+  duration_ms: 0.14237
+  type: 'test'
+  ...
+# Subtest: normal and special films use different body poses and hold the contact pose through impact
+ok 169 - normal and special films use different body poses and hold the contact pose through impact
+  ---
+  duration_ms: 0.579262
+  type: 'test'
+  ...
+# Subtest: named rival normal and special replies switch their own poses and cancellation restores both sprites
+ok 170 - named rival normal and special replies switch their own poses and cancellation restores both sprites
+  ---
+  duration_ms: 0.46368
+  type: 'test'
+  ...
+# Subtest: pose atlases do not animate guard, tea, reduced motion or defeated rivals
+ok 171 - pose atlases do not animate guard, tea, reduced motion or defeated rivals
+  ---
+  duration_ms: 0.399654
+  type: 'test'
+  ...
+# Subtest: assist poses belong to the follower and clear back to the follower sprite on completion
+ok 172 - assist poses belong to the follower and clear back to the follower sprite on completion
+  ---
+  duration_ms: 0.224895
+  type: 'test'
+  ...
+# Subtest: rival special charges, switches identity and poses, then commits once after its impact hold
+ok 173 - rival special charges, switches identity and poses, then commits once after its impact hold
+  ---
+  duration_ms: 1.245679
+  type: 'test'
+  ...
+# Subtest: a non-lethal counter reply does not take the defeated rival fade
+ok 174 - a non-lethal counter reply does not take the defeated rival fade
+  ---
+  duration_ms: 0.422495
+  type: 'test'
+  ...
+# Subtest: cancel during the rival special focus prevents stale attack, impact and completion callbacks
+ok 175 - cancel during the rival special focus prevents stale attack, impact and completion callbacks
+  ---
+  duration_ms: 0.267423
+  type: 'test'
+  ...
+# Subtest: a special with no incoming damage and reduced motion never charges or displays special art
+ok 176 - a special with no incoming damage and reduced motion never charges or displays special art
+  ---
+  duration_ms: 0.290425
+  type: 'test'
+  ...
+# Subtest: rival motion uses its own identity and bosses retain their costume-specific sprite fallback
+ok 177 - rival motion uses its own identity and bosses retain their costume-specific sprite fallback
+  ---
+  duration_ms: 0.556334
+  type: 'test'
+  ...
+# Subtest: 100% Japanese coverage across every item, skill, meridian, enemy, and content registry
+ok 178 - 100% Japanese coverage across every item, skill, meridian, enemy, and content registry
+  ---
+  duration_ms: 3.38869
+  type: 'test'
+  ...
+# Subtest: dynamic card-combat logs, item procs, enemy specials, and status chips translate cleanly in ja
+ok 179 - dynamic card-combat logs, item procs, enemy specials, and status chips translate cleanly in ja
+  ---
+  duration_ms: 48.524915
+  type: 'test'
+  ...
+# Subtest: rendered Japanese surfaces (Card Mode curio chips, Shop, Codex, Tea House Meridians) leak zero English
+ok 180 - rendered Japanese surfaces (Card Mode curio chips, Shop, Codex, Tea House Meridians) leak zero English
+  ---
+  duration_ms: 46.043284
+  type: 'test'
+  ...
+# Subtest: issue \#170: plain recap of the last completed duel is available between encounters and after a return session, distinct from Codex
+ok 181 - issue \#170: plain recap of the last completed duel is available between encounters and after a return session, distinct from Codex
+  ---
+  duration_ms: 73.749679
+  type: 'test'
+  ...
+# Subtest: issue \#170: a later-duel loss updates the persisted recap cleanly without touching first-duel d.result
+ok 182 - issue \#170: a later-duel loss updates the persisted recap cleanly without touching first-duel d.result
+  ---
+  duration_ms: 5.920222
+  type: 'test'
+  ...
+# Subtest: issue \#170: sanitizeProfile handles legacy saves and rejects corrupt lastDuelRecap payloads
+ok 183 - issue \#170: sanitizeProfile handles legacy saves and rejects corrupt lastDuelRecap payloads
+  ---
+  duration_ms: 0.287102
+  type: 'test'
+  ...
+# Subtest: Japanese defaults on fresh and older saves; a language choice persists without losing progress
+ok 184 - Japanese defaults on fresh and older saves; a language choice persists without losing progress
+  ---
+  duration_ms: 2.483773
+  type: 'test'
+  ...
+# Subtest: bonus heroes cannot enter the campaign even through a forged unlock list
+ok 185 - bonus heroes cannot enter the campaign even through a forged unlock list
+  ---
+  duration_ms: 6.231982
+  type: 'test'
+  ...
+# Subtest: every hero has a roughly 30-word biography and translated display content
+ok 186 - every hero has a roughly 30-word biography and translated display content
+  ---
+  duration_ms: 0.819629
+  type: 'test'
+  ...
+# Subtest: combat messages translate names and values while retaining English logs for switching
+ok 187 - combat messages translate names and values while retaining English logs for switching
+  ---
+  duration_ms: 37.418534
+  type: 'test'
+  ...
+# Subtest: WU-PARTY-09I assist strings translate
+ok 188 - WU-PARTY-09I assist strings translate
+  ---
+  duration_ms: 1.304256
+  type: 'test'
+  ...
+# Subtest: the open pass supersedes the branching map: nodes are inert, the front moves east
+ok 189 - the open pass supersedes the branching map: nodes are inert, the front moves east
+  ---
+  duration_ms: 11.986795
+  type: 'test'
+  ...
+# Subtest: elite area victory drafts three curios; the pick is carried and applied in duels
+ok 190 - elite area victory drafts three curios; the pick is carried and applied in duels
+  ---
+  duration_ms: 9.271936
+  type: 'test'
+  ...
+# Subtest: a cleared pass grants a roadside breather to the wounded hero
+ok 191 - a cleared pass grants a roadside breather to the wounded hero
+  ---
+  duration_ms: 1.729533
+  type: 'test'
+  ...
+# Subtest: roadside content of the old branching map is gone with its nodes
+ok 192 - roadside content of the old branching map is gone with its nodes
+  ---
+  duration_ms: 1.878345
+  type: 'test'
+  ...
+# Subtest: curio effects: twin irons cadence, feather cost, sash protect, tally renown
+ok 193 - curio effects: twin irons cadence, feather cost, sash protect, tally renown
+  ---
+  duration_ms: 2.101064
+  type: 'test'
+  ...
+# Subtest: checkpoint at the elite offers recovers as the pending discipline
+ok 194 - checkpoint at the elite offers recovers as the pending discipline
+  ---
+  duration_ms: 10.269722
+  type: 'test'
+  ...
+# Subtest: quick play stays linear: no map, no curios, five encounters
+ok 195 - quick play stays linear: no map, no curios, five encounters
+  ---
+  duration_ms: 5.438504
+  type: 'test'
+  ...
+# Subtest: maze walls render whole props at tile scale, with biome lighting and stable world anchors
+ok 196 - maze walls render whole props at tile scale, with biome lighting and stable world anchors
+  ---
+  duration_ms: 2.534576
+  type: 'test'
+  ...
+# Subtest: stone acts use reviewed granite details, and night bamboo lighting differs from daylight
+ok 197 - stone acts use reviewed granite details, and night bamboo lighting differs from daylight
+  ---
+  duration_ms: 0.769614
+  type: 'test'
+  ...
+# Subtest: terrain edges mark the boundary with open ground across camera positions
+ok 198 - terrain edges mark the boundary with open ground across camera positions
+  ---
+  duration_ms: 1.191155
+  type: 'test'
+  ...
+# Subtest: the maze is seeded, connected and covers the taller world in every direction
+ok 199 - the maze is seeded, connected and covers the taller world in every direction
+  ---
+  duration_ms: 8.092499
+  type: 'test'
+  ...
+# Subtest: every camp anchors on open floor, deepening toward the boss room
+ok 200 - every camp anchors on open floor, deepening toward the boss room
+  ---
+  duration_ms: 1.580923
+  type: 'test'
+  ...
+# Subtest: the open field triples its ranks and no rival deploys inside a hedge
+ok 201 - the open field triples its ranks and no rival deploys inside a hedge
+  ---
+  duration_ms: 18.542302
+  type: 'test'
+  ...
+# Subtest: maze walls stop the hero: movement slides along the hedges
+ok 202 - maze walls stop the hero: movement slides along the hedges
+  ---
+  duration_ms: 21.429308
+  type: 'test'
+  ...
+# Subtest: wayside shrines restore energy once each
+ok 203 - wayside shrines restore energy once each
+  ---
+  duration_ms: 11.870932
+  type: 'test'
+  ...
+# Subtest: checkpoints rebuild the same labyrinth for the same run
+ok 204 - checkpoints rebuild the same labyrinth for the same run
+  ---
+  duration_ms: 3.823005
+  type: 'test'
+  ...
+# Subtest: quick play and wander stay on the classic stone passes
+ok 205 - quick play and wander stay on the classic stone passes
+  ---
+  duration_ms: 1.156942
+  type: 'test'
+  ...
+# Subtest: legacy flat ranks migrate onto their vessel points
+ok 206 - legacy flat ranks migrate onto their vessel points
+  ---
+  duration_ms: 9.062387
+  type: 'test'
+  ...
+# Subtest: crossing cavities gate on vessels and apply their perks
+ok 207 - crossing cavities gate on vessels and apply their perks
+  ---
+  duration_ms: 0.364345
+  type: 'test'
+  ...
+# Subtest: Dragon's Cavity gives a second tea pot every encounter
+ok 208 - Dragon's Cavity gives a second tea pot every encounter
+  ---
+  duration_ms: 3.733
+  type: 'test'
+  ...
+# Subtest: Phoenix Eye widens curio drafts to four choices
+ok 209 - Phoenix Eye widens curio drafts to four choices
+  ---
+  duration_ms: 8.905817
+  type: 'test'
+  ...
+# Subtest: every meridian node has resolvable requirements and unique ids
+ok 210 - every meridian node has resolvable requirements and unique ids
+  ---
+  duration_ms: 0.275281
+  type: 'test'
+  ...
+# Subtest: sneaking halves movement speed and shrinks archer aggro
+ok 211 - sneaking halves movement speed and shrinks archer aggro
+  ---
+  duration_ms: 5.456571
+  type: 'test'
+  ...
+# Subtest: the Hidden Blade sneaks closer than the others
+ok 212 - the Hidden Blade sneaks closer than the others
+  ---
+  duration_ms: 0.556521
+  type: 'test'
+  ...
+# Subtest: first blood on the pass opens the duel with the rival reeling
+ok 213 - first blood on the pass opens the duel with the rival reeling
+  ---
+  duration_ms: 0.756842
+  type: 'test'
+  ...
+# Subtest: sneaking into a rival ambushes the duel even without first blood
+ok 214 - sneaking into a rival ambushes the duel even without first blood
+  ---
+  duration_ms: 0.773149
+  type: 'test'
+  ...
+# Subtest: mobile tier helpers: ACTION_TIERS order, edge-clamped swipe stepping, and state summary
+ok 215 - mobile tier helpers: ACTION_TIERS order, edge-clamped swipe stepping, and state summary
+  ---
+  duration_ms: 1.258638
+  type: 'test'
+  ...
+# Subtest: DuelView mobile tiered deck: tab click, horizontal swipe, ready/recommended badges, and intent expand
+ok 216 - DuelView mobile tiered deck: tab click, horizontal swipe, ready/recommended badges, and intent expand
+  ---
+  duration_ms: 57.22099
+  type: 'test'
+  ...
+# Subtest: mobile tier tab labels are localized cleanly in Japanese and wired in HTML/CSS
+ok 217 - mobile tier tab labels are localized cleanly in Japanese and wired in HTML/CSS
+  ---
+  duration_ms: 0.475686
+  type: 'test'
+  ...
+# Subtest: all 24 adaptive modes (select/upgrade + 5 roam + 5 act battle + 7 key enemies + 5 bosses) have unique 32-bar arrangements
+ok 218 - all 24 adaptive modes (select/upgrade + 5 roam + 5 act battle + 7 key enemies + 5 bosses) have unique 32-bar arrangements
+  ---
+  duration_ms: 20.419367
+  type: 'test'
+  ...
+# Subtest: music events have bounded levels, serene acoustic menu/upgrade, and Act IV/V routing
+ok 219 - music events have bounded levels, serene acoustic menu/upgrade, and Act IV/V routing
+  ---
+  duration_ms: 17.25396
+  type: 'test'
+  ...
+# Subtest: campaign deploys every rival of the act on one open map; Quick Play stays linear
+ok 220 - campaign deploys every rival of the act on one open map; Quick Play stays linear
+  ---
+  duration_ms: 10.310431
+  type: 'test'
+  ...
+# Subtest: a fallen legend routs the camp retinue; the partner legend stands and the map never resets
+ok 221 - a fallen legend routs the camp retinue; the partner legend stands and the map never resets
+  ---
+  duration_ms: 6.418039
+  type: 'test'
+  ...
+# Subtest: grunts alone never clear an area; the act is won only by the biggest boss
+ok 222 - grunts alone never clear an area; the act is won only by the biggest boss
+  ---
+  duration_ms: 5.50846
+  type: 'test'
+  ...
+# Subtest: cleared areas persist through a checkpoint save and continue
+ok 223 - cleared areas persist through a checkpoint save and continue
+  ---
+  duration_ms: 4.977935
+  type: 'test'
+  ...
+# Subtest: resolving an elite offer on the live map scene notifies the view (no stuck judgement)
+ok 224 - resolving an elite offer on the live map scene notifies the view (no stuck judgement)
+  ---
+  duration_ms: 2.426059
+  type: 'test'
+  ...
+# Subtest: Act V chains after the citadel, ends the campaign, and validates its boss
+ok 225 - Act V chains after the citadel, ends the campaign, and validates its boss
+  ---
+  duration_ms: 1.020797
+  type: 'test'
+  ...
+# Subtest: all twenty hidden legends stand exactly once across the act
+ok 226 - all twenty hidden legends stand exactly once across the act
+  ---
+  duration_ms: 0.668583
+  type: 'test'
+  ...
+# Subtest: every otherworld rival has a manifest sprite and a telegraphed special
+ok 227 - every otherworld rival has a manifest sprite and a telegraphed special
+  ---
+  duration_ms: 0.286391
+  type: 'test'
+  ...
+# Subtest: scenes four to eight speak in English and Japanese
+ok 228 - scenes four to eight speak in English and Japanese
+  ---
+  duration_ms: 0.466628
+  type: 'test'
+  ...
+# Subtest: Act V is gated behind the citadel and opens on the rift arrival
+ok 229 - Act V is gated behind the citadel and opens on the rift arrival
+  ---
+  duration_ms: 8.347994
+  type: 'test'
+  ...
+# Subtest: the hall reveal and the first round speak once when their areas are engaged
+ok 230 - the hall reveal and the first round speak once when their areas are engaged
+  ---
+  duration_ms: 4.886853
+  type: 'test'
+  ...
+# Subtest: the last keeper bars the bridge with words before blades
+ok 231 - the last keeper bars the bridge with words before blades
+  ---
+  duration_ms: 2.162163
+  type: 'test'
+  ...
+# Subtest: the trio cuts through all twenty and the waystation opens past the bridge
+ok 232 - the trio cuts through all twenty and the waystation opens past the bridge
+  ---
+  duration_ms: 10.580778
+  type: 'test'
+  ...
+# Subtest: legacy score migration preserves records but grants no campaign progress
+ok 233 - legacy score migration preserves records but grants no campaign progress
+  ---
+  duration_ms: 1.761666
+  type: 'test'
+  ...
+# Subtest: corrupt and future saves are not overwritten
+ok 234 - corrupt and future saves are not overwritten
+  ---
+  duration_ms: 0.283374
+  type: 'test'
+  ...
+# Subtest: unavailable storage reports session-only persistence without crashing
+ok 235 - unavailable storage reports session-only persistence without crashing
+  ---
+  duration_ms: 0.442157
+  type: 'test'
+  ...
+# Subtest: settings survive reload, malformed numbers and checkpoint are sanitized
+ok 236 - settings survive reload, malformed numbers and checkpoint are sanitized
+  ---
+  duration_ms: 1.014783
+  type: 'test'
+  ...
+# Subtest: version 1 structured profiles migrate to current schema
+ok 237 - version 1 structured profiles migrate to current schema
+  ---
+  duration_ms: 0.310839
+  type: 'test'
+  ...
+# Subtest: fixed simulation is identical at 30 and 120 render FPS
+ok 238 - fixed simulation is identical at 30 and 120 render FPS
+  ---
+  duration_ms: 15.585589
+  type: 'test'
+  ...
+# Subtest: fixed clock bounds catch-up and safely resets inside scene transitions
+ok 239 - fixed clock bounds catch-up and safely resets inside scene transitions
+  ---
+  duration_ms: 0.15934
+  type: 'test'
+  ...
+# Subtest: state machine rejects impossible scene transitions
+ok 240 - state machine rejects impossible scene transitions
+  ---
+  duration_ms: 0.355087
+  type: 'test'
+  ...
+# Subtest: event subscriptions clean up without stale callbacks
+ok 241 - event subscriptions clean up without stale callbacks
+  ---
+  duration_ms: 0.290651
+  type: 'test'
+  ...
+# Subtest: asset errors reject explicitly and can be retried
+ok 242 - asset errors reject explicitly and can be retried
+  ---
+  duration_ms: 0.720492
+  type: 'test'
+  ...
+# Subtest: music scheduler drops muted/backlogged beats and bounds notes per tick
+ok 243 - music scheduler drops muted/backlogged beats and bounds notes per tick
+  ---
+  duration_ms: 0.19862
+  type: 'test'
+  ...
+# Subtest: audio director maps scenes, persists mixer values and disposes subscriptions
+ok 244 - audio director maps scenes, persists mixer values and disposes subscriptions
+  ---
+  duration_ms: 0.323841
+  type: 'test'
+  ...
+# Subtest: last Quick Play party round-trips and a bad party does not unlock anyone
+ok 245 - last Quick Play party round-trips and a bad party does not unlock anyone
+  ---
+  duration_ms: 5.231941
+  type: 'test'
+  ...
+# Subtest: two tabs cannot silently overwrite a newer campaign save
+ok 246 - two tabs cannot silently overwrite a newer campaign save
+  ---
+  duration_ms: 0.197294
+  type: 'test'
+  ...
+# Subtest: audio director resolves all story-state transitions to procedural audio modes
+ok 247 - audio director resolves all story-state transitions to procedural audio modes
+  ---
+  duration_ms: 0.327383
+  type: 'test'
+  ...
+# Subtest: full campaign story progression drives AudioDirector transitions seamlessly
+ok 248 - full campaign story progression drives AudioDirector transitions seamlessly
+  ---
+  duration_ms: 10.741273
+  type: 'test'
+  ...
+# Subtest: PROPERTY: all 48 character assets (36 heroes + 11 rivals + merchant) satisfy 17–18 isekai anime invariants
+ok 249 - PROPERTY: all 48 character assets (36 heroes + 11 rivals + merchant) satisfy 17–18 isekai anime invariants
+  ---
+  duration_ms: 53.153438
+  type: 'test'
+  ...
+# Subtest: PROPERTY (Issue \#179): Card Mode face-to-face orientation, 1.4s–4.8s Cinema Storyboards, and Q-Mode Chibi Sprint invariants
+ok 250 - PROPERTY (Issue \#179): Card Mode face-to-face orientation, 1.4s–4.8s Cinema Storyboards, and Q-Mode Chibi Sprint invariants
+  ---
+  duration_ms: 19.176346
+  type: 'test'
+  ...
+# Subtest: PROPERTY: keyStudioBackdropRGBA preserves cel-shaded black ink outlines & dark charcoal pants/hair with 100% opacity
+ok 251 - PROPERTY: keyStudioBackdropRGBA preserves cel-shaded black ink outlines & dark charcoal pants/hair with 100% opacity
+  ---
+  duration_ms: 1.135909
+  type: 'test'
+  ...
+# Subtest: PROPERTY: 10 FPS (5 sprites / 0.5s) combat & chibi strip selectors + valley slicer + visually audited 53/53 facing
+ok 252 - PROPERTY: 10 FPS (5 sprites / 0.5s) combat & chibi strip selectors + valley slicer + visually audited 53/53 facing
+  ---
+  duration_ms: 4.631834
+  type: 'test'
+  ...
+# Subtest: PROPERTY: fight-motion-kit cameraEase, micro-frames, cuts & phase vars stay finite for 1,000 random samples
+ok 253 - PROPERTY: fight-motion-kit cameraEase, micro-frames, cuts & phase vars stay finite for 1,000 random samples
+  ---
+  duration_ms: 11.43486
+  type: 'test'
+  ...
+# Subtest: PROPERTY: randomized card-combat fuzzing (320 duels × all 36 heroes × all 12 actions + 3 stances + curios) preserves invariants & preview accuracy
+ok 254 - PROPERTY: randomized card-combat fuzzing (320 duels × all 36 heroes × all 12 actions + 3 stances + curios) preserves invariants & preview accuracy
+  ---
+  duration_ms: 73.684325
+  type: 'test'
+  ...
+# Subtest: PROPERTY: DuelCinematic random-beat cancellation never leaks callbacks, poses, or motion-kit attributes
+ok 255 - PROPERTY: DuelCinematic random-beat cancellation never leaks callbacks, poses, or motion-kit attributes
+  ---
+  duration_ms: 10.848981
+  type: 'test'
+  ...
+# Subtest: PROPERTY: roam physics, blocker resolution & camera stay finite and bounded across 500 random steps
+ok 256 - PROPERTY: roam physics, blocker resolution & camera stay finite and bounded across 500 random steps
+  ---
+  duration_ms: 4.140515
+  type: 'test'
+  ...
+# Subtest: PROPERTY: SaveStore never throws on corrupt, truncated, or fuzzed storage payloads
+ok 257 - PROPERTY: SaveStore never throws on corrupt, truncated, or fuzzed storage payloads
+  ---
+  duration_ms: 0.844221
+  type: 'test'
+  ...
+# Subtest: PROPERTY: expanded special motions (burst/parry/ultimate) and combat stances behave deterministically and respect Flow/focus rules
+ok 258 - PROPERTY: expanded special motions (burst/parry/ultimate) and combat stances behave deterministically and respect Flow/focus rules
+  ---
+  duration_ms: 1.63079
+  type: 'test'
+  ...
+# Subtest: quick play fields the horde: every encounter at twenty times its roster, no escorts
+ok 259 - quick play fields the horde: every encounter at twenty times its roster, no escorts
+  ---
+  duration_ms: 1.934179
+  type: 'test'
+  ...
+# Subtest: horde reinforcements have distinct starting positions clear of blockers
+ok 260 - horde reinforcements have distinct starting positions clear of blockers
+  ---
+  duration_ms: 60.013924
+  type: 'test'
+  ...
+# Subtest: the hidden legends play in quick play; campaign keeps its story gate
+ok 261 - the hidden legends play in quick play; campaign keeps its story gate
+  ---
+  duration_ms: 8.384066
+  type: 'test'
+  ...
+# Subtest: a strike into the bunched horde builds Flow once per action, not once per rival struck
+ok 262 - a strike into the bunched horde builds Flow once per action, not once per rival struck
+  ---
+  duration_ms: 5.576482
+  type: 'test'
+  ...
+# Subtest: the goal is everyone: victory comes only after the last rival of the horde falls
+ok 263 - the goal is everyone: victory comes only after the last rival of the horde falls
+  ---
+  duration_ms: 23.368754
+  type: 'test'
+  ...
+# Subtest: the roam renown HUD keeps step with a duel won under a modal screen
+ok 264 - the roam renown HUD keeps step with a duel won under a modal screen
+  ---
+  duration_ms: 0.981015
+  type: 'test'
+  ...
+# Subtest: the renown HUD also syncs on the map and waystation screens
+ok 265 - the renown HUD also syncs on the map and waystation screens
+  ---
+  duration_ms: 0.14848
+  type: 'test'
+  ...
+# Subtest: without a run the inactive screen updates nothing and throws nothing
+ok 266 - without a run the inactive screen updates nothing and throws nothing
+  ---
+  duration_ms: 0.10462
+  type: 'test'
+  ...
+# Subtest: roaming simulation is identical at 30 and 120 FPS and clamps to the pass
+ok 267 - roaming simulation is identical at 30 and 120 FPS and clamps to the pass
+  ---
+  duration_ms: 23.294653
+  type: 'test'
+  ...
+# Subtest: roam requires a statted encounter and parks the hero away from rivals
+ok 268 - roam requires a statted encounter and parks the hero away from rivals
+  ---
+  duration_ms: 0.841093
+  type: 'test'
+  ...
+# Subtest: walking into a rival begins that duel; winning returns to the pass
+ok 269 - walking into a rival begins that duel; winning returns to the pass
+  ---
+  duration_ms: 3.727588
+  type: 'test'
+  ...
+# Subtest: tea persists across duels within one encounter
+ok 270 - tea persists across duels within one encounter
+  ---
+  duration_ms: 6.700795
+  type: 'test'
+  ...
+# Subtest: clearing every rival on the pass completes the encounter
+ok 271 - clearing every rival on the pass completes the encounter
+  ---
+  duration_ms: 4.278364
+  type: 'test'
+  ...
+# Subtest: pausing from the pass freezes roaming and returns to the pass
+ok 272 - pausing from the pass freezes roaming and returns to the pass
+  ---
+  duration_ms: 0.530947
+  type: 'test'
+  ...
+# Subtest: removeContacted only removes the contacted rival
+ok 273 - removeContacted only removes the contacted rival
+  ---
+  duration_ms: 0.444188
+  type: 'test'
+  ...
+# Subtest: Quick play rejects missing, duplicate, mismatched and unknown party heroes
+ok 274 - Quick play rejects missing, duplicate, mismatched and unknown party heroes
+  ---
+  duration_ms: 0.313313
+  type: 'test'
+  ...
+# Subtest: party sprites trail the lead and never create contact or join a duel
+ok 275 - party sprites trail the lead and never create contact or join a duel
+  ---
+  duration_ms: 1.536398
+  type: 'test'
+  ...
+# Subtest: roam world exceeds one viewport and camera follows the hero
+ok 276 - roam world exceeds one viewport and camera follows the hero
+  ---
+  duration_ms: 0.454693
+  type: 'test'
+  ...
+# Subtest: hero can walk past the old single-screen courtyard edges
+ok 277 - hero can walk past the old single-screen courtyard edges
+  ---
+  duration_ms: 4.341553
+  type: 'test'
+  ...
+# Subtest: followers ease along a lagged trail without teleporting or stacking
+ok 278 - followers ease along a lagged trail without teleporting or stacking
+  ---
+  duration_ms: 4.180068
+  type: 'test'
+  ...
+# Subtest: followers remain on ground while camera would scroll with the lead
+ok 279 - followers remain on ground while camera would scroll with the lead
+  ---
+  duration_ms: 3.61538
+  type: 'test'
+  ...
+# Subtest: follower facing mirrors lead dx, not chase delta
+ok 280 - follower facing mirrors lead dx, not chase delta
+  ---
+  duration_ms: 2.525384
+  type: 'test'
+  ...
+# Subtest: soft camera deadzone holds when lead fidgets inside
+ok 281 - soft camera deadzone holds when lead fidgets inside
+  ---
+  duration_ms: 0.388478
+  type: 'test'
+  ...
+# Subtest: soft camera lerps toward cameraFocus ideal when outside deadzone
+ok 282 - soft camera lerps toward cameraFocus ideal when outside deadzone
+  ---
+  duration_ms: 0.378489
+  type: 'test'
+  ...
+# Subtest: soft camera clamps to WORLD edges like cameraFocus
+ok 283 - soft camera clamps to WORLD edges like cameraFocus
+  ---
+  duration_ms: 0.206628
+  type: 'test'
+  ...
+# Subtest: smoothCamera uses cameraFocus as the chase target
+ok 284 - smoothCamera uses cameraFocus as the chase target
+  ---
+  duration_ms: 0.067922
+  type: 'test'
+  ...
+# Subtest: world AABBs block wall bodies but leave a traversable corridor
+ok 285 - world AABBs block wall bodies but leave a traversable corridor
+  ---
+  duration_ms: 0.34511
+  type: 'test'
+  ...
+# Subtest: lead stops at walls, slides, and dash and wind cannot cross
+ok 286 - lead stops at walls, slides, and dash and wind cannot cross
+  ---
+  duration_ms: 13.100525
+  type: 'test'
+  ...
+# Subtest: lead and cosmetic followers route through the gap past the barrier
+ok 287 - lead and cosmetic followers route through the gap past the barrier
+  ---
+  duration_ms: 5.926251
+  type: 'test'
+  ...
+# Subtest: pushing into a Campaign wall settles the walk cycle while sliding keeps it moving
+ok 288 - pushing into a Campaign wall settles the walk cycle while sliding keeps it moving
+  ---
+  duration_ms: 16.599719
+  type: 'test'
+  ...
+# Subtest: hero stays in the first courtyard while spawn markers cover the maze path
+ok 289 - hero stays in the first courtyard while spawn markers cover the maze path
+  ---
+  duration_ms: 0.540666
+  type: 'test'
+  ...
+# Subtest: field homes use spawn markers in roster order, including past the barrier
+ok 290 - field homes use spawn markers in roster order, including past the barrier
+  ---
+  duration_ms: 1.279314
+  type: 'test'
+  ...
+# Subtest: corridor opens into a roamable second pocket past the barrier
+ok 291 - corridor opens into a roamable second pocket past the barrier
+  ---
+  duration_ms: 0.201274
+  type: 'test'
+  ...
+# Subtest: lead paths through corridor into second zone and cannot clip pocket walls
+ok 292 - lead paths through corridor into second zone and cannot clip pocket walls
+  ---
+  duration_ms: 20.003757
+  type: 'test'
+  ...
+# Subtest: second pocket opens into a roamable third spur with spawn marker
+ok 293 - second pocket opens into a roamable third spur with spawn marker
+  ---
+  duration_ms: 0.254901
+  type: 'test'
+  ...
+# Subtest: lead paths from second zone into third spur and stops at end wall
+ok 294 - lead paths from second zone into third spur and stops at end wall
+  ---
+  duration_ms: 6.268738
+  type: 'test'
+  ...
+# Subtest: roam HUD shows three named HP chips and projectile damage only lowers the lead
+ok 295 - roam HUD shows three named HP chips and projectile damage only lowers the lead
+  ---
+  duration_ms: 33.549759
+  type: 'test'
+  ...
+# Subtest: campaign roam renders a single lead chip after a three-chip Quick play HUD
+ok 296 - campaign roam renders a single lead chip after a three-chip Quick play HUD
+  ---
+  duration_ms: 2.779183
+  type: 'test'
+  ...
+# Subtest: at least one rival spawns past the old 1280×720 screen (camera must scroll)
+ok 297 - at least one rival spawns past the old 1280×720 screen (camera must scroll)
+  ---
+  duration_ms: 0.937626
+  type: 'test'
+  ...
+# Subtest: swap lead allowed between encounters reshuffles party HUD and followers
+ok 298 - swap lead allowed between encounters reshuffles party HUD and followers
+  ---
+  duration_ms: 1.146095
+  type: 'test'
+  ...
+# Subtest: swap lead blocked mid-duel and mid-roam contact
+ok 299 - swap lead blocked mid-duel and mid-roam contact
+  ---
+  duration_ms: 0.468088
+  type: 'test'
+  ...
+# Subtest: swap lead after a duel returns to the pass before next contact
+ok 300 - swap lead after a duel returns to the pass before next contact
+  ---
+  duration_ms: 0.990655
+  type: 'test'
+  ...
+# Subtest: post-duel swap cue highlights follower chips then clears on swap
+ok 301 - post-duel swap cue highlights follower chips then clears on swap
+  ---
+  duration_ms: 1.421004
+  type: 'test'
+  ...
+# Subtest: swap cue dismissed by timeout and blocked mid-duel still holds
+ok 302 - swap cue dismissed by timeout and blocked mid-duel still holds
+  ---
+  duration_ms: 1.283545
+  type: 'test'
+  ...
+# Subtest: WU-FRAME-09: standing sheet leads pin a still cell; walk still cycles while moving
+ok 303 - WU-FRAME-09: standing sheet leads pin a still cell; walk still cycles while moving
+  ---
+  duration_ms: 3.041545
+  type: 'test'
+  ...
+# Subtest: the merged route retains the south spur and reaches the distant Warden without wall clipping
+ok 304 - the merged route retains the south spur and reaches the distant Warden without wall clipping
+  ---
+  duration_ms: 59.452645
+  type: 'test'
+  ...
+# Subtest: all playable acts switch to their own existing ground art at a constant scale while scrolling
+ok 305 - all playable acts switch to their own existing ground art at a constant scale while scrolling
+  ---
+  duration_ms: 50.987853
+  type: 'test'
+  ...
+# Subtest: route map follows the hero and remaining enemies without changing encounter state
+ok 306 - route map follows the hero and remaining enemies without changing encounter state
+  ---
+  duration_ms: 0.405946
+  type: 'test'
+  ...
+# Subtest: Zhao Yun uses supplied walking frames while Hu Sanniang retains the original sprite
+ok 307 - Zhao Yun uses supplied walking frames while Hu Sanniang retains the original sprite
+  ---
+  duration_ms: 0.927208
+  type: 'test'
+  ...
+# Subtest: issue \#169: codex of people met (including pass archers) persists identically across a return session and is reachable from Menu and Pause
+ok 308 - issue \#169: codex of people met (including pass archers) persists identically across a return session and is reachable from Menu and Pause
+  ---
+  duration_ms: 80.65065
+  type: 'test'
+  ...
+# Subtest: issue \#169: tea-house meridian labels, struck points, gated perks, and codex access match across a return visit
+ok 309 - issue \#169: tea-house meridian labels, struck points, gated perks, and codex access match across a return visit
+  ---
+  duration_ms: 17.575763
+  type: 'test'
+  ...
+# Subtest: issue \#169: sanitizeProfile strips bogus codex entries so menu badge and codex headings always agree
+ok 310 - issue \#169: sanitizeProfile strips bogus codex entries so menu badge and codex headings always agree
+  ---
+  duration_ms: 0.230806
+  type: 'test'
+  ...
+# Subtest: loadSheetManifest returns null when sheet row is missing (legacy still)
+ok 311 - loadSheetManifest returns null when sheet row is missing (legacy still)
+  ---
+  duration_ms: 2.483469
+  type: 'test'
+  ...
+# Subtest: wired FRAME-00 sheets resolve from the live manifest
+ok 312 - wired FRAME-00 sheets resolve from the live manifest
+  ---
+  duration_ms: 1.073974
+  type: 'test'
+  ...
+# Subtest: loadSheetManifest finds FRAME-00 sibling row by ${heroId}-sheet
+ok 313 - loadSheetManifest finds FRAME-00 sibling row by ${heroId}-sheet
+  ---
+  duration_ms: 0.245108
+  type: 'test'
+  ...
+# Subtest: loadSheetManifest rejects incomplete sheet rows
+ok 314 - loadSheetManifest rejects incomplete sheet rows
+  ---
+  duration_ms: 0.145725
+  type: 'test'
+  ...
+# Subtest: sampleAnim walks the loop and clamps non-loop attack
+ok 315 - sampleAnim walks the loop and clamps non-loop attack
+  ---
+  duration_ms: 0.438396
+  type: 'test'
+  ...
+# Subtest: sampleAnim no-ops on missing anim / empty frames
+ok 316 - sampleAnim no-ops on missing anim / empty frames
+  ---
+  duration_ms: 0.159149
+  type: 'test'
+  ...
+# Subtest: sheetGrid derives cols×rows from anim frames
+ok 317 - sheetGrid derives cols×rows from anim frames
+  ---
+  duration_ms: 0.269253
+  type: 'test'
+  ...
+# Subtest: applySheetFrame paints background crop; clearSheetFrame restores still
+ok 318 - applySheetFrame paints background crop; clearSheetFrame restores still
+  ---
+  duration_ms: 0.764175
+  type: 'test'
+  ...
+# Subtest: drawFrame canvas helper blits one cell (optional FRAME-02 surface)
+ok 319 - drawFrame canvas helper blits one cell (optional FRAME-02 surface)
+  ---
+  duration_ms: 0.579263
+  type: 'test'
+  ...
+# Subtest: loadSheet skips missing or incomplete rows without loading
+ok 320 - loadSheet skips missing or incomplete rows without loading
+  ---
+  duration_ms: 0.611883
+  type: 'test'
+  ...
+# Subtest: loadSheet loads the PNG by extensionless sibling id
+ok 321 - loadSheet loads the PNG by extensionless sibling id
+  ---
+  duration_ms: 0.334598
+  type: 'test'
+  ...
+# Subtest: loadSheet returns null on rejected, thrown or empty image loads
+ok 322 - loadSheet returns null on rejected, thrown or empty image loads
+  ---
+  duration_ms: 0.373112
+  type: 'test'
+  ...
+# Subtest: drawAnimFrame samples walk time and wraps with a destination
+ok 323 - drawAnimFrame samples walk time and wraps with a destination
+  ---
+  duration_ms: 0.252982
+  type: 'test'
+  ...
+# Subtest: drawAnimFrame samples attack objects and clamps at the final frame
+ok 324 - drawAnimFrame samples attack objects and clamps at the final frame
+  ---
+  duration_ms: 0.129491
+  type: 'test'
+  ...
+# Subtest: drawAnimFrame no-ops on missing animation, image or sheet
+ok 325 - drawAnimFrame no-ops on missing animation, image or sheet
+  ---
+  duration_ms: 0.092902
+  type: 'test'
+  ...
+# Subtest: reviewed walk-only atlas cycles four cells while preserving the original standing sprite
+ok 326 - reviewed walk-only atlas cycles four cells while preserving the original standing sprite
+  ---
+  duration_ms: 31.941053
+  type: 'test'
+  ...
+# Subtest: supplied Zhao Yun walking PNGs cycle whole images and restore the original standing sprite
+ok 327 - supplied Zhao Yun walking PNGs cycle whole images and restore the original standing sprite
+  ---
+  duration_ms: 0.61828
+  type: 'test'
+  ...
+# Subtest: voices rank language first, then match desired character gender cleanly
+ok 328 - voices rank language first, then match desired character gender cleanly
+  ---
+  duration_ms: 2.348028
+  type: 'test'
+  ...
+# Subtest: female characters strictly pick female voices and male characters pick male voices
+ok 329 - female characters strictly pick female voices and male characters pick male voices
+  ---
+  duration_ms: 0.90836
+  type: 'test'
+  ...
+# Subtest: all 36 heroes and duel rivals have explicit acoustic gender profiles with separated vocal tracts
+ok 330 - all 36 heroes and duel rivals have explicit acoustic gender profiles with separated vocal tracts
+  ---
+  duration_ms: 0.425416
+  type: 'test'
+  ...
+# Subtest: single-voice fallback lifts pitch for female characters so they never sound male
+ok 331 - single-voice fallback lifts pitch for female characters so they never sound male
+  ---
+  duration_ms: 0.200078
+  type: 'test'
+  ...
+# Subtest: hashVoice is deterministic and spreads
+ok 332 - hashVoice is deterministic and spreads
+  ---
+  duration_ms: 0.210568
+  type: 'test'
+  ...
+# Subtest: speakers resolve to their portrait card; narrators borrow the hero
+ok 333 - speakers resolve to their portrait card; narrators borrow the hero
+  ---
+  duration_ms: 0.321673
+  type: 'test'
+  ...
+# Subtest: the speaker controller refreshes voices lazily and speaks with gender-matched voice & pitch
+ok 334 - the speaker controller refreshes voices lazily and speaks with gender-matched voice & pitch
+  ---
+  duration_ms: 1.201701
+  type: 'test'
+  ...
+# Subtest: four-act Story keeps its three heroes across milestones, checkpoints and reloads
+ok 335 - four-act Story keeps its three heroes across milestones, checkpoints and reloads
+  ---
+  duration_ms: 71.389729
+  type: 'test'
+  ...
+# Subtest: legacy unlocked heroes never become Story protagonists and records remain intact
+ok 336 - legacy unlocked heroes never become Story protagonists and records remain intact
+  ---
+  duration_ms: 0.603854
+  type: 'test'
+  ...
+# Subtest: Acts II and III use their own illustrated enemies, translated story and long procedural themes
+ok 337 - Acts II and III use their own illustrated enemies, translated story and long procedural themes
+  ---
+  duration_ms: 1.490307
+  type: 'test'
+  ...
+# Subtest: mountain wind stays on the ground and a telegraphed pillar respects dodge invulnerability
+ok 338 - mountain wind stays on the ground and a telegraphed pillar respects dodge invulnerability
+  ---
+  duration_ms: 1.456756
+  type: 'test'
+  ...
+# Subtest: Rending Slash bleeds the hero for two ticks that ignore guard
+ok 339 - Rending Slash bleeds the hero for two ticks that ignore guard
+  ---
+  duration_ms: 6.055712
+  type: 'test'
+  ...
+# Subtest: Envenomed Dart poisons for three ticks and tea clears it
+ok 340 - Envenomed Dart poisons for three ticks and tea clears it
+  ---
+  duration_ms: 0.93667
+  type: 'test'
+  ...
+# Subtest: Qi Siphon drains Flow on top of its damage
+ok 341 - Qi Siphon drains Flow on top of its damage
+  ---
+  duration_ms: 0.676487
+  type: 'test'
+  ...
+# Subtest: Pommel Smash stuns the hero: the next action is lost and the rival hits freely
+ok 342 - Pommel Smash stuns the hero: the next action is lost and the rival hits freely
+  ---
+  duration_ms: 0.795332
+  type: 'test'
+  ...
+# Subtest: Ashen Resolve mends the rival and washes away hero-inflicted statuses
+ok 343 - Ashen Resolve mends the rival and washes away hero-inflicted statuses
+  ---
+  duration_ms: 0.997566
+  type: 'test'
+  ...
+# Subtest: Twin Strike lands two hits; guard blunts each
+ok 344 - Twin Strike lands two hits; guard blunts each
+  ---
+  duration_ms: 1.476103
+  type: 'test'
+  ...
+# Subtest: status ticks can finish a wounded rival
+ok 345 - status ticks can finish a wounded rival
+  ---
+  duration_ms: 1.069662
+  type: 'test'
+  ...
+# Subtest: Venom Vial poisons the rival through techniques
+ok 346 - Venom Vial poisons the rival through techniques
+  ---
+  duration_ms: 0.629534
+  type: 'test'
+  ...
+# Subtest: Rending Fang opens a bleed on every fourth strike
+ok 347 - Rending Fang opens a bleed on every fourth strike
+  ---
+  duration_ms: 0.757717
+  type: 'test'
+  ...
+# Subtest: every hero still clears quick play against the wider rival pool
+ok 348 - every hero still clears quick play against the wider rival pool
+  ---
+  duration_ms: 37.477459
+  type: 'test'
+  ...
+# Subtest: every non-protagonist hero appears as an illustrated named Story rival
+ok 349 - every non-protagonist hero appears as an illustrated named Story rival
+  ---
+  duration_ms: 1.376555
+  type: 'test'
+  ...
+# Subtest: exploration and duel share the Story roster while Quick Play keeps its encounters
+ok 350 - exploration and duel share the Story roster while Quick Play keeps its encounters
+  ---
+  duration_ms: 11.439802
+  type: 'test'
+  ...
+# Subtest: zhao-yun can clear all four Story acts with earned cultivation
+ok 351 - zhao-yun can clear all four Story acts with earned cultivation
+  ---
+  duration_ms: 36.621162
+  type: 'test'
+  ...
+# Subtest: lu-zhishen can clear all four Story acts with earned cultivation
+ok 352 - lu-zhishen can clear all four Story acts with earned cultivation
+  ---
+  duration_ms: 28.049373
+  type: 'test'
+  ...
+# Subtest: hu-sanniang can clear all four Story acts with earned cultivation
+ok 353 - hu-sanniang can clear all four Story acts with earned cultivation
+  ---
+  duration_ms: 35.680112
+  type: 'test'
+  ...
+# Subtest: old unlocks and recruits cannot change Story roles or resume a rival checkpoint
+ok 354 - old unlocks and recruits cannot change Story roles or resume a rival checkpoint
+  ---
+  duration_ms: 1.044386
+  type: 'test'
+  ...
+# Subtest: named legends anchor their areas: tougher than the grunts, special due sooner
+ok 355 - named legends anchor their areas: tougher than the grunts, special due sooner
+  ---
+  duration_ms: 1.258046
+  type: 'test'
+  ...
+# Subtest: hidden novel heroes stay off the selectable roster until the flag flips
+ok 356 - hidden novel heroes stay off the selectable roster until the flag flips
+  ---
+  duration_ms: 3.457165
+  type: 'test'
+  ...
+# Subtest: trailer fills exactly ten seconds and switches scenes at each cut
+ok 357 - trailer fills exactly ten seconds and switches scenes at each cut
+  ---
+  duration_ms: 1.907082
+  type: 'test'
+  ...
+# Subtest: both narration tracks have real PCM audio and fit their non-overlapping cue windows
+ok 358 - both narration tracks have real PCM audio and fit their non-overlapping cue windows
+  ---
+  duration_ms: 2.149003
+  type: 'test'
+  ...
+# Subtest: editorial cuts cover the film and bring a face into view at each narration entrance
+ok 359 - editorial cuts cover the film and bring a face into view at each narration entrance
+  ---
+  duration_ms: 18.439473
+  type: 'test'
+  ...
+# Subtest: contact poses hold at the shared sound cue and replay samples the same motion
+ok 360 - contact poses hold at the shared sound cue and replay samples the same motion
+  ---
+  duration_ms: 0.943041
+  type: 'test'
+  ...
+# Subtest: reduced motion retains every scene and subtitle while disabling all camera/impact effects
+ok 361 - reduced motion retains every scene and subtitle while disabling all camera/impact effects
+  ---
+  duration_ms: 3.218716
+  type: 'test'
+  ...
+# Subtest: hot-house ensemble, 柔倩 grace cast, eye cut-ins, and 5-frame Sakuga strips all exist on disk
+ok 362 - hot-house ensemble, 柔倩 grace cast, eye cut-ins, and 5-frame Sakuga strips all exist on disk
+  ---
+  duration_ms: 27.664491
+  type: 'test'
+  ...
+# Subtest: swapping the hero keeps the background and points at that character's layers
+ok 363 - swapping the hero keeps the background and points at that character's layers
+  ---
+  duration_ms: 1.741311
+  type: 'test'
+  ...
+# Subtest: action beats advance to a new drawing each tick, and impact holds the slash
+ok 364 - action beats advance to a new drawing each tick, and impact holds the slash
+  ---
+  duration_ms: 0.277761
+  type: 'test'
+  ...
+# Subtest: every manifest layer for the default cast is a file on disk
+ok 365 - every manifest layer for the default cast is a file on disk
+  ---
+  duration_ms: 1.187683
+  type: 'test'
+  ...
+# Subtest: approach starts apart and closes onto the courtyard
+ok 366 - approach starts apart and closes onto the courtyard
+  ---
+  duration_ms: 1.294326
+  type: 'test'
+  ...
+# Subtest: fight beats put the weapons in reach and the feet on the ground
+ok 367 - fight beats put the weapons in reach and the feet on the ground
+  ---
+  duration_ms: 83.833424
+  type: 'test'
+  ...
+# Subtest: the reverse and the settle stay engaged without leaving the frame
+ok 368 - the reverse and the settle stay engaged without leaving the frame
+  ---
+  duration_ms: 26.581262
+  type: 'test'
+  ...
+# Subtest: camera windows keep the ground line and the fighters inside the shot
+ok 369 - camera windows keep the ground line and the fighters inside the shot
+  ---
+  duration_ms: 58.198938
+  type: 'test'
+  ...
+# Subtest: foot marks follow the pose pair, so a hero swap stands on the same ground
+ok 370 - foot marks follow the pose pair, so a hero swap stands on the same ground
+  ---
+  duration_ms: 1.73417
+  type: 'test'
+  ...
+# Subtest: fresh menu is unobstructed and Quick play opens the pass, not the duel table
+ok 371 - fresh menu is unobstructed and Quick play opens the pass, not the duel table
+  ---
+  duration_ms: 52.221086
+  type: 'test'
+  ...
+# Subtest: the header codex opens over a paused pass and closes back to it
+ok 372 - the header codex opens over a paused pass and closes back to it
+  ---
+  duration_ms: 27.812047
+  type: 'test'
+  ...
+# Subtest: the tea house shows each gated perk effect before it is unlocked
+ok 373 - the tea house shows each gated perk effect before it is unlocked
+  ---
+  duration_ms: 6.585679
+  type: 'test'
+  ...
+# Subtest: Quick play chapter selector offers every built act
+ok 374 - Quick play chapter selector offers every built act
+  ---
+  duration_ms: 0.350848
+  type: 'test'
+  ...
+# Subtest: Quick play can launch Acts II and III without changing campaign progress
+ok 375 - Quick play can launch Acts II and III without changing campaign progress
+  ---
+  duration_ms: 10.665329
+  type: 'test'
+  ...
+# Subtest: campaign dialogue buttons work against actual HTML IDs and reach the pass and the duel
+ok 376 - campaign dialogue buttons work against actual HTML IDs and reach the pass and the duel
+  ---
+  duration_ms: 6.215948
+  type: 'test'
+  ...
+# Subtest: pause, resume, and return to roster restore visibility and interaction
+ok 377 - pause, resume, and return to roster restore visibility and interaction
+  ---
+  duration_ms: 6.078796
+  type: 'test'
+  ...
+# Subtest: bonus heroes only appear in Quick play and switching back selects a campaign hero
+ok 378 - bonus heroes only appear in Quick play and switching back selects a campaign hero
+  ---
+  duration_ms: 3.408483
+  type: 'test'
+  ...
+# Subtest: language selector updates biographies and current story without advancing it
+ok 379 - language selector updates biographies and current story without advancing it
+  ---
+  duration_ms: 3.949866
+  type: 'test'
+  ...
+# Subtest: Quick play requires exactly three distinct heroes before start
+ok 380 - Quick play requires exactly three distinct heroes before start
+  ---
+  duration_ms: 5.848327
+  type: 'test'
+  ...
+# Subtest: Quick play restart preserves the ordered party
+ok 381 - Quick play restart preserves the ordered party
+  ---
+  duration_ms: 4.985039
+  type: 'test'
+  ...
+# Subtest: last Quick Play party of three persists and preselects on the next Quick Play
+ok 382 - last Quick Play party of three persists and preselects on the next Quick Play
+  ---
+  duration_ms: 8.982016
+  type: 'test'
+  ...
+# Subtest: Quick play shows lead badge and follower 1/2 order chips
+ok 383 - Quick play shows lead badge and follower 1/2 order chips
+  ---
+  duration_ms: 5.062174
+  type: 'test'
+  ...
+# Subtest: campaign Continue copy states the encounter boundary, not a mid-turn snapshot
+ok 384 - campaign Continue copy states the encounter boundary, not a mid-turn snapshot
+  ---
+  duration_ms: 1.632028
+  type: 'test'
+  ...
+# Subtest: a mid-duel quit explains the encounter boundary and the existing save still loads
+ok 385 - a mid-duel quit explains the encounter boundary and the existing save still loads
+  ---
+  duration_ms: 8.451743
+  type: 'test'
+  ...
+# Subtest: Quick play tap-to-set-lead promotes a follower before start
+ok 386 - Quick play tap-to-set-lead promotes a follower before start
+  ---
+  duration_ms: 6.231766
+  type: 'test'
+  ...
+# Subtest: issue \#205: weapon drop source persists across SaveStore reload and sanitizes unknown sources
+ok 387 - issue \#205: weapon drop source persists across SaveStore reload and sanitizes unknown sources
+  ---
+  duration_ms: 1.975399
+  type: 'test'
+  ...
+# Subtest: issue \#205: weapon storage is reachable between encounters and after Continue, showing stored, equipped, type, and drop source
+ok 388 - issue \#205: weapon storage is reachable between encounters and after Continue, showing stored, equipped, type, and drop source
+  ---
+  duration_ms: 69.910339
+  type: 'test'
+  ...
+# Subtest: weapon catalog: all 36 heroes map to a valid weapon type and all 15 weapons have JA translations
+ok 389 - weapon catalog: all 36 heroes map to a valid weapon type and all 15 weapons have JA translations
+  ---
+  duration_ms: 0.93625
+  type: 'test'
+  ...
+# Subtest: Function 1: SaveStore persists weapons, +1..+3 Temper, type-checked equips, and Campaign checkpoints
+ok 390 - Function 1: SaveStore persists weapons, +1..+3 Temper, type-checked equips, and Campaign checkpoints
+  ---
+  duration_ms: 2.124387
+  type: 'test'
+  ...
+# Subtest: Function 2: Weapon equipping enforces weapon-type restrictions, Campaign-only stats, and clean stat swaps
+ok 391 - Function 2: Weapon equipping enforces weapon-type restrictions, Campaign-only stats, and clean stat swaps
+  ---
+  duration_ms: 10.125665
+  type: 'test'
+  ...
+# Subtest: Function 3: Key enemies drop distinct random weapons at exact 10% rate, duplicates grant +1 Temper up to +3
+ok 392 - Function 3: Key enemies drop distinct random weapons at exact 10% rate, duplicates grant +1 Temper up to +3
+  ---
+  duration_ms: 31.309041
+  type: 'test'
+  ...
+# Subtest: End-to-end Campaign duel win against key enemy triggers 10% drop, saves immediately, and live-tempers equipped weapon
+ok 393 - End-to-end Campaign duel win against key enemy triggers 10% drop, saves immediately, and live-tempers equipped weapon
+  ---
+  duration_ms: 12.3122
+  type: 'test'
+  ...
+1..393
+# tests 393
+# suites 0
+# pass 393
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11528.962122

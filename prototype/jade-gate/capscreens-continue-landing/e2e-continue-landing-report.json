@@ -1,0 +1,31 @@
+{
+  "ok": true,
+  "issue": 172,
+  "desktop": {
+    "mode": "upgrade",
+    "duel": null,
+    "kicker": "現在地",
+    "title": "現在地",
+    "rows": [
+      "場所：翠門関",
+      "直前に終えた戦い：先鋒を突破せよ",
+      "次に進める段階：修練を選ぶ"
+    ],
+    "dismiss": "続ける",
+    "afterDismiss": "upgrade",
+    "completedActs": [],
+    "followers": []
+  },
+  "mobile": {
+    "overflowX": false,
+    "dismissVisible": true,
+    "squashedChoices": 0,
+    "mode": "upgrade",
+    "duel": null
+  },
+  "tests": {
+    "command": "npm test",
+    "pass": 393,
+    "fail": 0
+  }
+}
