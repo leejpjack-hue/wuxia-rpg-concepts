@@ -17,6 +17,7 @@ import {
 } from "../content/weapons.js";
 import { weaponSourceEnemyName } from "../domain/weapon-drops.js";
 import { followerCatalogModel } from "../domain/follower-catalog.js";
+import { continueLandingCard } from "../domain/continue-landing.js";
 import { JUDGEMENT, SHOP_STOCK, shopItemById, signatureById } from "../content/expansion.js";
 import { DUEL_ENEMIES } from "../content/duels.js";
 import { signatureArtFor, expansionArtAvailable } from "../content/expansion-art.js";
@@ -201,7 +202,7 @@ export class GameView {
         const languageChanged = this.language !== session.profile.settings.language;
         this.settings();
         this.refreshMenu();
-        if (languageChanged || session.mode === "waystation" || this.armoryOpen || this.codexOpen || this.recapOpen || this.followersOpen) this.render();
+        if (languageChanged || session.mode === "waystation" || this.armoryOpen || this.codexOpen || this.recapOpen || this.followersOpen || session.continueLanding) this.render();
       }),
       session.bus.on("notice", ({ text }) => this.notice(text)),
       session.bus.on("boss:phase", ({ name }) => this.notice(name)),
@@ -744,6 +745,27 @@ export class GameView {
       } else this.render();
     }, { primary: true });
   }
+  /** Short continue landing card: place, last completed encounter, next unlocked step (#172). */
+  renderContinueLanding() {
+    const session = this.session;
+    const card = session.continueLandingCard() || continueLandingCard(session);
+    if (!card) {
+      session.continueLanding = false;
+      this.render();
+      return;
+    }
+    this.modal(
+      "HERE'S WHERE YOU ARE",
+      card.heading,
+      "Continue restores the saved encounter boundary or a story, upgrade, or tea-house scene — not a mid-duel turn or mid-turn snapshot.",
+    );
+    const rows = [card.placeLine, card.lastLine, card.nextLine];
+    for (const label of rows) {
+      const b = this.button(label, () => {}, { disabled: true, parent: "choices" });
+      b.className = "upgrade codex-entry";
+    }
+    this.button(card.dismissLabel, () => session.dismissContinueLanding(), { primary: true });
+  }
   /** Plain-language recap of the last completed duel (distinct from Codex; #170). */
   renderLastDuelRecap() {
     const session = this.session;
@@ -848,6 +870,12 @@ export class GameView {
     this.$("roam").inert = mode !== "exploring";
     this.$("play").inert = mode !== "playing";
     this.$("selection").inert = mode !== "menu";
+    if (session.continueLanding && mode !== "menu") {
+      this.$("roam").inert = true;
+      this.$("play").inert = true;
+      this.renderContinueLanding();
+      return;
+    }
     // Codex, Armory, and Last-duel recap show over menu, pause, or tea house; clear on mode jumps.
     const enteringPauseFromPass = prevMode === "exploring" && mode === "paused";
     if (

@@ -38,6 +38,7 @@ import {
   applyWeaponDrop,
 } from "./weapon-drops.js";
 import { firstDuelWinNextStep } from "./first-win-next.js";
+import { continueLandingCard } from "./continue-landing.js";
 let sequence = 0;
 let defaultContentValidated = false;
 export class GameSession {
@@ -72,6 +73,7 @@ export class GameSession {
     this.roam = null;
     this.dialogue = null;
     this.pausedFrom = null;
+    this.continueLanding = false;
     this.disposers = [
       bus.on("roam:contact", () => this.beginDuel()),
       bus.on("roam:rival-defeated", (event) => {
@@ -192,6 +194,7 @@ export class GameSession {
     else this.prepareEncounter();
   }
   start(heroId, runMode = "campaign", actId = "jade-gate", party = null) {
+    this.continueLanding = false;
     if (!["menu", "defeat", "victory", "waystation"].includes(this.mode))
       throw new Error("Return to the menu before starting a new run.");
     if (!["campaign", "quickplay"].includes(runMode))
@@ -1117,6 +1120,26 @@ export class GameSession {
   firstDuelWinNextStep() {
     return firstDuelWinNextStep(this);
   }
+  /** Short continue landing summary: place, last completed encounter, next unlocked step (#172). */
+  continueLandingCard() {
+    return this.continueLanding ? continueLandingCard(this) : null;
+  }
+  /** Hide the continue landing card so the restored encounter boundary can resume. */
+  dismissContinueLanding() {
+    if (!this.continueLanding) return false;
+    this.continueLanding = false;
+    this.bus.emit("state:changed", {
+      previous: this.mode,
+      current: this.mode,
+      boss: false,
+      dialogueKey: this.dialogue?.key || null,
+      stage: this.mode,
+      runMode: this.g?.runMode || null,
+      actId: this.g?.actId || null,
+      encounterIndex: this.g?.encounterIndex ?? null,
+    });
+    return true;
+  }
   /** Hide the post-first-win signpost once the player acknowledges it. */
   dismissFirstWinGuide() {
     if (!this.g) return false;
@@ -1226,6 +1249,7 @@ export class GameSession {
     if (this.mode === "menu") return;
     if (this.mode === "playing" || this.mode === "exploring") this.pause();
     this.dialogue = null;
+    this.continueLanding = false;
     this.transition("menu");
   }
   continueCheckpoint() {
@@ -1235,6 +1259,7 @@ export class GameSession {
     const hero = HEROES.find((h) => h.id === cp.heroId),
       act = actById(cp.actId);
     if (!hero || !campaignHeroUnlocked(this.profile, hero.id) || !act?.available) return false;
+    this.continueLanding = true;
     this.unlockCodex("heroes", hero.id);
     this.createRun(hero, act, "campaign");
     Object.assign(this.g, {
