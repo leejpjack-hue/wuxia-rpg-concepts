@@ -39,6 +39,7 @@ import {
 } from "./weapon-drops.js";
 import { firstDuelWinNextStep } from "./first-win-next.js";
 import { continueLandingCard } from "./continue-landing.js";
+import { defeatSummaryModel } from "./defeat-summary.js";
 let sequence = 0;
 let defaultContentValidated = false;
 export class GameSession {
@@ -1148,6 +1149,30 @@ export class GameSession {
     this.bus.emit("first-win-guide:changed");
     return true;
   }
+  /** Plain-language defeat reason and encounter-boundary next step (#173). */
+  defeatSummary() {
+    return this.mode === "defeat" ? defeatSummaryModel(this) : null;
+  }
+  /** True when a later Campaign defeat can cleanly retry from the saved encounter boundary (#173). */
+  canRetryEncounterBoundary() {
+    if (this.mode !== "defeat" || this.canRetryFirstDuel()) return false;
+    const g = this.g;
+    if (!g || g.runMode !== "campaign") return false;
+    const cp = this.profile?.checkpoint;
+    if (!cp || cp.heroId !== g.p?.id || cp.actId !== g.actId) return false;
+    const act = actById(cp.actId);
+    if (!act?.available || !campaignActUnlocked(this.profile, cp.actId) || !campaignHeroUnlocked(this.profile, cp.heroId)) {
+      return false;
+    }
+    return cp.stage === "combat" || (typeof cp.stage === "string" && (cp.stage === "arrival" || cp.stage.endsWith("-arrival") || cp.stage.endsWith("-intro")));
+  }
+  /** Restore the saved Campaign encounter boundary after a later-encounter defeat (never mid-turn; #173). */
+  retryEncounterBoundary() {
+    if (!this.canRetryEncounterBoundary()) return false;
+    const restored = this.continueCheckpoint({ showLanding: false });
+    if (restored) this.bus.emit("notice", { text: "Returned to the start of this encounter." });
+    return restored;
+  }
   /** True when the player has just lost the opening duel and can retry it directly. */
   canRetryFirstDuel() {
     const g = this.g;
@@ -1212,7 +1237,7 @@ export class GameSession {
       return;
     }
     if (!won && duel?.result?.pending && duel.result.won === false) duel.result.pending = false;
-    if (!won && duel?.outcome) this.recordLastDuelRecap();
+    if (!won && duel?.outcome?.won === false) this.recordLastDuelRecap();
     this.g.firstWinGuide = false;
     if (won) this.g.score += Math.max(0, Math.round(this.g.p.hp * 3));
     if (this.g.runMode === "wander") {
@@ -1252,14 +1277,20 @@ export class GameSession {
     this.continueLanding = false;
     this.transition("menu");
   }
-  continueCheckpoint() {
-    if (this.mode !== "menu") return false;
+  continueCheckpoint({ showLanding = true } = {}) {
+    if (this.mode !== "menu" && this.mode !== "defeat") return false;
     const cp = this.profile.checkpoint;
     if (!cp) return false;
+    if (
+      this.mode === "defeat" &&
+      !(cp.stage === "combat" || (typeof cp.stage === "string" && (cp.stage === "arrival" || cp.stage.endsWith("-arrival") || cp.stage.endsWith("-intro"))))
+    ) {
+      return false;
+    }
     const hero = HEROES.find((h) => h.id === cp.heroId),
       act = actById(cp.actId);
     if (!hero || !campaignHeroUnlocked(this.profile, hero.id) || !act?.available) return false;
-    this.continueLanding = true;
+    this.continueLanding = !!showLanding;
     this.unlockCodex("heroes", hero.id);
     this.createRun(hero, act, "campaign");
     Object.assign(this.g, {

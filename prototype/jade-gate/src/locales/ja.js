@@ -791,4 +791,11 @@ export const messages = {
   'Continue along {place}': '{place}を進む',
   'The pass': '峠',
   'Continue restores the saved encounter boundary or a story, upgrade, or tea-house scene — not a mid-duel turn or mid-turn snapshot.': '「旅を続ける」は、保存した戦場の境目、または物語・修練・茶屋の場面から再開します。決闘の途中や手番の途中には戻りません。',
+  'You lose: an ambush arrow dropped you on the pass.': '伏兵の矢を受け、峠であなたは敗れた。',
+  'You lose: a falling pillar dropped you on the pass.': '崩れた石柱に打たれ、峠であなたは敗れた。',
+  'You lose: your opponent dropped you.': '相手の攻撃を受け、あなたは敗れた。',
+  'Retry returns to the start of this encounter — no new act is unlocked.': '再挑戦はこの戦場の最初からやり直します。新しい章は解放されません。',
+  'Walk the path again restarts at the start of the pass — no new act is unlocked.': 'もう一度歩むと峠の最初からやり直します。新しい章は解放されません。',
+  'Retry this encounter': 'この戦場から再挑戦',
+  'Returned to the start of this encounter.': 'この戦場の最初へ戻った。',
 };
