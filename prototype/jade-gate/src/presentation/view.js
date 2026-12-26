@@ -18,6 +18,7 @@ import {
 import { weaponSourceEnemyName } from "../domain/weapon-drops.js";
 import { followerCatalogModel } from "../domain/follower-catalog.js";
 import { CONTINUE_CARD_ICONS, continueLandingCard, continueLandingItems } from "../domain/continue-landing.js";
+import { campaignTrackerModel } from "../domain/campaign-tracker.js";
 import { defeatSummaryModel } from "../domain/defeat-summary.js";
 import { JUDGEMENT, SHOP_STOCK, shopItemById, signatureById } from "../content/expansion.js";
 import { DUEL_ENEMIES } from "../content/duels.js";
@@ -116,11 +117,29 @@ export class GameView {
       this.recapOpen = false;
       this.followersOpen = false;
       this.followersPausedFromPass = false;
+      this.trackerOpen = false;
+      this.trackerPausedFromPass = false;
+      this.trackerReturnAfterRecap = false;
       this.codexPausedFromPass = session.mode === "exploring";
       this.codexOpen = true;
       if (this.codexPausedFromPass) session.pause();
       this.render();
     };
+    if (this.$("open-tracker")) {
+      this.$("open-tracker").onclick = () => {
+        this.onGesture();
+        this.codexOpen = false;
+        this.armoryOpen = false;
+        this.recapOpen = false;
+        this.followersOpen = false;
+        this.followersPausedFromPass = false;
+        this.trackerReturnAfterRecap = false;
+        this.trackerPausedFromPass = session.mode === "exploring";
+        this.trackerOpen = true;
+        if (this.trackerPausedFromPass) session.pause();
+        this.render();
+      };
+    }
     if (this.$("open-armory")) {
       this.$("open-armory").onclick = () => {
         this.onGesture();
@@ -128,6 +147,9 @@ export class GameView {
         this.recapOpen = false;
         this.followersOpen = false;
         this.followersPausedFromPass = false;
+        this.trackerOpen = false;
+        this.trackerPausedFromPass = false;
+        this.trackerReturnAfterRecap = false;
         this.armoryPausedFromPass = session.mode === "exploring";
         this.armoryOpen = true;
         if (this.armoryPausedFromPass) session.pause();
@@ -140,6 +162,9 @@ export class GameView {
         this.codexOpen = false;
         this.armoryOpen = false;
         this.recapOpen = false;
+        this.trackerOpen = false;
+        this.trackerPausedFromPass = false;
+        this.trackerReturnAfterRecap = false;
         this.followersPausedFromPass = session.mode === "exploring";
         this.followersOpen = true;
         if (this.followersPausedFromPass) session.pause();
@@ -154,6 +179,9 @@ export class GameView {
         this.armoryOpen = false;
         this.followersOpen = false;
         this.followersPausedFromPass = false;
+        this.trackerOpen = false;
+        this.trackerPausedFromPass = false;
+        this.trackerReturnAfterRecap = false;
         this.recapPausedFromPass = session.mode === "exploring";
         this.recapOpen = true;
         if (this.recapPausedFromPass) session.pause();
@@ -203,7 +231,7 @@ export class GameView {
         const languageChanged = this.language !== session.profile.settings.language;
         this.settings();
         this.refreshMenu();
-        if (languageChanged || session.mode === "waystation" || this.armoryOpen || this.codexOpen || this.recapOpen || this.followersOpen || session.continueLanding) this.render();
+        if (languageChanged || session.mode === "waystation" || this.armoryOpen || this.codexOpen || this.recapOpen || this.followersOpen || this.trackerOpen || session.continueLanding) this.render();
       }),
       session.bus.on("notice", ({ text }) => this.notice(text)),
       session.bus.on("boss:phase", ({ name }) => this.notice(name)),
@@ -332,6 +360,13 @@ export class GameView {
       this.runMode === "campaign"
         ? this.t(`Campaign · ${profile.wallet} Renown · Continue restores the saved encounter boundary or a story, upgrade, or tea-house scene — not a mid-duel turn or mid-turn snapshot.`)
         : `${this.t("Pick 3 → roam bamboo → duel → tap follower chip to swap → next rival")} · ${this.partyIds.length}/3`;
+    if (this.$("open-tracker")) {
+      const tracker = campaignTrackerModel(this.session);
+      this.$("open-tracker").hidden = this.runMode !== "campaign";
+      this.$("open-tracker").textContent = tracker
+        ? `${this.t("Campaign tracker")} ${tracker.clearedCount}/${tracker.totalCount}`
+        : this.t("Campaign tracker");
+    }
     if (this.$("open-armory")) {
       const ownedCount = (profile.weapons || []).length;
       this.$("open-armory").textContent = `${this.t("Armory")} ${ownedCount}/${WEAPONS.length}`;
@@ -388,6 +423,11 @@ export class GameView {
     this.$("modal-title").textContent = this.t(title);
     this.$("modal-copy").textContent = this.t(copy);
     this.$("choices").innerHTML = "";
+    const extra = this.$("modal-extra");
+    if (extra) {
+      extra.innerHTML = "";
+      extra.hidden = true;
+    }
     this.$("modal-actions").innerHTML = "";
     const portrait = this.$("dialogue-portrait");
     if (portrait) portrait.hidden = true;
@@ -784,7 +824,127 @@ export class GameView {
       row.replaceChildren?.(icon, body);
       this.$("choices").appendChild(row);
     }
+    const extra = this.$("modal-extra");
+    const tracker = campaignTrackerModel(session);
+    if (extra && tracker) {
+      const bar = this.document.createElement("div");
+      bar.className = "continue-tracker-bar";
+      const summary = this.document.createElement("div");
+      summary.className = "continue-tracker-summary";
+      const kicker = this.document.createElement("span");
+      kicker.className = "continue-tracker-kicker";
+      kicker.textContent = `${this.t("Campaign tracker")} · ${this.t(`${tracker.clearedCount}/${tracker.totalCount} cleared`)}`;
+      const line = this.document.createElement("span");
+      line.className = "continue-tracker-text";
+      const detail = tracker.nextTitle
+        ? `${this.t(tracker.actName)} · ${this.t(`Next: ${tracker.nextTitle}`)}`
+        : tracker.currentTitle
+          ? `${this.t(tracker.actName)} · ${this.t(`Current: ${tracker.currentTitle}`)}`
+          : `${this.t(tracker.actName)} · ${this.t("Act reclaimed")}`;
+      line.textContent = detail;
+      summary.appendChild?.(kicker);
+      summary.appendChild?.(line);
+      const openBtn = this.document.createElement("button");
+      openBtn.type = "button";
+      openBtn.id = "continue-open-tracker";
+      openBtn.className = "continue-tracker-open";
+      openBtn.textContent = this.t("Open tracker");
+      openBtn.onclick = () => this.perform(() => {
+        this.trackerOpen = true;
+        this.render();
+      });
+      bar.appendChild?.(summary);
+      bar.appendChild?.(openBtn);
+      extra.appendChild?.(bar);
+      extra.hidden = false;
+    }
     this.button(card.dismissLabel, () => session.dismissContinueLanding(), { primary: true });
+  }
+  /** Jade Gate campaign milestone tracker: Cleared, Current, Next/Locked (#218). */
+  renderCampaignTracker() {
+    const session = this.session;
+    const model = campaignTrackerModel(session);
+    if (!model) {
+      this.trackerOpen = false;
+      this.render();
+      return;
+    }
+    const summaryParts = [this.t(`${model.clearedCount}/${model.totalCount} cleared`)];
+    if (model.currentTitle) summaryParts.push(this.t(`Current: ${model.currentTitle}`));
+    if (model.nextTitle) summaryParts.push(this.t(`Next: ${model.nextTitle}`));
+    else if (model.clearedCount === model.totalCount) summaryParts.push(this.t("Act reclaimed"));
+    this.modal("CAMPAIGN TRACKER", model.actName, summaryParts.join(" · "));
+
+    const list = this.document.createElement("ol");
+    list.className = "campaign-tracker-list";
+    for (const node of model.nodes) {
+      const li = this.document.createElement("li");
+      li.className = "tracker-node";
+      if (li.dataset) {
+        li.dataset.trackerId = node.id;
+        li.dataset.trackerStatus = node.status;
+        li.dataset.trackerNext = node.isNext ? "true" : "false";
+      }
+      const main = this.document.createElement("div");
+      main.className = "tracker-node-main";
+      const step = this.document.createElement("span");
+      step.className = "tracker-step";
+      step.textContent = String(node.number).padStart(2, "0");
+      const wrap = this.document.createElement("div");
+      wrap.className = "tracker-title-wrap";
+      const title = this.document.createElement("strong");
+      title.className = "tracker-title";
+      title.textContent = this.t(node.title);
+      wrap.appendChild?.(title);
+      if (node.kind === "elite" || node.kind === "boss") {
+        const kind = this.document.createElement("span");
+        kind.className = "tracker-kind";
+        kind.textContent = this.t(node.kind === "boss" ? "Boss" : "Elite");
+        wrap.appendChild?.(kind);
+      }
+      main.appendChild?.(step);
+      main.appendChild?.(wrap);
+
+      const meta = this.document.createElement("div");
+      meta.className = "tracker-node-meta";
+      const badgeText = node.status === "cleared"
+        ? "Cleared"
+        : node.status === "current"
+          ? "Current"
+          : node.isNext
+            ? "Next"
+            : "Locked";
+      const badge = this.document.createElement("span");
+      badge.className = "tracker-badge";
+      badge.textContent = this.t(badgeText);
+      meta.appendChild?.(badge);
+      if (node.hasRecap) {
+        const recapBtn = this.document.createElement("button");
+        recapBtn.type = "button";
+        recapBtn.className = "tracker-recap-btn";
+        recapBtn.textContent = this.t("View last duel");
+        recapBtn.onclick = () => this.perform(() => {
+          this.trackerReturnAfterRecap = true;
+          this.trackerOpen = false;
+          this.recapOpen = true;
+          this.render();
+        });
+        meta.appendChild?.(recapBtn);
+      }
+      li.appendChild?.(main);
+      li.appendChild?.(meta);
+      list.appendChild?.(li);
+    }
+    this.$("choices").appendChild(list);
+
+    this.button("Close", () => {
+      this.trackerOpen = false;
+      this.trackerReturnAfterRecap = false;
+      if (this.trackerPausedFromPass) {
+        this.trackerPausedFromPass = false;
+        session.resume();
+      } else this.render();
+    }, { primary: true });
   }
   /** Plain-language recap of the last completed duel (distinct from Codex; #170). */
   renderLastDuelRecap() {
@@ -821,7 +981,11 @@ export class GameView {
     }
     this.button("Close", () => {
       this.recapOpen = false;
-      if (this.recapPausedFromPass) {
+      if (this.trackerReturnAfterRecap) {
+        this.trackerReturnAfterRecap = false;
+        this.trackerOpen = true;
+        this.render();
+      } else if (this.recapPausedFromPass) {
         this.recapPausedFromPass = false;
         session.resume();
       } else this.render();
@@ -893,10 +1057,12 @@ export class GameView {
     if (session.continueLanding && mode !== "menu") {
       this.$("roam").inert = true;
       this.$("play").inert = true;
-      this.renderContinueLanding();
+      if (this.recapOpen) this.renderLastDuelRecap();
+      else if (this.trackerOpen) this.renderCampaignTracker();
+      else this.renderContinueLanding();
       return;
     }
-    // Codex, Armory, and Last-duel recap show over menu, pause, or tea house; clear on mode jumps.
+    // Codex, Armory, Tracker, and Last-duel recap show over menu, pause, or tea house; clear on mode jumps.
     const enteringPauseFromPass = prevMode === "exploring" && mode === "paused";
     if (
       (mode !== "menu" && mode !== "paused" && mode !== "waystation") ||
@@ -907,6 +1073,9 @@ export class GameView {
       this.recapOpen = false;
       this.followersOpen = false;
       this.followersPausedFromPass = false;
+      this.trackerOpen = false;
+      this.trackerPausedFromPass = false;
+      this.trackerReturnAfterRecap = false;
     }
     if (mode === "menu") {
       this.refreshMenu();
@@ -914,8 +1083,9 @@ export class GameView {
       else if (this.armoryOpen) this.renderArmory();
       else if (this.followersOpen) this.renderFollowerCatalog();
       else if (this.recapOpen) this.renderLastDuelRecap();
+      else if (this.trackerOpen) this.renderCampaignTracker();
       else this.$("overlay").hidden = true;
-      if (!wasMenu && this.ready && !this.codexOpen && !this.armoryOpen && !this.followersOpen && !this.recapOpen) this.$("start").focus();
+      if (!wasMenu && this.ready && !this.codexOpen && !this.armoryOpen && !this.followersOpen && !this.recapOpen && !this.trackerOpen) this.$("start").focus();
       return;
     }
     this.speech.cancel();
@@ -954,6 +1124,8 @@ export class GameView {
         this.renderFollowerCatalog();
       } else if (this.recapOpen) {
         this.renderLastDuelRecap();
+      } else if (this.trackerOpen) {
+        this.renderCampaignTracker();
       } else {
         const campaign = session.g?.runMode === "campaign";
         const midDuel = session.pausedFrom === "playing";
@@ -969,10 +1141,19 @@ export class GameView {
         );
         this.button("Resume journey", () => session.resume(), { primary: true });
         if (campaign && !midDuel) {
+          this.button("Campaign tracker", () => {
+            this.codexOpen = false;
+            this.armoryOpen = false;
+            this.recapOpen = false;
+            this.followersOpen = false;
+            this.trackerOpen = true;
+            this.render();
+          });
           this.button("Armory", () => {
             this.codexOpen = false;
             this.recapOpen = false;
             this.followersOpen = false;
+            this.trackerOpen = false;
             this.armoryOpen = true;
             this.render();
           });
@@ -1043,6 +1224,11 @@ export class GameView {
         this.$("overlay").querySelector("button:not(:disabled)")?.focus();
         return;
       }
+      if (this.trackerOpen) {
+        this.renderCampaignTracker();
+        this.$("overlay").querySelector("button:not(:disabled)")?.focus();
+        return;
+      }
       this.modal(
         "THE TEA HOUSE · 草庵茶肆",
         "Rest between the storms.",
@@ -1105,9 +1291,17 @@ export class GameView {
           { primary: true, disabled: !next?.available },
         );
       }
+      this.button("Campaign tracker", () => {
+        this.codexOpen = false;
+        this.armoryOpen = false;
+        this.recapOpen = false;
+        this.trackerOpen = true;
+        this.render();
+      });
       this.button("Armory", () => {
         this.codexOpen = false;
         this.recapOpen = false;
+        this.trackerOpen = false;
         this.armoryOpen = true;
         this.render();
       });
