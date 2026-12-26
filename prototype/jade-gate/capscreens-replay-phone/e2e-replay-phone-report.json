@@ -1,0 +1,78 @@
+{
+  "ok": true,
+  "phone": {
+    "stripVisible": true,
+    "reducedAttr": "true",
+    "states": [
+      "still",
+      "still",
+      "still",
+      "still"
+    ],
+    "numbers": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "opacities": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "belowPortraits": true,
+    "aboveActions": true,
+    "actionsBottom": 671,
+    "coreButtons": [
+      {
+        "id": "card-attack",
+        "inViewport": true,
+        "bottom": 612,
+        "unblocked": true
+      },
+      {
+        "id": "card-guard",
+        "inViewport": true,
+        "bottom": 612,
+        "unblocked": true
+      },
+      {
+        "id": "card-technique",
+        "inViewport": true,
+        "bottom": 671,
+        "unblocked": true
+      },
+      {
+        "id": "card-tea",
+        "inViewport": true,
+        "bottom": 671,
+        "unblocked": true
+      }
+    ],
+    "overflowX": false,
+    "leaks": []
+  },
+  "afterActionTap": {
+    "stripHidden": true,
+    "bodyHasOpenClass": false,
+    "turns": 1
+  },
+  "desktopBefore": {
+    "tableHeight": 550,
+    "actionsCols": 4
+  },
+  "desktopAfter": {
+    "tableHeight": 548,
+    "actionsCols": 4,
+    "gridCols": 4,
+    "belowPortraits": true,
+    "aboveActions": true,
+    "overflowX": false
+  },
+  "devtools": {
+    "pageErrors": [],
+    "consoleErrors": [],
+    "httpErrors": []
+  }
+}

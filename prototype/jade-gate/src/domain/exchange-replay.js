@@ -28,6 +28,31 @@ export function deltaSign(value) {
   return "zero";
 }
 
+/**
+ * True when either the in-game reducedMotion setting or OS prefers-reduced-motion
+ * requests still-frame presentation (#224).
+ */
+export function prefersReducedMotion(session, win = typeof window !== "undefined" ? window : null) {
+  if (session?.profile?.settings?.reducedMotion) return true;
+  try {
+    return !!win?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Visual state for each replay strip step:
+ * - Reduced motion: all steps render immediately as "still" frames in order (#224).
+ * - Full motion: "done" | "active" | "upcoming".
+ */
+export function replayStepState(index, stepIndex, reduced) {
+  if (reduced) return "still";
+  if (index < stepIndex) return "done";
+  if (index === stepIndex) return "active";
+  return "upcoming";
+}
+
 function responseLabelFor(exchange) {
   if (exchange.rivalOutcome === "defeated") return "Defeated";
   if (exchange.rivalOutcome === "stunned") return "Stunned";

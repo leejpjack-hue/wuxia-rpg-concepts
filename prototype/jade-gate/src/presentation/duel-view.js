@@ -2,7 +2,13 @@ import { translate } from "../locales/i18n.js";
 import { DuelCinematic } from "./duel-cinematic.js";
 import { HERO_TECHNIQUES } from "../content/duels.js";
 import { ASSIST_DAMAGE } from "../domain/card-combat.js";
-import { buildExchangeReplay, formatSignedDelta, stepNumericBadges } from "../domain/exchange-replay.js";
+import {
+  buildExchangeReplay,
+  formatSignedDelta,
+  prefersReducedMotion,
+  replayStepState,
+  stepNumericBadges,
+} from "../domain/exchange-replay.js";
 import { heroById } from "../content/heroes.js";
 import { weaponById } from "../content/weapons.js";
 import { curioById, techniqueCost } from "../content/curios.js";
@@ -176,7 +182,11 @@ export class DuelView {
     document.addEventListener("keydown", this.keydown);
     this.off = [
       session.bus.on("settings:changed", (settings) => {
-        if (this._replayState?.active && !!settings.reducedMotion !== this._replayState.reduced) {
+        const nextReduced = prefersReducedMotion(
+          this.session,
+          this.document.defaultView || (typeof window !== "undefined" ? window : null)
+        );
+        if (this._replayState?.active && nextReduced !== this._replayState.reduced) {
           this.skipReplay();
         }
         if (this.language !== settings.language) {
@@ -465,6 +475,7 @@ export class DuelView {
     this.document.body?.classList?.toggle?.("duel-mobile-active", mode === "playing" && !!g?.duel);
     if (!g?.duel) {
       this.stopLiveStageLoop();
+      this.renderReplay();
       return;
     }
     const p = g.p, d = g.duel, enemy = g.enemies[0];
@@ -697,7 +708,7 @@ export class DuelView {
       clearTimeout(this._replayTimer);
       this._replayTimer = 0;
     }
-    const reduced = !!this.session.profile?.settings?.reducedMotion;
+    const reduced = prefersReducedMotion(this.session, this.document.defaultView || (typeof window !== "undefined" ? window : null));
     this._replayState = {
       active: true,
       stepIndex: reduced ? model.steps.length - 1 : 0,
@@ -749,6 +760,7 @@ export class DuelView {
       btn.setAttribute?.("aria-controls", "duel-replay-strip");
     }
     const strip = this.$("duel-replay-strip");
+    this.document.body?.classList?.toggle?.("duel-replay-open", !!strip && isOpen);
     if (!strip) return;
     if (!isOpen) {
       if (this._replayTimer) {
@@ -777,7 +789,7 @@ export class DuelView {
     const items = model.steps.map((step, i) => {
       const li = this.document.createElement("li");
       li.className = "replay-step";
-      const state = reduced || i < stepIndex ? "done" : i === stepIndex ? "active" : "upcoming";
+      const state = replayStepState(i, stepIndex, reduced);
       if (li.dataset) {
         li.dataset.kind = step.kind;
         li.dataset.state = state;
@@ -911,6 +923,7 @@ export class DuelView {
     this.stopLiveStageLoop();
     this.cinematic.cancel();
     this.document.body?.classList?.remove?.("duel-mobile-active");
+    this.document.body?.classList?.remove?.("duel-replay-open");
     const deck = this.$("duel-actions");
     if (deck?.removeEventListener) {
       deck.removeEventListener("touchstart", this._onDeckTouchStart);
