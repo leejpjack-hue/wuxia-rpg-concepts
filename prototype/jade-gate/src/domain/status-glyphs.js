@@ -92,3 +92,23 @@ export function statusDurationBadge(glyph) {
   if (!Number.isInteger(glyph.turns) || glyph.turns <= 0) return null;
   return String(glyph.turns);
 }
+
+/** Short visual motion duration (ms) for status apply/cleanse icons (#227 / WU-GLYPH-03). */
+export const STATUS_MOTION_MS = 240;
+
+/**
+ * Pure diff between previous and next combatant status glyphs (#227 / WU-GLYPH-03).
+ * Returns newly applied ids ("entered"), removed/cleansed glyph objects ("exited"),
+ * and continuing ids ("persisted") without mutating either input list.
+ */
+export function diffStatusGlyphs(prevGlyphs = [], nextGlyphs = []) {
+  const prev = Array.isArray(prevGlyphs) ? prevGlyphs : [];
+  const next = Array.isArray(nextGlyphs) ? nextGlyphs : [];
+  const prevIds = new Set(prev.map((g) => g.id));
+  const nextIds = new Set(next.map((g) => g.id));
+  return Object.freeze({
+    entered: Object.freeze(next.filter((g) => !prevIds.has(g.id)).map((g) => g.id)),
+    exited: Object.freeze(prev.filter((g) => !nextIds.has(g.id))),
+    persisted: Object.freeze(next.filter((g) => prevIds.has(g.id)).map((g) => g.id)),
+  });
+}
