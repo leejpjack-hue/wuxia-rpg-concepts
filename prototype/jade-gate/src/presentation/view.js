@@ -17,7 +17,7 @@ import {
 } from "../content/weapons.js";
 import { weaponSourceEnemyName } from "../domain/weapon-drops.js";
 import { followerCatalogModel } from "../domain/follower-catalog.js";
-import { continueLandingCard } from "../domain/continue-landing.js";
+import { CONTINUE_CARD_ICONS, continueLandingCard, continueLandingItems } from "../domain/continue-landing.js";
 import { defeatSummaryModel } from "../domain/defeat-summary.js";
 import { JUDGEMENT, SHOP_STOCK, shopItemById, signatureById } from "../content/expansion.js";
 import { DUEL_ENEMIES } from "../content/duels.js";
@@ -760,10 +760,29 @@ export class GameView {
       card.heading,
       "Continue restores the saved encounter boundary or a story, upgrade, or tea-house scene — not a mid-duel turn or mid-turn snapshot.",
     );
-    const rows = [card.placeLine, card.lastLine, card.nextLine];
-    for (const label of rows) {
-      const b = this.button(label, () => {}, { disabled: true, parent: "choices" });
-      b.className = "upgrade codex-entry";
+    for (const item of continueLandingItems(card)) {
+      const row = this.document.createElement("div");
+      row.className = "continue-item";
+      row.textContent = this.t(item.line);
+      if (row.dataset) row.dataset.continueItem = item.id;
+      row.setAttribute?.("role", "group");
+      row.setAttribute?.("aria-label", this.t(item.line));
+      const icon = this.document.createElement("span");
+      icon.className = "continue-item-icon";
+      icon.setAttribute?.("aria-hidden", "true");
+      icon.innerHTML = CONTINUE_CARD_ICONS[item.iconId] || "";
+      const body = this.document.createElement("span");
+      body.className = "continue-item-body";
+      const lbl = this.document.createElement("span");
+      lbl.className = "continue-item-label";
+      lbl.textContent = this.t(item.label);
+      const val = this.document.createElement("strong");
+      val.className = "continue-item-value";
+      val.textContent = this.t(item.value);
+      body.appendChild?.(lbl);
+      body.appendChild?.(val);
+      row.replaceChildren?.(icon, body);
+      this.$("choices").appendChild(row);
     }
     this.button(card.dismissLabel, () => session.dismissContinueLanding(), { primary: true });
   }

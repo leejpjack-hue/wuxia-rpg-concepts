@@ -97,6 +97,8 @@ Each existing combatant status (`bleed`, `poison`, `stun`, `siphon`, `twin`, `me
 
 Selecting a Card Mode action opens a non-mutating outcome preview (`src/domain/action-preview.js`) computed by running the same `createCardCombat` resolution logic on a cloned combat snapshot to display expected hero/rival HP and posture (`Flow`/`Focus`) changes before confirming or cancelling; when the previewed turn reaches `0` rival or hero HP it displays a matching win or loss end mark using the existing win/loss rules without altering resolution, and when the rival's next action is hidden it reports `Unknown` instead of guessing. Reloading the tea house does not award victory twice. Cultivation applies on the next new campaign run.
 
+The Continue landing card (`src/domain/continue-landing.js`) displays its three items (location, last result, and next step) as icon-led rows with short labels and values derived verbatim from the existing Continue card fields, leaving Continue restore semantics untouched.
+
 Writes continue to detect another tab's newer save, preserve corrupt/future-version data, and report session-only play when storage is unavailable. Browser QA uses a separate localhost origin so the user's normal 127.0.0.1 campaign progress is not replaced.
 
 ## Validation and scope
