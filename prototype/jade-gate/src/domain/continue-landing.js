@@ -67,6 +67,17 @@ export const CONTINUE_CARD_ICONS = Object.freeze({
     '<path d="M2.5 8h9.2M8.2 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 });
 
+/** Build the three icon-led items from a continue landing card model. */
+export function continueLandingItems(card) {
+  if (!card) return [];
+  if (Array.isArray(card.items) && card.items.length === 3) return card.items;
+  return Object.freeze([
+    Object.freeze({ id: "location", iconId: "location", label: "Location", value: card.place, line: card.placeLine }),
+    Object.freeze({ id: "result", iconId: "result", label: "Last result", value: card.lastCompleted, line: card.lastLine }),
+    Object.freeze({ id: "next", iconId: "next", label: "Next step", value: card.nextStep, line: card.nextLine }),
+  ]);
+}
+
 /**
  * Build the short continue landing summary for the restored campaign scene.
  * Returns null when there is no active restored run to describe.
@@ -90,11 +101,7 @@ export function continueLandingCard(session) {
     placeLine,
     lastLine,
     nextLine,
-    items: Object.freeze([
-      Object.freeze({ id: "location", iconId: "location", label: "Location", value: place, line: placeLine }),
-      Object.freeze({ id: "result", iconId: "result", label: "Last result", value: lastCompleted, line: lastLine }),
-      Object.freeze({ id: "next", iconId: "next", label: "Next step", value: nextStep, line: nextLine }),
-    ]),
+    items: continueLandingItems({ place, lastCompleted, nextStep, placeLine, lastLine, nextLine }),
     dismissLabel: "Continue",
   };
 }
