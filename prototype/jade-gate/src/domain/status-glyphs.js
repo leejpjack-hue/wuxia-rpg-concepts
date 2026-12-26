@@ -82,3 +82,13 @@ export function combatantStatusGlyphs({ side = "hero", status = null, charged = 
   }
   return Object.freeze(out);
 }
+
+/**
+ * Small numeric duration badge text for a status glyph (#226 / WU-GLYPH-02).
+ * Returns the remaining turns as a string for duration-based statuses, or null otherwise.
+ */
+export function statusDurationBadge(glyph) {
+  if (!glyph?.hasDuration) return null;
+  if (!Number.isInteger(glyph.turns) || glyph.turns <= 0) return null;
+  return String(glyph.turns);
+}

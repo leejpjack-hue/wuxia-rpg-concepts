@@ -127,6 +127,12 @@
 }
 .status-glyph-icon { display: inline-flex; align-items: center; justify-content: center; width: 13px; height: 13px; flex: 0 0 auto; }
 .status-glyph-svg { display: block; width: 13px; height: 13px; }
+.status-glyph-turns {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 15px; height: 15px; padding: 0 4px; border-radius: 99px;
+  font-size: 10px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums;
+  background: #091214d9; color: #fffaf0; border: 1px solid currentColor;
+}
 .status-glyph[data-tone="bleed"] { border-color: #d96b7788; color: #ffb4bd; background: #2d161b; }
 .status-glyph[data-tone="poison"] { border-color: #59c98388; color: #9ff3be; background: #132b1e; }
 .status-glyph[data-tone="stun"] { border-color: #e6be5c88; color: #ffe399; background: #2c2411; }
@@ -442,6 +448,7 @@ html[lang="ja"] .duel-actions button[data-tier="tactical"]::after { content: "æˆ
   .duel-table.duel-live-stage .status-glyph { padding: 1px 5px 1px 4px; min-height: 19px; font-size: 9px; gap: 3px; }
   .duel-table.duel-live-stage .status-glyph-icon,
   .duel-table.duel-live-stage .status-glyph-svg { width: 11px; height: 11px; }
+  .duel-table.duel-live-stage .status-glyph-turns { min-width: 15px; height: 15px; padding: 0 3px; font-size: 10px; }
   .duel-table.duel-live-stage .status-detail { margin: 3px 0 0; padding: 4px 6px; font-size: 9.5px; line-height: 1.3; }
   .duel-table.duel-live-stage .duel-versus { gap: 2px; }
   .duel-table.duel-live-stage .duel-versus b { font-size: 22px; line-height: 1; }
