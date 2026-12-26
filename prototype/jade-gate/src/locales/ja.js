@@ -842,4 +842,6 @@ export const messages = {
   'Rival HP': '敵体力',
   'Unknown': '不明',
   'Rival action hidden — outcome unknown.': '敵の行動不明 — 予想結果：不明',
+  'Wins duel': '勝利',
+  'Loses duel': '敗北',
 };

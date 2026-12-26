@@ -874,6 +874,15 @@ html[lang="ja"] .duel-actions button[data-tier="tactical"]::after { content: "æˆ
 }
 .duel-preview-title { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: #e7c27a; }
 .duel-preview-card { font-size: 13px; color: #fff8eb; }
+.duel-preview-end {
+  display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px;
+  border-radius: 99px; font-size: 11px; font-weight: 800; letter-spacing: 0.04em;
+}
+.duel-preview-end[hidden] { display: none; }
+.duel-preview-end[data-end-mark="win"] { background: #143a2e; color: #8ff5cb; border: 1px solid #e7c27a; }
+.duel-preview-end[data-end-mark="loss"] { background: #47151e; color: #ffa0a9; border: 1px solid #f0717e; }
+.duel-action-preview[data-end-mark="win"] { border-color: #7ef2c2; }
+.duel-action-preview[data-end-mark="loss"] { border-color: #f0717e; }
 .duel-preview-controls { margin-left: auto; display: inline-flex; gap: 6px; }
 .duel-preview-confirm, .duel-preview-cancel {
   padding: 4px 11px; border-radius: 4px; font-size: 11px; font-weight: 700; cursor: pointer;

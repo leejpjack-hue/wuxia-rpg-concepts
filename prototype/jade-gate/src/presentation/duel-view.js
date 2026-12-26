@@ -10,7 +10,7 @@ import {
   replayStepState,
   stepNumericBadges,
 } from "../domain/exchange-replay.js";
-import { simulateCardOutcome } from "../domain/action-preview.js";
+import { previewEndMark, simulateCardOutcome } from "../domain/action-preview.js";
 import {
   STATUS_ICON_SVG,
   STATUS_MOTION_MS,
@@ -364,20 +364,37 @@ export class DuelView {
       btn.setAttribute?.("aria-pressed", String(selected));
     }
     if (!panel) return;
+    const endEl = this.$("duel-preview-end");
     if (!preview) {
       panel.hidden = true;
       if (panel.dataset) {
         delete panel.dataset.action;
         delete panel.dataset.known;
         delete panel.dataset.outcome;
+        delete panel.dataset.endMark;
+      }
+      if (endEl) {
+        endEl.hidden = true;
+        endEl.textContent = "";
+        if (endEl.dataset) delete endEl.dataset.endMark;
       }
       return;
     }
+    const endMark = previewEndMark(preview);
     panel.hidden = false;
     if (panel.dataset) {
       panel.dataset.action = preview.action;
       panel.dataset.known = preview.known ? "true" : "false";
       panel.dataset.outcome = preview.outcome;
+      panel.dataset.endMark = endMark ? endMark.kind : "none";
+    }
+    if (endEl) {
+      endEl.hidden = !endMark;
+      endEl.textContent = endMark ? `${endMark.icon} ${this.t(endMark.label)}` : "";
+      if (endEl.dataset) {
+        if (endMark) endEl.dataset.endMark = endMark.kind;
+        else delete endEl.dataset.endMark;
+      }
     }
     const title = this.$("duel-preview-title");
     if (title) title.textContent = this.t("EXPECTED OUTCOME");
