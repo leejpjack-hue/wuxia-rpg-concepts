@@ -99,8 +99,9 @@ export function simulateCardOutcome(g, action, { intent = undefined, rivalAction
 
   const ex = clone.duel?.lastExchange;
   if (!ex) return null;
-  const won = events.includes("duel:won") || ex.rivalHpAfter <= 0;
-  const lost = !won && (events.includes("combat:defeat") || ex.heroHpAfter <= 0);
+  const lostByEvent = events.includes("combat:defeat");
+  const won = !lostByEvent && (events.includes("duel:won") || ex.rivalHpAfter <= 0);
+  const lost = lostByEvent || (!won && ex.heroHpAfter <= 0);
 
   return Object.freeze({
     known: true,
@@ -124,4 +125,16 @@ export function simulateCardOutcome(g, action, { intent = undefined, rivalAction
     rivalFocusDelta: ex.rivalFocusDelta,
     outcome: won ? "win" : lost ? "loss" : "continue",
   });
+}
+
+/**
+ * Pure duel-ending mark for an outcome preview (#229 / WU-PREVIEW-02).
+ * Uses the exact simulated win/loss outcome; returns null when the duel continues
+ * or when the rival action is hidden.
+ */
+export function previewEndMark(preview) {
+  if (!preview?.known) return null;
+  if (preview.outcome === "win") return Object.freeze({ kind: "win", icon: "★", label: "Wins duel" });
+  if (preview.outcome === "loss") return Object.freeze({ kind: "loss", icon: "✕", label: "Loses duel" });
+  return null;
 }
