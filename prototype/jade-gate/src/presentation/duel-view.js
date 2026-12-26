@@ -9,6 +9,7 @@ import {
   replayStepState,
   stepNumericBadges,
 } from "../domain/exchange-replay.js";
+import { STATUS_ICON_SVG, combatantStatusGlyphs } from "../domain/status-glyphs.js";
 import { heroById } from "../content/heroes.js";
 import { weaponById } from "../content/weapons.js";
 import { curioById, techniqueCost } from "../content/curios.js";
@@ -92,6 +93,10 @@ export class DuelView {
     this._swipeOrigin = null;
     this._replayTimer = 0;
     this._replayState = null;
+    this._statusGlyphs = { hero: [], enemy: [] };
+    this._statusKey = { hero: "", enemy: "" };
+    this._openStatusDetail = { hero: null, enemy: null };
+    this._pointerStatusKey = "";
     this.cinematic = new DuelCinematic(document, this.$("duel-table"), (cue) => session.bus.emit("audio:sfx", cue), (text) => this.t(text));
     this.actionButtons = [...document.querySelectorAll("[data-action]")];
     for (const button of this.actionButtons)
@@ -168,6 +173,11 @@ export class DuelView {
         this.skipReplay();
         return;
       }
+      if (event.key === "Escape" && (this._openStatusDetail.hero || this._openStatusDetail.enemy)) {
+        event.preventDefault();
+        this.clearStatusDetails();
+        return;
+      }
       if (event.key === "Escape" && ["playing", "paused"].includes(session.mode)) {
         event.preventDefault();
         session.pause();
@@ -180,6 +190,12 @@ export class DuelView {
       }
     };
     document.addEventListener("keydown", this.keydown);
+    this._onDocumentClick = (event) => {
+      if (!this._openStatusDetail.hero && !this._openStatusDetail.enemy) return;
+      if (event?.target?.closest?.(".status-line, .status-detail")) return;
+      this.clearStatusDetails();
+    };
+    document.addEventListener("click", this._onDocumentClick);
     this.off = [
       session.bus.on("settings:changed", (settings) => {
         const nextReduced = prefersReducedMotion(
@@ -201,6 +217,7 @@ export class DuelView {
       session.bus.on("duel:result", () => this.render()),
       session.bus.on("state:changed", ({ previous, current }) => {
         this.skipReplay();
+        this.clearStatusDetails();
         this.cinematic.cancel();
         this.busy = false;
         this.$("duel-table").className = "duel-table";
@@ -450,18 +467,106 @@ export class DuelView {
     }
   }
 
-  /** Active bleed/poison/stun/vulnerable/charged shown as compact status chips. */
-  renderStatus(elementId, status, extraChips = []) {
+  /** Dismiss all open status detail tooltips (#225). */
+  clearStatusDetails() {
+    this._openStatusDetail = { hero: null, enemy: null };
+    this.syncStatusDetail("hero");
+    this.syncStatusDetail("enemy");
+  }
+
+  /** Sync open status tooltip text and button ARIA without rebuilding focused buttons (#225). */
+  syncStatusDetail(side) {
+    this._statusGlyphs ||= { hero: [], enemy: [] };
+    this._openStatusDetail ||= { hero: null, enemy: null };
+    const isEnemy = side === "enemy";
+    const node = this.$(isEnemy ? "enemy-status" : "hero-status");
+    const detailId = isEnemy ? "enemy-status-detail" : "hero-status-detail";
+    const detail = this.$(detailId);
+    const active = this._openStatusDetail[side];
+    const match = active ? (this._statusGlyphs[side] || []).find((g) => g.id === active.id) || null : null;
+    if (!match) this._openStatusDetail[side] = null;
+    for (const btn of node?.children || []) {
+      const open = !!match && btn.dataset?.status === match.id;
+      btn.setAttribute?.("aria-expanded", String(open));
+      if (open) btn.setAttribute?.("aria-describedby", detailId);
+      else btn.removeAttribute?.("aria-describedby");
+    }
+    if (!detail) return;
+    detail.hidden = !match;
+    detail.textContent = match ? this.t(match.description) : "";
+    if (detail.dataset) {
+      if (match) detail.dataset.status = match.id;
+      else delete detail.dataset.status;
+    }
+  }
+
+  /** Active statuses shown as compact icon + one-word glyphs with tap/focus details (#225). */
+  renderStatus(side, elementId, glyphs = []) {
+    this._statusGlyphs ||= { hero: [], enemy: [] };
+    this._statusKey ||= { hero: "", enemy: "" };
+    this._openStatusDetail ||= { hero: null, enemy: null };
     const node = this.$(elementId);
     if (!node) return;
-    const chips = [];
-    if (status?.bleed) chips.push(`Bleed ${status.bleed.amount}×${status.bleed.turns}`);
-    if (status?.poison) chips.push(`Poison ${status.poison.amount}×${status.poison.turns}`);
-    if (status?.vulnerable) chips.push(`Vulnerable +${Math.round((status.vulnerable.bonus || 0.35) * 100)}%×${status.vulnerable.turns}`);
-    if (status?.stunned) chips.push("Stunned");
-    for (const c of extraChips) if (c) chips.push(c);
-    const text = chips.map((chip) => this.t(chip)).join(" · ");
-    if (node.textContent !== text) node.textContent = text;
+    const detailId = side === "enemy" ? "enemy-status-detail" : "hero-status-detail";
+    const list = Array.isArray(glyphs) ? glyphs : [];
+    this._statusGlyphs[side] = list;
+    if (!list.length) {
+      if (this._statusKey[side] !== "") {
+        this._statusKey[side] = "";
+        node.textContent = "";
+        node.replaceChildren?.();
+      }
+      this._openStatusDetail[side] = null;
+      this.syncStatusDetail(side);
+      return;
+    }
+    const structureKey = `${this.language}|${list.map((g) => g.id).join(",")}`;
+    if (this._statusKey[side] !== structureKey) {
+      this._statusKey[side] = structureKey;
+      const buttons = list.map((glyph) => {
+        const btn = this.document.createElement("button");
+        btn.type = "button";
+        btn.className = "status-glyph";
+        if (btn.dataset) { btn.dataset.status = glyph.id; btn.dataset.tone = glyph.tone; }
+        btn.setAttribute?.("aria-controls", detailId);
+        btn.setAttribute?.("aria-expanded", "false");
+        btn.title = this.t(glyph.description);
+        const icon = this.document.createElement("span");
+        icon.className = "status-glyph-icon";
+        icon.setAttribute?.("aria-hidden", "true");
+        icon.innerHTML = STATUS_ICON_SVG[glyph.iconId] || "";
+        const label = this.document.createElement("span");
+        label.className = "status-glyph-label";
+        label.textContent = this.t(glyph.label);
+        btn.appendChild?.(icon);
+        btn.appendChild?.(label);
+        const key = `${side}:${glyph.id}`;
+        const open = (mode) => { this._openStatusDetail[side] = { id: glyph.id, mode }; this.syncStatusDetail(side); };
+        btn.addEventListener?.("pointerdown", () => { this._pointerStatusKey = key; });
+        btn.addEventListener?.("pointercancel", () => { if (this._pointerStatusKey === key) this._pointerStatusKey = ""; });
+        btn.addEventListener?.("focus", () => { if (this._pointerStatusKey !== key) open("focus"); });
+        btn.addEventListener?.("blur", () => {
+          if (this._pointerStatusKey === key) this._pointerStatusKey = "";
+          if (this._openStatusDetail[side]?.id === glyph.id && this._openStatusDetail[side]?.mode === "focus") {
+            this._openStatusDetail[side] = null;
+            this.syncStatusDetail(side);
+          }
+        });
+        btn.addEventListener?.("click", (event) => {
+          event?.stopPropagation?.();
+          this._pointerStatusKey = "";
+          const cur = this._openStatusDetail[side];
+          if (cur?.id === glyph.id && cur.mode === "tap") { this._openStatusDetail[side] = null; this.syncStatusDetail(side); }
+          else open("tap");
+        });
+        return btn;
+      });
+      node.textContent = list.map((g) => this.t(g.label)).join(" · ");
+      node.replaceChildren?.(...buttons);
+    } else {
+      for (let i = 0; i < list.length; i++) if (node.children?.[i]) node.children[i].title = this.t(list[i].description);
+    }
+    this.syncStatusDetail(side);
   }
 
   render() {
@@ -475,6 +580,7 @@ export class DuelView {
     this.document.body?.classList?.toggle?.("duel-mobile-active", mode === "playing" && !!g?.duel);
     if (!g?.duel) {
       this.stopLiveStageLoop();
+      this.clearStatusDetails();
       this.renderReplay();
       return;
     }
@@ -593,7 +699,14 @@ export class DuelView {
         ? this.t(`Then: ${after.name}${after.damage ? ` · ${after.damage} damage` : ""}`) : "";
       this.$("enemy-card").dataset.intent = intent.kind;
       this.$("attack-detail").textContent = this.t(`${Math.round(p.damage * p.power * stance.damageMult * (intent.kind === "guard" ? 0.5 : 1))} damage · +${12 + p.flowBonus + stance.flowBonus} Flow`);
-      this.renderStatus("enemy-status", d.status?.enemy);
+      this.renderStatus("enemy", "enemy-status", combatantStatusGlyphs({
+        side: "enemy",
+        status: d.status?.enemy,
+        intent,
+        enemy,
+      }));
+    } else {
+      this.renderStatus("enemy", "enemy-status", []);
     }
 
     const technique = HERO_TECHNIQUES[p.id];
@@ -652,8 +765,11 @@ export class DuelView {
         ? this.t("SPECIAL ready")
         : this.t(`Focus ${enemy.focus || 0}/${specialAt}`);
     }
-    const heroExtras = d.charged ? [`Charged +${Math.round((d.charged - 1) * 100)}%`] : [];
-    this.renderStatus("hero-status", d.status?.hero, heroExtras);
+    this.renderStatus("hero", "hero-status", combatantStatusGlyphs({
+      side: "hero",
+      status: d.status?.hero,
+      charged: d.charged,
+    }));
     this.renderCurios("curio-icons", g.curios);
 
     const buttons = this.actionButtons || this.document.querySelectorAll("[data-action]");
@@ -920,6 +1036,7 @@ export class DuelView {
 
   dispose() {
     this.skipReplay();
+    this.clearStatusDetails();
     this.stopLiveStageLoop();
     this.cinematic.cancel();
     this.document.body?.classList?.remove?.("duel-mobile-active");
@@ -931,5 +1048,6 @@ export class DuelView {
     }
     this.off.forEach((off) => off());
     this.document.removeEventListener("keydown", this.keydown);
+    this.document.removeEventListener?.("click", this._onDocumentClick);
   }
 }
