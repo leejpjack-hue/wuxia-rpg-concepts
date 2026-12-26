@@ -88,6 +88,7 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
       combo: 0,
       log: [],
       lastAction: null,
+      lastExchange: null,
       lastDamage: 0,
       lastIncoming: 0,
       strikes: 0,
@@ -185,6 +186,12 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
     if (action === "signature") return signature?.name || hero.skill;
     if (extraArt?.name) return extraArt.name;
     return "Strike";
+  }
+
+  function cardLabelForAction(action, hero, extraArt, signature) {
+    if (action === "guard") return "Guard";
+    if (action === "tea") return "Healing tea";
+    return finishingMove(action, hero, extraArt, signature);
   }
 
   function statusWord(kind) {
@@ -442,6 +449,40 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
 
     const stance = getStance();
     const vm = vulnMult(d);
+    const beforeRound = d.round;
+    const heroHpBefore = Math.ceil(p.hp);
+    const heroFlowBefore = Math.floor(p.flow);
+    const rivalHpBefore = Math.ceil(enemy.hp);
+    const rivalFocusBefore = enemy.focus || 0;
+    const recordExchange = (heroCard, rivalMove, rivalOutcome) => {
+      const heroHpAfter = Math.ceil(p.hp);
+      const heroFlowAfter = Math.floor(p.flow);
+      const rivalHpAfter = Math.max(0, Math.ceil(enemy.hp));
+      const rivalFocusAfter = enemy.focus || 0;
+      d.lastExchange = Object.freeze({
+        turn: g.turns,
+        round: beforeRound,
+        heroName: p.name,
+        rivalName: enemy.name,
+        stance: stance.id,
+        heroAction: action,
+        heroCard,
+        rivalMove,
+        rivalOutcome,
+        heroHpBefore,
+        heroHpAfter,
+        heroHpDelta: heroHpAfter - heroHpBefore,
+        heroFlowBefore,
+        heroFlowAfter,
+        heroFlowDelta: heroFlowAfter - heroFlowBefore,
+        rivalHpBefore,
+        rivalHpAfter,
+        rivalHpDelta: rivalHpAfter - rivalHpBefore,
+        rivalFocusBefore,
+        rivalFocusAfter,
+        rivalFocusDelta: rivalFocusAfter - rivalFocusBefore,
+      });
+    };
     let damage = 0, protect = 0, stunned = false;
     d.lastAction = action;
     d.lastIncoming = 0;
@@ -450,10 +491,19 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
     if (d.status.hero.stunned) {
       d.status.hero.stunned = false;
       d.combo = 0;
+      const wasOpeningStun = !!d.openingStun;
       log("You reel, senses scattered — the turn is lost.");
       enemyReply(enemy, next, 0, false);
       enemy.move++;
       tickStatuses();
+      const stunnedOutcome = wasOpeningStun
+        ? "ambushed"
+        : next.kind === "guard"
+          ? "guarded"
+          : next.kind === "mend"
+            ? "mended"
+            : "replied";
+      recordExchange("Stunned", stunnedOutcome === "ambushed" ? null : next.name, stunnedOutcome);
       if (p.hp > 0 && g.enemies.length) d.round++;
       else if (p.hp <= 0 && !g.encounterDone) bus.emit("combat:defeat");
       bus.emit("card:changed");
@@ -617,10 +667,13 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
     } else {
       d.combo = 0;
     }
+    const heroCard = cardLabelForAction(action, p, extraArt, signature);
     if (enemy.hp <= 0) {
       sealFirstDuel(true, { rival: enemy.name, rivalKind: enemy.kind, move: finishingMove(action, p, extraArt, signature) });
       defeatRival(enemy);
+      recordExchange(heroCard, null, "defeated");
     } else {
+      const wasOpeningStun = !!d.openingStun;
       enemyReply(enemy, next, protect, stunned);
       enemy.move++;
       if (enemy.type === "boss" && enemy.phase === 0 && enemy.hp <= enemy.maxHp / 2) {
@@ -632,6 +685,16 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
         tickStatuses();
         if (p.hp > 0 && g.enemies.length) d.round++;
       } else if (p.hp <= 0 && !g.encounterDone) bus.emit("combat:defeat");
+      const rivalOutcome = stunned
+        ? "stunned"
+        : wasOpeningStun
+          ? "ambushed"
+          : next.kind === "guard"
+            ? "guarded"
+            : next.kind === "mend"
+              ? "mended"
+              : "replied";
+      recordExchange(heroCard, (rivalOutcome === "stunned" || rivalOutcome === "ambushed") ? null : next.name, rivalOutcome);
     }
     bus.emit("card:changed");
     return true;
