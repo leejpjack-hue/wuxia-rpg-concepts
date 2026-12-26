@@ -702,6 +702,16 @@ html[lang="ja"] .duel-actions button[data-tier="tactical"]::after { content: "æˆ
   border-color: #e7c27a;
   background: #1d3134;
 }
+.replay-step[data-state="still"] {
+  opacity: 1;
+  border-color: #d7b26966;
+  background: #152629;
+  transform: none;
+}
+.replay-step[data-state="still"] .replay-step-num {
+  background: #e7c27a;
+  color: #10191b;
+}
 @media (prefers-reduced-motion: no-preference) {
   .duel-replay-strip:not([data-reduced-motion="true"]) .replay-step {
     transition: transform 0.2s ease-out, opacity 0.2s ease-out;
@@ -767,18 +777,61 @@ html[lang="ja"] .duel-actions button[data-tier="tactical"]::after { content: "æˆ
 }
 @media (max-width: 700px) {
   .duel-replay-strip {
-    margin: 0 0 6px;
-    padding: 5px 7px;
+    margin: 0 0 4px;
+    padding: 4px 6px;
+  }
+  .duel-replay-head {
+    margin-bottom: 3px;
+    gap: 6px;
+  }
+  .duel-replay-skip {
+    padding: 2px 7px;
+    font-size: 10px;
   }
   .duel-replay-steps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 4px;
   }
   .replay-step {
-    padding: 4px 6px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 5px;
+    padding: 4px 5px;
   }
-  .replay-step-head { font-size: 9px; }
+  .replay-step-head { font-size: 9px; gap: 3px; }
   .replay-step-num { min-width: 14px; height: 14px; font-size: 9px; }
-  .replay-step-body { font-size: 10px; line-height: 1.2; }
-  .replay-delta { font-size: 9px; padding: 1px 4px; }
+  .replay-step-body { font-size: 10px; line-height: 1.15; }
+  .replay-step-nums { flex-basis: 100%; margin-top: 1px; gap: 3px; }
+  .replay-delta { font-size: 9px; padding: 0 4px; line-height: 1.35; }
+}
+@media (max-width: 420px), (max-width: 700px) and (max-height: 740px) {
+  body.duel-replay-open .duel-table.duel-live-stage {
+    grid-template-rows: 86px auto;
+  }
+  body.duel-replay-open .duel-table.duel-live-stage .duel-stage-canvas {
+    height: 86px;
+  }
+  body.duel-replay-open .turn-panel {
+    margin-top: 3px;
+  }
+  body.duel-replay-open .intent-badge,
+  body.duel-replay-open #play[data-telegraph="first"] .intent-badge {
+    margin: 0 0 4px;
+    padding: 4px 8px;
+  }
+  body.duel-replay-open .stance-picker {
+    margin: 0 0 4px;
+    padding: 3px 6px;
+  }
+  body.duel-replay-open .duel-tier-tabs {
+    margin: 0 0 4px;
+  }
+  body.duel-replay-open .duel-tier-tabs button {
+    padding: 5px 6px;
+  }
+  body.duel-replay-open .duel-actions button {
+    min-height: 46px;
+    padding: 4px 7px;
+  }
 }
