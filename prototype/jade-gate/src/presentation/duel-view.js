@@ -9,7 +9,7 @@ import {
   replayStepState,
   stepNumericBadges,
 } from "../domain/exchange-replay.js";
-import { STATUS_ICON_SVG, combatantStatusGlyphs } from "../domain/status-glyphs.js";
+import { STATUS_ICON_SVG, combatantStatusGlyphs, statusDurationBadge } from "../domain/status-glyphs.js";
 import { heroById } from "../content/heroes.js";
 import { weaponById } from "../content/weapons.js";
 import { curioById, techniqueCost } from "../content/curios.js";
@@ -527,7 +527,13 @@ export class DuelView {
         const btn = this.document.createElement("button");
         btn.type = "button";
         btn.className = "status-glyph";
-        if (btn.dataset) { btn.dataset.status = glyph.id; btn.dataset.tone = glyph.tone; }
+        const badge = statusDurationBadge(glyph);
+        if (btn.dataset) {
+          btn.dataset.status = glyph.id;
+          btn.dataset.tone = glyph.tone;
+          btn.dataset.hasDuration = glyph.hasDuration ? "true" : "false";
+          if (badge) btn.dataset.turns = badge;
+        }
         btn.setAttribute?.("aria-controls", detailId);
         btn.setAttribute?.("aria-expanded", "false");
         btn.title = this.t(glyph.description);
@@ -540,6 +546,13 @@ export class DuelView {
         label.textContent = this.t(glyph.label);
         btn.appendChild?.(icon);
         btn.appendChild?.(label);
+        if (badge) {
+          const turnsEl = this.document.createElement("span");
+          turnsEl.className = "status-glyph-turns";
+          if (turnsEl.dataset) turnsEl.dataset.turns = badge;
+          turnsEl.textContent = badge;
+          btn.appendChild?.(turnsEl);
+        }
         const key = `${side}:${glyph.id}`;
         const open = (mode) => { this._openStatusDetail[side] = { id: glyph.id, mode }; this.syncStatusDetail(side); };
         btn.addEventListener?.("pointerdown", () => { this._pointerStatusKey = key; });
@@ -564,7 +577,32 @@ export class DuelView {
       node.textContent = list.map((g) => this.t(g.label)).join(" · ");
       node.replaceChildren?.(...buttons);
     } else {
-      for (let i = 0; i < list.length; i++) if (node.children?.[i]) node.children[i].title = this.t(list[i].description);
+      for (let i = 0; i < list.length; i++) {
+        const btn = node.children?.[i];
+        if (!btn) continue;
+        const glyph = list[i];
+        const badge = statusDurationBadge(glyph);
+        btn.title = this.t(glyph.description);
+        if (btn.dataset) {
+          if (badge) btn.dataset.turns = badge;
+          else delete btn.dataset.turns;
+        }
+        const turnsEl = [...(btn.children || [])].find((c) => c.className === "status-glyph-turns");
+        if (badge) {
+          if (turnsEl) {
+            turnsEl.textContent = badge;
+            if (turnsEl.dataset) turnsEl.dataset.turns = badge;
+          } else {
+            const nextTurns = this.document.createElement("span");
+            nextTurns.className = "status-glyph-turns";
+            if (nextTurns.dataset) nextTurns.dataset.turns = badge;
+            nextTurns.textContent = badge;
+            btn.appendChild?.(nextTurns);
+          }
+        } else if (turnsEl) {
+          turnsEl.remove?.();
+        }
+      }
     }
     this.syncStatusDetail(side);
   }
