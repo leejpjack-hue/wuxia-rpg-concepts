@@ -280,7 +280,7 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
     }
   }
 
-  function tickStatuses() {
+  function tickStatuses(onSettled) {
     const p = g.p, d = g.duel;
     // Decay enemy Vulnerable mark at end of turn (skipping its fresh application turn).
     const vuln = d.status.enemy.vulnerable;
@@ -316,11 +316,13 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
             : `${target.name} suffers ${damage} ${kind} damage.`,
         );
         if (side === "hero" && p.hp <= 0) {
+          onSettled?.();
           bus.emit("combat:defeat");
           return;
         }
       }
     }
+    onSettled?.();
     const enemy = g.enemies[0];
     if (enemy && enemy.hp <= 0) defeatRival(enemy);
   }
@@ -514,11 +516,13 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
       enemyReply(enemy, next, 0, false);
       enemy.move++;
       const replyDeltas = diffState(beforeSnap, snapState());
-      recordExchange("Stunned", stunnedMove, stunnedOutcome, zeroDeltas, replyDeltas);
-      tickStatuses();
-      if (!g.encounterDone) recordExchange("Stunned", stunnedMove, stunnedOutcome, zeroDeltas, replyDeltas);
-      if (p.hp > 0 && g.enemies.length) d.round++;
-      else if (p.hp <= 0 && !g.encounterDone) bus.emit("combat:defeat");
+      if (p.hp > 0 && g.enemies.length) {
+        tickStatuses(() => recordExchange("Stunned", stunnedMove, enemy.hp <= 0 ? "defeated" : stunnedOutcome, zeroDeltas, replyDeltas));
+        if (p.hp > 0 && g.enemies.length) d.round++;
+      } else {
+        recordExchange("Stunned", stunnedMove, stunnedOutcome, zeroDeltas, replyDeltas);
+        if (p.hp <= 0 && !g.encounterDone) bus.emit("combat:defeat");
+      }
       bus.emit("card:changed");
       return true;
     }
@@ -699,12 +703,13 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
         bus.emit("boss:phase", { name: `${enemy.name} · second stance` });
       }
       const replyDeltas = diffState(afterCard, snapState());
-      recordExchange(heroCard, rivalMove, rivalOutcome, cardDeltas, replyDeltas);
       if (p.hp > 0 && g.enemies.length) {
-        tickStatuses();
-        if (!g.encounterDone) recordExchange(heroCard, rivalMove, enemy.hp <= 0 ? "defeated" : rivalOutcome, cardDeltas, replyDeltas);
+        tickStatuses(() => recordExchange(heroCard, rivalMove, enemy.hp <= 0 ? "defeated" : rivalOutcome, cardDeltas, replyDeltas));
         if (p.hp > 0 && g.enemies.length) d.round++;
-      } else if (p.hp <= 0 && !g.encounterDone) bus.emit("combat:defeat");
+      } else {
+        recordExchange(heroCard, rivalMove, rivalOutcome, cardDeltas, replyDeltas);
+        if (p.hp <= 0 && !g.encounterDone) bus.emit("combat:defeat");
+      }
     }
     bus.emit("card:changed");
     return true;

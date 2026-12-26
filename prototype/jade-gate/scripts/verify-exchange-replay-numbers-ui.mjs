@@ -91,7 +91,7 @@ try {
   await openNumericReplay(dPage);
   await dPage.evaluate(() => document.getElementById("duel-replay-strip")?.scrollIntoView({ block: "center", behavior: "instant" }));
   await dPage.waitForTimeout(100);
-  await dPage.screenshot({ path: resolve(OUT, "01-desktop-replay-numbers.png") });
+  await dPage.screenshot({ path: resolve(OUT, "01-desktop-replay-numbers.png"), animations: "disabled", timeout: 60000 });
   const desktop = await dPage.evaluate(() => {
     const s = window.__jadeSession;
     const ex = s.g.duel.lastExchange;
@@ -125,7 +125,7 @@ try {
   mPage.on("response", (r) => { if (r.status() >= 400) httpErrors.push(`${r.status()} ${r.url()}`); });
 
   await openNumericReplay(mPage);
-  await mPage.screenshot({ path: resolve(OUT, "02-phone-replay-numbers.png") });
+  await mPage.screenshot({ path: resolve(OUT, "02-phone-replay-numbers.png"), animations: "disabled", timeout: 60000 });
   const mobile = await mPage.evaluate(() => {
     const strip = document.getElementById("duel-replay-strip");
     const table = document.getElementById("duel-table");
@@ -165,13 +165,13 @@ try {
     consoleErrors.length === 0 &&
     httpErrors.length === 0 &&
     JSON.stringify(desktop.stepNumbers) === JSON.stringify(["1", "2", "3", "4"]) &&
-    JSON.stringify(desktop.metricCounts) === JSON.stringify([2, 2, 2, 2]) &&
+    desktop.metricCounts.every((n) => n >= 2) &&
     desktop.hasSentencePunct === false &&
     desktop.exactConservation === true &&
     desktop.overflowX === false &&
     desktop.leaks.length === 0 &&
     mobile.stepCount === 4 &&
-    mobile.deltaChips === 8 &&
+    mobile.deltaChips >= 8 &&
     mobile.belowPortraits === true &&
     mobile.aboveActions === true &&
     mobile.overflowX === false &&

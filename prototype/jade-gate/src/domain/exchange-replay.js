@@ -68,29 +68,30 @@ export function stepNumericBadges(step) {
     hpSign = deltaSign(hpRival);
   }
 
-  let postureTag = "Flow";
-  let postureValue = formatSignedDelta(flow);
-  let postureSign = deltaSign(flow);
-  if (step.kind === "response") {
-    postureTag = "Focus";
-    postureValue = formatSignedDelta(focus);
-    postureSign = deltaSign(focus);
+  const badges = [
+    Object.freeze({ metric: "hp", tag: "HP", value: hpValue, sign: hpSign }),
+  ];
+
+  if (step.kind === "card") {
+    badges.push(Object.freeze({ metric: "posture", tag: "Flow", value: formatSignedDelta(flow), sign: deltaSign(flow) }));
+    if (focus !== 0) {
+      badges.push(Object.freeze({ metric: "posture", tag: "Focus", value: formatSignedDelta(focus), sign: deltaSign(focus) }));
+    }
+  } else if (step.kind === "response") {
+    badges.push(Object.freeze({ metric: "posture", tag: "Focus", value: formatSignedDelta(focus), sign: deltaSign(focus) }));
     if (flow !== 0) {
-      postureValue = `${formatSignedDelta(flow)}/${formatSignedDelta(focus)}`;
-      postureSign = deltaSign(flow);
+      badges.push(Object.freeze({ metric: "posture", tag: "Flow", value: formatSignedDelta(flow), sign: deltaSign(flow) }));
     }
   } else if (flow !== 0 && focus !== 0) {
-    postureValue = `${formatSignedDelta(flow)}/${formatSignedDelta(focus)}`;
+    badges.push(Object.freeze({ metric: "posture", tag: "Flow", value: formatSignedDelta(flow), sign: deltaSign(flow) }));
+    badges.push(Object.freeze({ metric: "posture", tag: "Focus", value: formatSignedDelta(focus), sign: deltaSign(focus) }));
   } else if (flow === 0 && focus !== 0) {
-    postureTag = "Focus";
-    postureValue = formatSignedDelta(focus);
-    postureSign = deltaSign(focus);
+    badges.push(Object.freeze({ metric: "posture", tag: "Focus", value: formatSignedDelta(focus), sign: deltaSign(focus) }));
+  } else {
+    badges.push(Object.freeze({ metric: "posture", tag: "Flow", value: formatSignedDelta(flow), sign: deltaSign(flow) }));
   }
 
-  return Object.freeze([
-    Object.freeze({ metric: "hp", tag: "HP", value: hpValue, sign: hpSign }),
-    Object.freeze({ metric: "posture", tag: postureTag, value: postureValue, sign: postureSign }),
-  ]);
+  return Object.freeze(badges);
 }
 
 /**
