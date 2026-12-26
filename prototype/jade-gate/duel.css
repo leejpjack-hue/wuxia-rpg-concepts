@@ -853,6 +853,54 @@ html[lang="ja"] .duel-actions button[data-tier="tactical"]::after { content: "æˆ
   .replay-step-nums { flex-basis: 100%; margin-top: 1px; gap: 3px; }
   .replay-delta { font-size: 9px; padding: 0 4px; line-height: 1.35; }
 }
+.duel-actions button[data-selected="true"] {
+  border-color: #f3d997;
+  box-shadow: 0 0 0 2px #f3d99755, inset 0 0 18px #f3d99722;
+}
+.duel-action-preview {
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid #d7b26999;
+  background: linear-gradient(180deg, #162629, #0e191c);
+}
+.duel-action-preview[hidden] { display: none; }
+.duel-preview-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.duel-preview-title { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: #e7c27a; }
+.duel-preview-card { font-size: 13px; color: #fff8eb; }
+.duel-preview-controls { margin-left: auto; display: inline-flex; gap: 6px; }
+.duel-preview-confirm, .duel-preview-cancel {
+  padding: 4px 11px; border-radius: 4px; font-size: 11px; font-weight: 700; cursor: pointer;
+}
+.duel-preview-confirm {
+  background: linear-gradient(135deg, #c9a55c, #e8c97d);
+  border: 1px solid #f3d997; color: #141008;
+}
+.duel-preview-cancel {
+  background: #1a2d30; border: 1px solid #5a7471; color: #f5ebd6;
+}
+.duel-preview-metrics { display: flex; flex-wrap: wrap; gap: 6px; }
+.preview-metric, .preview-unknown {
+  padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;
+  font-variant-numeric: tabular-nums; background: #17272a; color: #c7d6d2;
+}
+.preview-metric[data-sign="pos"] { background: #13352b; color: #7ef2c2; }
+.preview-metric[data-sign="neg"] { background: #3a1920; color: #ff9c9c; }
+.preview-unknown { background: #2c2415; color: #f3d997; border: 1px solid #d7b26966; }
+@media (max-width: 700px) {
+  .duel-action-preview { margin: 0 0 5px; padding: 6px 8px; }
+  .duel-preview-head { margin-bottom: 4px; gap: 6px; }
+  .duel-preview-card { font-size: 12px; }
+  .duel-preview-confirm, .duel-preview-cancel { padding: 3px 9px; font-size: 11px; }
+  .duel-preview-metrics { gap: 4px; }
+  .preview-metric, .preview-unknown { padding: 2px 6px; font-size: 10px; }
+}
 @media (max-width: 420px), (max-width: 700px) and (max-height: 740px) {
   body.duel-replay-open .duel-table.duel-live-stage {
     grid-template-rows: 86px auto;

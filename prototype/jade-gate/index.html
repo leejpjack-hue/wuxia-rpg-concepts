@@ -271,6 +271,17 @@
           <button type="button" role="tab" id="tier-tab-special" data-tier-tab="special" aria-selected="false"><span data-i18n="Special">奥義</span><em class="tier-count" id="tier-count-special"></em></button>
           <button type="button" role="tab" id="tier-tab-tactical" data-tier-tab="tactical" aria-selected="false"><span data-i18n="Tactical">戦術</span><em class="tier-count" id="tier-count-tactical"></em></button>
         </div>
+        <section id="duel-action-preview" class="duel-action-preview" hidden aria-live="polite" aria-label="行動の予想結果" data-i18n-aria="Action outcome preview">
+          <div class="duel-preview-head">
+            <span class="duel-preview-title" id="duel-preview-title" data-i18n="EXPECTED OUTCOME">予想結果</span>
+            <strong class="duel-preview-card" id="duel-preview-card"></strong>
+            <div class="duel-preview-controls">
+              <button type="button" id="duel-preview-confirm" class="duel-preview-confirm" data-i18n="Confirm">決定</button>
+              <button type="button" id="duel-preview-cancel" class="duel-preview-cancel" data-i18n="Cancel">取消</button>
+            </div>
+          </div>
+          <div id="duel-preview-metrics" class="duel-preview-metrics"></div>
+        </section>
         <div class="duel-actions" id="duel-actions" data-active-tier="core">
           <button id="card-attack" data-action="attack" data-tier="core"><span><kbd>1</kbd><span data-i18n="Strike">攻撃</span></span><small id="attack-detail"></small></button>
           <button id="card-guard" data-action="guard" data-tier="core"><span><kbd>2</kbd><span data-i18n="Guard">防御</span></span><small data-i18n="Block 80% damage · +20 Flow">被ダメージ80%軽減 · 気＋20</small></button>

@@ -834,4 +834,12 @@ export const messages = {
   'Held guard': '防御',
   'Mended': '回復',
   'Rival': '敵',
+  'Action outcome preview': '行動の予想結果',
+  'EXPECTED OUTCOME': '予想結果',
+  'Confirm': '決定',
+  'Cancel': '取消',
+  'You HP': '自分体力',
+  'Rival HP': '敵体力',
+  'Unknown': '不明',
+  'Rival action hidden — outcome unknown.': '敵の行動不明 — 予想結果：不明',
 };
