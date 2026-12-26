@@ -450,15 +450,22 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
     const stance = getStance();
     const vm = vulnMult(d);
     const beforeRound = d.round;
-    const heroHpBefore = Math.ceil(p.hp);
-    const heroFlowBefore = Math.floor(p.flow);
-    const rivalHpBefore = Math.ceil(enemy.hp);
-    const rivalFocusBefore = enemy.focus || 0;
-    const recordExchange = (heroCard, rivalMove, rivalOutcome) => {
-      const heroHpAfter = Math.ceil(p.hp);
-      const heroFlowAfter = Math.floor(p.flow);
-      const rivalHpAfter = Math.max(0, Math.ceil(enemy.hp));
-      const rivalFocusAfter = enemy.focus || 0;
+    const snapState = () => ({
+      heroHp: Math.ceil(p.hp),
+      heroFlow: Math.floor(p.flow),
+      rivalHp: Math.max(0, Math.ceil(enemy.hp)),
+      rivalFocus: enemy.focus || 0,
+    });
+    const diffState = (from, to) => Object.freeze({
+      heroHpDelta: to.heroHp - from.heroHp,
+      rivalHpDelta: to.rivalHp - from.rivalHp,
+      heroFlowDelta: to.heroFlow - from.heroFlow,
+      rivalFocusDelta: to.rivalFocus - from.rivalFocus,
+    });
+    const zeroDeltas = Object.freeze({ heroHpDelta: 0, rivalHpDelta: 0, heroFlowDelta: 0, rivalFocusDelta: 0 });
+    const beforeSnap = snapState();
+    const recordExchange = (heroCard, rivalMove, rivalOutcome, cardDeltas = zeroDeltas, replyDeltas = zeroDeltas) => {
+      const afterSnap = snapState();
       d.lastExchange = Object.freeze({
         turn: g.turns,
         round: beforeRound,
@@ -469,18 +476,20 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
         heroCard,
         rivalMove,
         rivalOutcome,
-        heroHpBefore,
-        heroHpAfter,
-        heroHpDelta: heroHpAfter - heroHpBefore,
-        heroFlowBefore,
-        heroFlowAfter,
-        heroFlowDelta: heroFlowAfter - heroFlowBefore,
-        rivalHpBefore,
-        rivalHpAfter,
-        rivalHpDelta: rivalHpAfter - rivalHpBefore,
-        rivalFocusBefore,
-        rivalFocusAfter,
-        rivalFocusDelta: rivalFocusAfter - rivalFocusBefore,
+        heroHpBefore: beforeSnap.heroHp,
+        heroHpAfter: afterSnap.heroHp,
+        heroHpDelta: afterSnap.heroHp - beforeSnap.heroHp,
+        heroFlowBefore: beforeSnap.heroFlow,
+        heroFlowAfter: afterSnap.heroFlow,
+        heroFlowDelta: afterSnap.heroFlow - beforeSnap.heroFlow,
+        rivalHpBefore: beforeSnap.rivalHp,
+        rivalHpAfter: afterSnap.rivalHp,
+        rivalHpDelta: afterSnap.rivalHp - beforeSnap.rivalHp,
+        rivalFocusBefore: beforeSnap.rivalFocus,
+        rivalFocusAfter: afterSnap.rivalFocus,
+        rivalFocusDelta: afterSnap.rivalFocus - beforeSnap.rivalFocus,
+        cardDeltas,
+        replyDeltas,
       });
     };
     const resolveRivalOutcome = (wasStunned, wasOpeningStun) => {
@@ -504,9 +513,10 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
       log("You reel, senses scattered — the turn is lost.");
       enemyReply(enemy, next, 0, false);
       enemy.move++;
-      recordExchange("Stunned", stunnedMove, stunnedOutcome);
+      const replyDeltas = diffState(beforeSnap, snapState());
+      recordExchange("Stunned", stunnedMove, stunnedOutcome, zeroDeltas, replyDeltas);
       tickStatuses();
-      recordExchange("Stunned", stunnedMove, stunnedOutcome);
+      if (!g.encounterDone) recordExchange("Stunned", stunnedMove, stunnedOutcome, zeroDeltas, replyDeltas);
       if (p.hp > 0 && g.enemies.length) d.round++;
       else if (p.hp <= 0 && !g.encounterDone) bus.emit("combat:defeat");
       bus.emit("card:changed");
@@ -671,9 +681,11 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
       d.combo = 0;
     }
     const heroCard = cardLabelForAction(action, p, extraArt, signature);
+    const afterCard = snapState();
+    const cardDeltas = diffState(beforeSnap, afterCard);
     if (enemy.hp <= 0) {
       sealFirstDuel(true, { rival: enemy.name, rivalKind: enemy.kind, move: finishingMove(action, p, extraArt, signature) });
-      recordExchange(heroCard, null, "defeated");
+      recordExchange(heroCard, null, "defeated", cardDeltas, zeroDeltas);
       defeatRival(enemy);
     } else {
       const wasOpeningStun = !!d.openingStun;
@@ -686,10 +698,11 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
         log(`${enemy.name} enters a second stance. Incoming damage rises by 20%.`);
         bus.emit("boss:phase", { name: `${enemy.name} · second stance` });
       }
-      recordExchange(heroCard, rivalMove, rivalOutcome);
+      const replyDeltas = diffState(afterCard, snapState());
+      recordExchange(heroCard, rivalMove, rivalOutcome, cardDeltas, replyDeltas);
       if (p.hp > 0 && g.enemies.length) {
         tickStatuses();
-        recordExchange(heroCard, rivalMove, enemy.hp <= 0 ? "defeated" : rivalOutcome);
+        if (!g.encounterDone) recordExchange(heroCard, rivalMove, enemy.hp <= 0 ? "defeated" : rivalOutcome, cardDeltas, replyDeltas);
         if (p.hp > 0 && g.enemies.length) d.round++;
       } else if (p.hp <= 0 && !g.encounterDone) bus.emit("combat:defeat");
     }

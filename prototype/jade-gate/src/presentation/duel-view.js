@@ -2,7 +2,7 @@ import { translate } from "../locales/i18n.js";
 import { DuelCinematic } from "./duel-cinematic.js";
 import { HERO_TECHNIQUES } from "../content/duels.js";
 import { ASSIST_DAMAGE } from "../domain/card-combat.js";
-import { buildExchangeReplay, formatSignedDelta } from "../domain/exchange-replay.js";
+import { buildExchangeReplay, formatSignedDelta, stepNumericBadges } from "../domain/exchange-replay.js";
 import { heroById } from "../content/heroes.js";
 import { weaponById } from "../content/weapons.js";
 import { curioById, techniqueCost } from "../content/curios.js";
@@ -784,7 +784,14 @@ export class DuelView {
       }
       const head = this.document.createElement("span");
       head.className = "replay-step-head";
-      head.textContent = `${i + 1} · ${this.t(step.tag)}`;
+      const num = this.document.createElement("em");
+      num.className = "replay-step-num";
+      num.textContent = String(step.stepNumber || i + 1);
+      const tag = this.document.createElement("span");
+      tag.className = "replay-step-tag";
+      tag.textContent = this.t(step.tag);
+      head.appendChild(num);
+      head.appendChild(tag);
       const body = this.document.createElement("strong");
       body.className = "replay-step-body";
       if (step.kind === "card") {
@@ -796,8 +803,21 @@ export class DuelView {
       } else {
         body.textContent = `${this.t("Flow")} ${formatSignedDelta(step.heroFlowDelta)} (${step.heroFlowAfter}) · ${this.t("Focus")} ${formatSignedDelta(step.rivalFocusDelta)} (${step.rivalFocusAfter})`;
       }
+      const nums = this.document.createElement("div");
+      nums.className = "replay-step-nums";
+      for (const badge of step.badges || stepNumericBadges(step)) {
+        const chip = this.document.createElement("span");
+        chip.className = "replay-delta";
+        if (chip.dataset) {
+          chip.dataset.metric = badge.metric;
+          chip.dataset.sign = badge.sign;
+        }
+        chip.textContent = `${this.t(badge.tag)} ${badge.value}`;
+        nums.appendChild(chip);
+      }
       li.appendChild(head);
       li.appendChild(body);
+      li.appendChild(nums);
       return li;
     });
     list.replaceChildren(...items);

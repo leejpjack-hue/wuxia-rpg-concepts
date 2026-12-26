@@ -1,10 +1,11 @@
 /**
- * Pure read-only exchange replay model for Issue #222 (WU-REPLAY-01):
- * "Replay control plays the last exchange as a short motion strip."
+ * Pure read-only exchange replay model for Issues #222 (WU-REPLAY-01) and #223 (WU-REPLAY-02):
+ * - #222: "Replay control plays the last exchange as a short motion strip."
+ * - #223: "Replay strip labels each step with a number, not a sentence."
  *
  * Converts the frozen `g.duel.lastExchange` snapshot recorded by `card-combat.js`
- * into a 4-step motion strip (card -> rival response -> HP delta -> posture/Flow
- * delta) lasting strictly under 3 seconds and never mutating duel state.
+ * into a 4-step motion strip (numbered 1–4, each carrying exact numeric HP and
+ * posture/Flow/Focus deltas from the record, zero sentences, lasting < 3s).
  */
 import { stanceById } from "../content/special-arts.js";
 
@@ -19,6 +20,14 @@ export function formatSignedDelta(value) {
   return String(n);
 }
 
+/** Sign classification for numeric delta badges ("pos" | "neg" | "zero"). */
+export function deltaSign(value) {
+  const n = Math.trunc(Number(value) || 0);
+  if (n > 0) return "pos";
+  if (n < 0) return "neg";
+  return "zero";
+}
+
 function responseLabelFor(exchange) {
   if (exchange.rivalOutcome === "defeated") return "Defeated";
   if (exchange.rivalOutcome === "stunned") return "Stunned";
@@ -28,59 +37,150 @@ function responseLabelFor(exchange) {
   return exchange.rivalMove || "Strike";
 }
 
+function normalizePhaseDeltas(phase, fallback) {
+  const src = phase && typeof phase === "object" ? phase : fallback;
+  return Object.freeze({
+    heroHpDelta: Math.trunc(Number(src?.heroHpDelta) || 0),
+    rivalHpDelta: Math.trunc(Number(src?.rivalHpDelta) || 0),
+    heroFlowDelta: Math.trunc(Number(src?.heroFlowDelta) || 0),
+    rivalFocusDelta: Math.trunc(Number(src?.rivalFocusDelta) || 0),
+  });
+}
+
+/**
+ * Build compact numeric HP and posture delta tokens for a single replay step (#223).
+ * Never emits sentences; every number comes straight from the recorded exchange.
+ */
+export function stepNumericBadges(step) {
+  if (!step) return Object.freeze([]);
+  const hpHero = Math.trunc(Number(step.hpDelta?.hero) || 0);
+  const hpRival = Math.trunc(Number(step.hpDelta?.rival) || 0);
+  const flow = Math.trunc(Number(step.postureDelta?.heroFlow) || 0);
+  const focus = Math.trunc(Number(step.postureDelta?.rivalFocus) || 0);
+
+  let hpValue = formatSignedDelta(hpHero);
+  let hpSign = deltaSign(hpHero);
+  if (hpHero !== 0 && hpRival !== 0) {
+    hpValue = `${formatSignedDelta(hpHero)}/${formatSignedDelta(hpRival)}`;
+    hpSign = hpHero < 0 ? "neg" : "pos";
+  } else if (hpRival !== 0) {
+    hpValue = formatSignedDelta(hpRival);
+    hpSign = deltaSign(hpRival);
+  }
+
+  let postureTag = "Flow";
+  let postureValue = formatSignedDelta(flow);
+  let postureSign = deltaSign(flow);
+  if (step.kind === "response") {
+    postureTag = "Focus";
+    postureValue = formatSignedDelta(focus);
+    postureSign = deltaSign(focus);
+    if (flow !== 0) {
+      postureValue = `${formatSignedDelta(flow)}/${formatSignedDelta(focus)}`;
+      postureSign = deltaSign(flow);
+    }
+  } else if (flow !== 0 && focus !== 0) {
+    postureValue = `${formatSignedDelta(flow)}/${formatSignedDelta(focus)}`;
+  } else if (flow === 0 && focus !== 0) {
+    postureTag = "Focus";
+    postureValue = formatSignedDelta(focus);
+    postureSign = deltaSign(focus);
+  }
+
+  return Object.freeze([
+    Object.freeze({ metric: "hp", tag: "HP", value: hpValue, sign: hpSign }),
+    Object.freeze({ metric: "posture", tag: postureTag, value: postureValue, sign: postureSign }),
+  ]);
+}
+
 /**
  * Build a pure, immutable 4-step motion strip model from a recorded exchange.
+ * Each step is numbered (1–4) and carries numeric HP and posture deltas from the record.
  * Returns null if no resolved exchange exists yet.
  */
 export function buildExchangeReplay(exchange) {
   if (!exchange || typeof exchange !== "object" || !exchange.heroCard) return null;
   const stance = stanceById(exchange.stance || "jade");
-  const steps = [
-    Object.freeze({
+  const totalHeroHp = Math.trunc(Number(exchange.heroHpDelta) || 0);
+  const totalRivalHp = Math.trunc(Number(exchange.rivalHpDelta) || 0);
+  const totalHeroFlow = Math.trunc(Number(exchange.heroFlowDelta) || 0);
+  const totalRivalFocus = Math.trunc(Number(exchange.rivalFocusDelta) || 0);
+
+  const cardPhase = normalizePhaseDeltas(exchange.cardDeltas, {
+    heroHpDelta: 0,
+    rivalHpDelta: totalRivalHp < 0 ? totalRivalHp : 0,
+    heroFlowDelta: totalHeroFlow,
+    rivalFocusDelta: 0,
+  });
+  const replyPhase = normalizePhaseDeltas(exchange.replyDeltas, {
+    heroHpDelta: totalHeroHp < 0 ? totalHeroHp : 0,
+    rivalHpDelta: totalRivalHp > 0 ? totalRivalHp : 0,
+    heroFlowDelta: 0,
+    rivalFocusDelta: totalRivalFocus,
+  });
+
+  const totalHpDelta = Object.freeze({ hero: totalHeroHp, rival: totalRivalHp });
+  const totalPostureDelta = Object.freeze({ heroFlow: totalHeroFlow, rivalFocus: totalRivalFocus });
+
+  const rawSteps = [
+    {
       id: "card",
       index: 0,
+      stepNumber: 1,
       kind: "card",
       tag: "Card",
       label: exchange.heroCard,
       stanceId: stance.id,
       stanceName: stance.name,
-    }),
-    Object.freeze({
+      hpDelta: Object.freeze({ hero: cardPhase.heroHpDelta, rival: cardPhase.rivalHpDelta }),
+      postureDelta: Object.freeze({ heroFlow: cardPhase.heroFlowDelta, rivalFocus: cardPhase.rivalFocusDelta }),
+    },
+    {
       id: "response",
       index: 1,
+      stepNumber: 2,
       kind: "response",
       tag: "Response",
       label: responseLabelFor(exchange),
       outcome: exchange.rivalOutcome || "replied",
       rivalName: exchange.rivalName || "Rival",
-    }),
-    Object.freeze({
+      hpDelta: Object.freeze({ hero: replyPhase.heroHpDelta, rival: replyPhase.rivalHpDelta }),
+      postureDelta: Object.freeze({ heroFlow: replyPhase.heroFlowDelta, rivalFocus: replyPhase.rivalFocusDelta }),
+    },
+    {
       id: "hp",
       index: 2,
+      stepNumber: 3,
       kind: "hp",
       tag: "HP",
       heroBefore: exchange.heroHpBefore,
       heroAfter: exchange.heroHpAfter,
-      heroDelta: exchange.heroHpDelta,
+      heroDelta: totalHeroHp,
       rivalBefore: exchange.rivalHpBefore,
       rivalAfter: exchange.rivalHpAfter,
-      rivalDelta: exchange.rivalHpDelta,
-    }),
-    Object.freeze({
+      rivalDelta: totalRivalHp,
+      hpDelta: totalHpDelta,
+      postureDelta: totalPostureDelta,
+    },
+    {
       id: "posture",
       index: 3,
+      stepNumber: 4,
       kind: "posture",
       tag: "Posture",
       stanceId: stance.id,
       stanceName: stance.name,
       heroFlowBefore: exchange.heroFlowBefore,
       heroFlowAfter: exchange.heroFlowAfter,
-      heroFlowDelta: exchange.heroFlowDelta,
+      heroFlowDelta: totalHeroFlow,
       rivalFocusBefore: exchange.rivalFocusBefore,
       rivalFocusAfter: exchange.rivalFocusAfter,
-      rivalFocusDelta: exchange.rivalFocusDelta,
-    }),
+      rivalFocusDelta: totalRivalFocus,
+      hpDelta: totalHpDelta,
+      postureDelta: totalPostureDelta,
+    },
   ];
+  const steps = rawSteps.map((step) => Object.freeze({ ...step, badges: stepNumericBadges(step) }));
   const stepMs = REPLAY_STEP_MS;
   const totalDurationMs = steps.length * stepMs;
   return Object.freeze({

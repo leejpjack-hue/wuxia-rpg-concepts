@@ -1,0 +1,40 @@
+{
+  "ok": true,
+  "desktop": {
+    "stepNumbers": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "metricCounts": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "stepTexts": [
+      "1 選択 攻撃 · 玉衡 体力 -27 気 +12",
+      "2 応手 強攻撃 体力 -31 気勢 +1",
+      "3 体力 自分 -31 (89) · 敵 -27 (101) 体力 -31/-27 気 +12/+1",
+      "4 気勢 気 +12 (52) · 気勢 +1 (2) 体力 -31/-27 気 +12/+1"
+    ],
+    "hasSentencePunct": false,
+    "exactConservation": true,
+    "overflowX": false,
+    "leaks": []
+  },
+  "mobile": {
+    "stepCount": 4,
+    "deltaChips": 8,
+    "belowPortraits": true,
+    "aboveActions": true,
+    "overflowX": false,
+    "leaks": []
+  },
+  "devtools": {
+    "pageErrors": [],
+    "consoleErrors": [],
+    "httpErrors": []
+  }
+}
