@@ -35,8 +35,9 @@ function openFieldEncounterCleared(encounter, openClearedSet) {
 }
 
 function resolveActAndSource(session) {
-  const isLive = Boolean(session?.g && session.g.runMode === "campaign" && session.act);
-  if (isLive) return { act: session.act, source: "live", cp: null };
+  if (session?.g && session.g.runMode === "campaign" && session.act) {
+    return { act: session.act, source: "live", cp: null };
+  }
   const cp = session?.profile?.checkpoint || null;
   const cpAct = cp?.actId ? actById(cp.actId) : null;
   if (cp && cpAct) return { act: cpAct, source: "checkpoint", cp };
@@ -51,7 +52,7 @@ function computeClearedSet(session, act, source, cp) {
   if (source === "live") {
     const g = session.g;
     if (session.mode === "waystation") {
-      for (const enc of encounters) cleared.add(enc.id);
+      encounters.forEach((enc) => cleared.add(enc.id));
       return cleared;
     }
     if (g.openField) {
@@ -75,16 +76,14 @@ function computeClearedSet(session, act, source, cp) {
   if (source === "checkpoint" && cp) {
     const stage = String(cp.stage || "");
     if (stage === "waystation" || stage.endsWith("-fall")) {
-      for (const enc of encounters) cleared.add(enc.id);
+      encounters.forEach((enc) => cleared.add(enc.id));
       return cleared;
     }
     if (Array.isArray(cp.openField)) {
       const openCleared = new Set(cp.openField);
       const mapCleared = mapClearedEncounterIds(cp.map?.cleared);
       for (const enc of encounters) {
-        if (openFieldEncounterCleared(enc, openCleared) || mapCleared.has(enc.id)) {
-          cleared.add(enc.id);
-        }
+        if (openFieldEncounterCleared(enc, openCleared) || mapCleared.has(enc.id)) cleared.add(enc.id);
       }
       return cleared;
     }
@@ -97,7 +96,7 @@ function computeClearedSet(session, act, source, cp) {
   }
 
   if (session?.profile?.completedActs?.includes(act.id)) {
-    for (const enc of encounters) cleared.add(enc.id);
+    encounters.forEach((enc) => cleared.add(enc.id));
   }
   return cleared;
 }
@@ -112,35 +111,43 @@ export function campaignTrackerModel(session) {
 
   const clearedSet = computeClearedSet(session, act, source, cp);
   let currentIndex = act.encounters.findIndex((enc) => !clearedSet.has(enc.id));
-
-  // If a live campaign run is explicitly targeting an uncleared encounter, mark it current.
   if (source === "live" && session.encounter?.id && !clearedSet.has(session.encounter.id)) {
     const liveIdx = act.encounters.findIndex((enc) => enc.id === session.encounter.id);
     if (liveIdx >= 0) currentIndex = liveIdx;
   }
 
+  let nextIndex = act.encounters.findIndex(
+    (enc, i) => !clearedSet.has(enc.id) && i > currentIndex,
+  );
+  if (nextIndex < 0 && currentIndex >= 0) {
+    nextIndex = act.encounters.findIndex(
+      (enc, i) => !clearedSet.has(enc.id) && i !== currentIndex,
+    );
+  }
+
   const recap = session?.profile?.lastDuelRecap || null;
   const recapMatchesAct = Boolean(recap && (!recap.actId || recap.actId === act.id));
   let recapTargetId = null;
-  if (recapMatchesAct && clearedSet.size > 0) {
-    if (recap.opponentKind === "boss" && act.bossId && clearedSet.has(act.bossId)) {
-      recapTargetId = act.bossId;
-    } else {
-      for (const enc of act.encounters) {
-        if (clearedSet.has(enc.id)) recapTargetId = enc.id;
+  if (recapMatchesAct) {
+    if (recap.won && clearedSet.size > 0) {
+      if (recap.opponentKind === "boss" && act.bossId && clearedSet.has(act.bossId)) {
+        recapTargetId = act.bossId;
+      } else {
+        for (const enc of act.encounters) {
+          if (clearedSet.has(enc.id)) recapTargetId = enc.id;
+        }
       }
+    } else if (!recap.won && currentIndex >= 0) {
+      recapTargetId = act.encounters[currentIndex].id;
     }
   }
 
-  let markedNext = false;
   const nodes = act.encounters.map((enc, index) => {
     const status = clearedSet.has(enc.id)
       ? "cleared"
       : index === currentIndex
         ? "current"
         : "locked";
-    const isNext = status === "locked" && !markedNext && (currentIndex < 0 || index > currentIndex);
-    if (isNext) markedNext = true;
     return Object.freeze({
       id: enc.id,
       index,
@@ -148,13 +155,13 @@ export function campaignTrackerModel(session) {
       title: enc.title,
       kind: enc.bossId ? "boss" : enc.elite ? "elite" : "duel",
       status,
-      isNext,
-      hasRecap: status === "cleared" && enc.id === recapTargetId,
+      isNext: status === "locked" && index === nextIndex,
+      hasRecap: enc.id === recapTargetId,
     });
   });
 
   const currentNode = currentIndex >= 0 ? nodes[currentIndex] : null;
-  const nextNode = nodes.find((node) => node.isNext) || null;
+  const nextNode = nextIndex >= 0 ? nodes[nextIndex] : null;
   const clearedCount = nodes.filter((node) => node.status === "cleared").length;
 
   return Object.freeze({

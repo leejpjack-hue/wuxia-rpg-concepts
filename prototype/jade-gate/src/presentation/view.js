@@ -117,9 +117,6 @@ export class GameView {
       this.recapOpen = false;
       this.followersOpen = false;
       this.followersPausedFromPass = false;
-      this.trackerOpen = false;
-      this.trackerPausedFromPass = false;
-      this.trackerReturnAfterRecap = false;
       this.codexPausedFromPass = session.mode === "exploring";
       this.codexOpen = true;
       if (this.codexPausedFromPass) session.pause();
@@ -128,12 +125,8 @@ export class GameView {
     if (this.$("open-tracker")) {
       this.$("open-tracker").onclick = () => {
         this.onGesture();
-        this.codexOpen = false;
-        this.armoryOpen = false;
-        this.recapOpen = false;
-        this.followersOpen = false;
-        this.followersPausedFromPass = false;
-        this.trackerReturnAfterRecap = false;
+        this.codexOpen = this.armoryOpen = this.recapOpen = this.followersOpen = false;
+        this.followersPausedFromPass = this.trackerReturnAfterRecap = false;
         this.trackerPausedFromPass = session.mode === "exploring";
         this.trackerOpen = true;
         if (this.trackerPausedFromPass) session.pause();
@@ -147,9 +140,6 @@ export class GameView {
         this.recapOpen = false;
         this.followersOpen = false;
         this.followersPausedFromPass = false;
-        this.trackerOpen = false;
-        this.trackerPausedFromPass = false;
-        this.trackerReturnAfterRecap = false;
         this.armoryPausedFromPass = session.mode === "exploring";
         this.armoryOpen = true;
         if (this.armoryPausedFromPass) session.pause();
@@ -162,9 +152,6 @@ export class GameView {
         this.codexOpen = false;
         this.armoryOpen = false;
         this.recapOpen = false;
-        this.trackerOpen = false;
-        this.trackerPausedFromPass = false;
-        this.trackerReturnAfterRecap = false;
         this.followersPausedFromPass = session.mode === "exploring";
         this.followersOpen = true;
         if (this.followersPausedFromPass) session.pause();
@@ -179,9 +166,6 @@ export class GameView {
         this.armoryOpen = false;
         this.followersOpen = false;
         this.followersPausedFromPass = false;
-        this.trackerOpen = false;
-        this.trackerPausedFromPass = false;
-        this.trackerReturnAfterRecap = false;
         this.recapPausedFromPass = session.mode === "exploring";
         this.recapOpen = true;
         if (this.recapPausedFromPass) session.pause();
@@ -787,6 +771,12 @@ export class GameView {
     }, { primary: true });
   }
   /** Short continue landing card: place, last completed encounter, next unlocked step (#172). */
+  el(tag, cls, text) {
+    const node = this.document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
   renderContinueLanding() {
     const session = this.session;
     const card = session.continueLandingCard() || continueLandingCard(session);
@@ -827,32 +817,19 @@ export class GameView {
     const extra = this.$("modal-extra");
     const tracker = campaignTrackerModel(session);
     if (extra && tracker) {
-      const bar = this.document.createElement("div");
-      bar.className = "continue-tracker-bar";
-      const summary = this.document.createElement("div");
-      summary.className = "continue-tracker-summary";
-      const kicker = this.document.createElement("span");
-      kicker.className = "continue-tracker-kicker";
-      kicker.textContent = `${this.t("Campaign tracker")} · ${this.t(`${tracker.clearedCount}/${tracker.totalCount} cleared`)}`;
-      const line = this.document.createElement("span");
-      line.className = "continue-tracker-text";
       const detail = tracker.nextTitle
         ? `${this.t(tracker.actName)} · ${this.t(`Next: ${tracker.nextTitle}`)}`
         : tracker.currentTitle
           ? `${this.t(tracker.actName)} · ${this.t(`Current: ${tracker.currentTitle}`)}`
           : `${this.t(tracker.actName)} · ${this.t("Act reclaimed")}`;
-      line.textContent = detail;
-      summary.appendChild?.(kicker);
-      summary.appendChild?.(line);
-      const openBtn = this.document.createElement("button");
+      const bar = this.el("div", "continue-tracker-bar");
+      const summary = this.el("div", "continue-tracker-summary");
+      summary.appendChild?.(this.el("span", "continue-tracker-kicker", `${this.t("Campaign tracker")} · ${this.t(`${tracker.clearedCount}/${tracker.totalCount} cleared`)}`));
+      summary.appendChild?.(this.el("span", "continue-tracker-text", detail));
+      const openBtn = this.el("button", "continue-tracker-open", this.t("Open tracker"));
       openBtn.type = "button";
       openBtn.id = "continue-open-tracker";
-      openBtn.className = "continue-tracker-open";
-      openBtn.textContent = this.t("Open tracker");
-      openBtn.onclick = () => this.perform(() => {
-        this.trackerOpen = true;
-        this.render();
-      });
+      openBtn.onclick = () => this.perform(() => { this.trackerOpen = true; this.render(); });
       bar.appendChild?.(summary);
       bar.appendChild?.(openBtn);
       extra.appendChild?.(bar);
@@ -864,71 +841,30 @@ export class GameView {
   renderCampaignTracker() {
     const session = this.session;
     const model = campaignTrackerModel(session);
-    if (!model) {
-      this.trackerOpen = false;
-      this.render();
-      return;
-    }
-    const summaryParts = [this.t(`${model.clearedCount}/${model.totalCount} cleared`)];
-    if (model.currentTitle) summaryParts.push(this.t(`Current: ${model.currentTitle}`));
-    if (model.nextTitle) summaryParts.push(this.t(`Next: ${model.nextTitle}`));
-    else if (model.clearedCount === model.totalCount) summaryParts.push(this.t("Act reclaimed"));
-    this.modal("CAMPAIGN TRACKER", model.actName, summaryParts.join(" · "));
+    if (!model) { this.trackerOpen = false; this.render(); return; }
+    const parts = [this.t(`${model.clearedCount}/${model.totalCount} cleared`)];
+    if (model.currentTitle) parts.push(this.t(`Current: ${model.currentTitle}`));
+    if (model.nextTitle) parts.push(this.t(`Next: ${model.nextTitle}`));
+    else if (model.clearedCount === model.totalCount) parts.push(this.t("Act reclaimed"));
+    this.modal("CAMPAIGN TRACKER", model.actName, parts.join(" · "));
 
-    const list = this.document.createElement("ol");
-    list.className = "campaign-tracker-list";
+    const list = this.el("ol", "campaign-tracker-list");
     for (const node of model.nodes) {
-      const li = this.document.createElement("li");
-      li.className = "tracker-node";
-      if (li.dataset) {
-        li.dataset.trackerId = node.id;
-        li.dataset.trackerStatus = node.status;
-        li.dataset.trackerNext = node.isNext ? "true" : "false";
-      }
-      const main = this.document.createElement("div");
-      main.className = "tracker-node-main";
-      const step = this.document.createElement("span");
-      step.className = "tracker-step";
-      step.textContent = String(node.number).padStart(2, "0");
-      const wrap = this.document.createElement("div");
-      wrap.className = "tracker-title-wrap";
-      const title = this.document.createElement("strong");
-      title.className = "tracker-title";
-      title.textContent = this.t(node.title);
-      wrap.appendChild?.(title);
-      if (node.kind === "elite" || node.kind === "boss") {
-        const kind = this.document.createElement("span");
-        kind.className = "tracker-kind";
-        kind.textContent = this.t(node.kind === "boss" ? "Boss" : "Elite");
-        wrap.appendChild?.(kind);
-      }
-      main.appendChild?.(step);
+      const li = this.el("li", "tracker-node");
+      if (li.dataset) Object.assign(li.dataset, { trackerId: node.id, trackerStatus: node.status, trackerNext: node.isNext ? "true" : "false" });
+      const main = this.el("div", "tracker-node-main");
+      main.appendChild?.(this.el("span", "tracker-step", String(node.number).padStart(2, "0")));
+      const wrap = this.el("div", "tracker-title-wrap");
+      wrap.appendChild?.(this.el("strong", "tracker-title", this.t(node.title)));
+      if (node.kind === "elite" || node.kind === "boss") wrap.appendChild?.(this.el("span", "tracker-kind", this.t(node.kind === "boss" ? "Boss" : "Elite")));
       main.appendChild?.(wrap);
-
-      const meta = this.document.createElement("div");
-      meta.className = "tracker-node-meta";
-      const badgeText = node.status === "cleared"
-        ? "Cleared"
-        : node.status === "current"
-          ? "Current"
-          : node.isNext
-            ? "Next"
-            : "Locked";
-      const badge = this.document.createElement("span");
-      badge.className = "tracker-badge";
-      badge.textContent = this.t(badgeText);
-      meta.appendChild?.(badge);
+      const meta = this.el("div", "tracker-node-meta");
+      const badgeKey = node.status === "cleared" ? "Cleared" : node.status === "current" ? "Current" : node.isNext ? "Next" : "Locked";
+      meta.appendChild?.(this.el("span", "tracker-badge", this.t(badgeKey)));
       if (node.hasRecap) {
-        const recapBtn = this.document.createElement("button");
+        const recapBtn = this.el("button", "tracker-recap-btn", this.t("View last duel"));
         recapBtn.type = "button";
-        recapBtn.className = "tracker-recap-btn";
-        recapBtn.textContent = this.t("View last duel");
-        recapBtn.onclick = () => this.perform(() => {
-          this.trackerReturnAfterRecap = true;
-          this.trackerOpen = false;
-          this.recapOpen = true;
-          this.render();
-        });
+        recapBtn.onclick = () => this.perform(() => { this.trackerReturnAfterRecap = true; this.trackerOpen = false; this.recapOpen = true; this.render(); });
         meta.appendChild?.(recapBtn);
       }
       li.appendChild?.(main);
@@ -936,14 +872,10 @@ export class GameView {
       list.appendChild?.(li);
     }
     this.$("choices").appendChild(list);
-
     this.button("Close", () => {
-      this.trackerOpen = false;
-      this.trackerReturnAfterRecap = false;
-      if (this.trackerPausedFromPass) {
-        this.trackerPausedFromPass = false;
-        session.resume();
-      } else this.render();
+      this.trackerOpen = this.trackerReturnAfterRecap = false;
+      if (this.trackerPausedFromPass) { this.trackerPausedFromPass = false; session.resume(); }
+      else this.render();
     }, { primary: true });
   }
   /** Plain-language recap of the last completed duel (distinct from Codex; #170). */
@@ -1077,6 +1009,9 @@ export class GameView {
       this.trackerPausedFromPass = false;
       this.trackerReturnAfterRecap = false;
     }
+    if (this.codexOpen || this.armoryOpen || this.followersOpen) {
+      this.trackerOpen = this.trackerReturnAfterRecap = false;
+    }
     if (mode === "menu") {
       this.refreshMenu();
       if (this.codexOpen) this.renderCodex();
@@ -1142,10 +1077,7 @@ export class GameView {
         this.button("Resume journey", () => session.resume(), { primary: true });
         if (campaign && !midDuel) {
           this.button("Campaign tracker", () => {
-            this.codexOpen = false;
-            this.armoryOpen = false;
-            this.recapOpen = false;
-            this.followersOpen = false;
+            this.codexOpen = this.armoryOpen = this.recapOpen = this.followersOpen = this.trackerReturnAfterRecap = false;
             this.trackerOpen = true;
             this.render();
           });
@@ -1153,7 +1085,6 @@ export class GameView {
             this.codexOpen = false;
             this.recapOpen = false;
             this.followersOpen = false;
-            this.trackerOpen = false;
             this.armoryOpen = true;
             this.render();
           });
@@ -1292,16 +1223,13 @@ export class GameView {
         );
       }
       this.button("Campaign tracker", () => {
-        this.codexOpen = false;
-        this.armoryOpen = false;
-        this.recapOpen = false;
+        this.codexOpen = this.armoryOpen = this.recapOpen = this.trackerReturnAfterRecap = false;
         this.trackerOpen = true;
         this.render();
       });
       this.button("Armory", () => {
         this.codexOpen = false;
         this.recapOpen = false;
-        this.trackerOpen = false;
         this.armoryOpen = true;
         this.render();
       });
