@@ -844,4 +844,7 @@ export const messages = {
   'Rival action hidden — outcome unknown.': '敵の行動不明 — 予想結果：不明',
   'Wins duel': '勝利',
   'Loses duel': '敗北',
+  'Location': '場所',
+  'Last result': '直前の結果',
+  'Next step': '次の行動',
 };

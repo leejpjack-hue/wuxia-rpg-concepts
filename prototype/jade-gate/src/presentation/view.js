@@ -17,7 +17,7 @@ import {
 } from "../content/weapons.js";
 import { weaponSourceEnemyName } from "../domain/weapon-drops.js";
 import { followerCatalogModel } from "../domain/follower-catalog.js";
-import { continueLandingCard } from "../domain/continue-landing.js";
+import { CONTINUE_CARD_ICONS, continueLandingCard } from "../domain/continue-landing.js";
 import { defeatSummaryModel } from "../domain/defeat-summary.js";
 import { JUDGEMENT, SHOP_STOCK, shopItemById, signatureById } from "../content/expansion.js";
 import { DUEL_ENEMIES } from "../content/duels.js";
@@ -760,10 +760,31 @@ export class GameView {
       card.heading,
       "Continue restores the saved encounter boundary or a story, upgrade, or tea-house scene — not a mid-duel turn or mid-turn snapshot.",
     );
-    const rows = [card.placeLine, card.lastLine, card.nextLine];
-    for (const label of rows) {
-      const b = this.button(label, () => {}, { disabled: true, parent: "choices" });
-      b.className = "upgrade codex-entry";
+    const items = card.items || [
+      { id: "location", iconId: "location", label: "Location", value: card.place, line: card.placeLine },
+      { id: "result", iconId: "result", label: "Last result", value: card.lastCompleted, line: card.lastLine },
+      { id: "next", iconId: "next", label: "Next step", value: card.nextStep, line: card.nextLine },
+    ];
+    for (const item of items) {
+      const b = this.button(item.line, () => {}, { disabled: true, parent: "choices" });
+      b.className = "upgrade codex-entry continue-item";
+      if (b.dataset) b.dataset.continueItem = item.id;
+      b.setAttribute?.("aria-label", this.t(item.line));
+      const icon = this.document.createElement("span");
+      icon.className = "continue-item-icon";
+      icon.setAttribute?.("aria-hidden", "true");
+      icon.innerHTML = CONTINUE_CARD_ICONS[item.iconId] || "";
+      const body = this.document.createElement("span");
+      body.className = "continue-item-body";
+      const lbl = this.document.createElement("span");
+      lbl.className = "continue-item-label";
+      lbl.textContent = this.t(item.label);
+      const val = this.document.createElement("strong");
+      val.className = "continue-item-value";
+      val.textContent = this.t(item.value);
+      body.appendChild?.(lbl);
+      body.appendChild?.(val);
+      b.replaceChildren?.(icon, body);
     }
     this.button(card.dismissLabel, () => session.dismissContinueLanding(), { primary: true });
   }
