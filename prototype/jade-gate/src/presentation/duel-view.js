@@ -2,6 +2,7 @@ import { translate } from "../locales/i18n.js";
 import { DuelCinematic } from "./duel-cinematic.js";
 import { HERO_TECHNIQUES } from "../content/duels.js";
 import { ASSIST_DAMAGE } from "../domain/card-combat.js";
+import { buildExchangeReplay, formatSignedDelta } from "../domain/exchange-replay.js";
 import { heroById } from "../content/heroes.js";
 import { weaponById } from "../content/weapons.js";
 import { curioById, techniqueCost } from "../content/curios.js";
@@ -83,6 +84,8 @@ export class DuelView {
     this._lastTrackKey = "";
     this._lastLogKey = "";
     this._swipeOrigin = null;
+    this._replayTimer = 0;
+    this._replayState = null;
     this.cinematic = new DuelCinematic(document, this.$("duel-table"), (cue) => session.bus.emit("audio:sfx", cue), (text) => this.t(text));
     this.actionButtons = [...document.querySelectorAll("[data-action]")];
     for (const button of this.actionButtons)
@@ -103,6 +106,15 @@ export class DuelView {
     if (resultRetry) resultRetry.onclick = () => session.retryFirstDuel();
     const resultContinue = this.$("duel-result-continue");
     if (resultContinue) resultContinue.onclick = () => session.acknowledgeFirstDuelResult();
+    const replayOpen = this.$("duel-replay-open");
+    if (replayOpen) replayOpen.onclick = () => this.startReplay();
+    const replaySkip = this.$("duel-replay-skip");
+    if (replaySkip) replaySkip.onclick = (event) => {
+      event?.stopPropagation?.();
+      this.skipReplay();
+    };
+    const replayStrip = this.$("duel-replay-strip");
+    if (replayStrip) replayStrip.onclick = () => this.skipReplay();
     const intentBadge = this.$("intent-badge");
     if (intentBadge) {
       intentBadge.onclick = () => {
@@ -145,6 +157,11 @@ export class DuelView {
         }
         return;
       }
+      if (this._replayState?.active && (event.key === "Escape" || event.key === " " || event.key === "Enter")) {
+        event.preventDefault();
+        this.skipReplay();
+        return;
+      }
       if (event.key === "Escape" && ["playing", "paused"].includes(session.mode)) {
         event.preventDefault();
         session.pause();
@@ -159,6 +176,9 @@ export class DuelView {
     document.addEventListener("keydown", this.keydown);
     this.off = [
       session.bus.on("settings:changed", (settings) => {
+        if (this._replayState?.active && !!settings.reducedMotion !== this._replayState.reduced) {
+          this.skipReplay();
+        }
         if (this.language !== settings.language) {
           this.language = settings.language;
           this._lastTrackKey = "";
@@ -170,6 +190,7 @@ export class DuelView {
       session.bus.on("card:changed", () => this.render()),
       session.bus.on("duel:result", () => this.render()),
       session.bus.on("state:changed", ({ previous, current }) => {
+        this.skipReplay();
         this.cinematic.cancel();
         this.busy = false;
         this.$("duel-table").className = "duel-table";
@@ -232,6 +253,7 @@ export class DuelView {
 
   act(action) {
     if (this.busy || this.session.mode !== "playing") return;
+    this.skipReplay();
     this.onGesture();
     this.busy = true;
     try {
@@ -256,6 +278,7 @@ export class DuelView {
   /** WU-PARTY-09I: once-per-duel free assist after lead dealt damage. */
   assist() {
     if (this.busy || this.session.mode !== "playing") return;
+    this.skipReplay();
     this.onGesture();
     const g = this.session.g, d = g?.duel, enemy = g?.enemies?.[0];
     const followers = g?.party?.followers;
@@ -658,6 +681,126 @@ export class DuelView {
       }));
     }
     this.renderFirstDuelResult(d);
+    this.renderReplay();
+  }
+
+  /** Play the last resolved exchange as a <3s motion strip without mutating game state (#222). */
+  startReplay() {
+    const exchange = this.session.g?.duel?.lastExchange;
+    if (!exchange || this.busy || this.session.mode !== "playing" || this.session.g?.duel?.result?.pending) {
+      return false;
+    }
+    const model = buildExchangeReplay(exchange);
+    if (!model) return false;
+    this.onGesture();
+    if (this._replayTimer) {
+      clearTimeout(this._replayTimer);
+      this._replayTimer = 0;
+    }
+    const reduced = !!this.session.profile?.settings?.reducedMotion;
+    this._replayState = {
+      active: true,
+      stepIndex: reduced ? model.steps.length - 1 : 0,
+      model,
+      reduced,
+    };
+    this.renderReplay();
+    if (!reduced) {
+      const advance = () => {
+        if (!this._replayState?.active) return;
+        const next = this._replayState.stepIndex + 1;
+        if (next >= this._replayState.model.steps.length) {
+          this.skipReplay();
+          return;
+        }
+        this._replayState.stepIndex = next;
+        this.renderReplay();
+        this._replayTimer = setTimeout(advance, this._replayState.model.stepMs);
+      };
+      this._replayTimer = setTimeout(advance, model.stepMs);
+    }
+    return true;
+  }
+
+  /** Skip/dismiss the active exchange replay immediately with one tap (#222). */
+  skipReplay() {
+    const wasActive = !!this._replayState?.active;
+    if (this._replayTimer) {
+      clearTimeout(this._replayTimer);
+      this._replayTimer = 0;
+    }
+    this._replayState = null;
+    this.renderReplay();
+    return wasActive;
+  }
+
+  /** Sync the Replay button and motion strip DOM from recorded exchange state (#222). */
+  renderReplay() {
+    const exchange = this.session.g?.duel?.lastExchange || null;
+    const pendingResult = !!this.session.g?.duel?.result?.pending;
+    const available = !!exchange && this.session.mode === "playing" && !this.busy && !pendingResult;
+    const isOpen = !!this._replayState?.active && available;
+    const btn = this.$("duel-replay-open");
+    if (btn) {
+      btn.hidden = !available;
+      btn.disabled = !available;
+      btn.textContent = this.t("Replay last turn");
+      btn.setAttribute?.("aria-expanded", String(isOpen));
+      btn.setAttribute?.("aria-controls", "duel-replay-strip");
+    }
+    const strip = this.$("duel-replay-strip");
+    if (!strip) return;
+    if (!isOpen) {
+      if (this._replayTimer) {
+        clearTimeout(this._replayTimer);
+        this._replayTimer = 0;
+      }
+      this._replayState = null;
+      strip.hidden = true;
+      return;
+    }
+    const { model, stepIndex, reduced } = this._replayState;
+    strip.hidden = false;
+    if (strip.dataset) {
+      strip.dataset.reducedMotion = reduced ? "true" : "false";
+      strip.dataset.step = String(stepIndex + 1);
+    }
+    const title = this.$("duel-replay-title");
+    if (title) title.textContent = this.t("LAST EXCHANGE");
+    const progress = this.$("duel-replay-progress");
+    if (progress) progress.textContent = `${stepIndex + 1}/${model.steps.length}`;
+    const skip = this.$("duel-replay-skip");
+    if (skip) skip.textContent = this.t("Skip");
+
+    const list = this.$("duel-replay-steps");
+    if (!list) return;
+    const items = model.steps.map((step, i) => {
+      const li = this.document.createElement("li");
+      li.className = "replay-step";
+      const state = reduced || i < stepIndex ? "done" : i === stepIndex ? "active" : "upcoming";
+      if (li.dataset) {
+        li.dataset.kind = step.kind;
+        li.dataset.state = state;
+      }
+      const head = this.document.createElement("span");
+      head.className = "replay-step-head";
+      head.textContent = `${i + 1} · ${this.t(step.tag)}`;
+      const body = this.document.createElement("strong");
+      body.className = "replay-step-body";
+      if (step.kind === "card") {
+        body.textContent = `${this.t(step.label)} · ${this.t(step.stanceName)}`;
+      } else if (step.kind === "response") {
+        body.textContent = this.t(step.label);
+      } else if (step.kind === "hp") {
+        body.textContent = `${this.t("You")} ${formatSignedDelta(step.heroDelta)} (${step.heroAfter}) · ${this.t("Rival")} ${formatSignedDelta(step.rivalDelta)} (${step.rivalAfter})`;
+      } else {
+        body.textContent = `${this.t("Flow")} ${formatSignedDelta(step.heroFlowDelta)} (${step.heroFlowAfter}) · ${this.t("Focus")} ${formatSignedDelta(step.rivalFocusDelta)} (${step.rivalFocusAfter})`;
+      }
+      li.appendChild(head);
+      li.appendChild(body);
+      return li;
+    });
+    list.replaceChildren(...items);
   }
 
   /** One sentence for the first duel, on the table, before the next screen. */
@@ -744,6 +887,7 @@ export class DuelView {
   }
 
   dispose() {
+    this.skipReplay();
     this.stopLiveStageLoop();
     this.cinematic.cancel();
     this.document.body?.classList?.remove?.("duel-mobile-active");

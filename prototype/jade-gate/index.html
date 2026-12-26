@@ -219,7 +219,7 @@
         </article>
       </div>
       <section class="turn-panel" aria-label="行動を選択" data-i18n-aria="Choose your action">
-        <div class="turn-heading"><div><p class="eyebrow" data-i18n="READ THE RIVAL · CHOOSE YOUR MOVE">敵を読み、一手を選べ</p><button type="button" id="duel-reference-open" class="duel-reference-open" hidden data-i18n="How this duel works">この決闘の仕組み</button></div><span id="turn-status" role="status" aria-live="polite" data-i18n="Your turn. Take your time.">あなたの番です。じっくり考えましょう。</span></div>
+        <div class="turn-heading"><div><p class="eyebrow" data-i18n="READ THE RIVAL · CHOOSE YOUR MOVE">敵を読み、一手を選べ</p><div class="turn-heading-tools"><button type="button" id="duel-reference-open" class="duel-reference-open" hidden data-i18n="How this duel works">この決闘の仕組み</button><button type="button" id="duel-replay-open" class="duel-replay-open" hidden data-i18n="Replay last turn">直前を再生</button></div></div><span id="turn-status" role="status" aria-live="polite" data-i18n="Your turn. Take your time.">あなたの番です。じっくり考えましょう。</span></div>
         <div id="duel-result" class="duel-result" hidden>
           <p id="duel-result-line" role="status"></p>
           <p id="duel-result-next" class="duel-result-next" hidden></p>
@@ -248,6 +248,14 @@
             <button type="button" id="duel-reference-close" data-i18n="Close">閉じる</button>
           </div>
         </aside>
+        <section id="duel-replay-strip" class="duel-replay-strip" hidden aria-label="直前の攻防リプレイ" data-i18n-aria="Last exchange replay">
+          <div class="duel-replay-head">
+            <span class="duel-replay-title" id="duel-replay-title" data-i18n="LAST EXCHANGE">直前の攻防</span>
+            <span class="duel-replay-progress" id="duel-replay-progress"></span>
+            <button type="button" id="duel-replay-skip" class="duel-replay-skip" data-i18n="Skip">スキップ</button>
+          </div>
+          <ol id="duel-replay-steps" class="duel-replay-steps"></ol>
+        </section>
         <div class="intent-badge" id="intent-badge"><span data-i18n="NEXT MOVE">敵の次の行動</span><strong id="enemy-intent"></strong><p id="intent-detail"></p><small id="intent-next"></small><small id="enemy-focus" hidden></small></div>
         <div class="stance-picker" id="stance-picker" role="group" aria-label="戦闘構え" data-i18n-aria="Combat stance">
           <span class="stance-label" data-i18n="STANCE">構え</span>

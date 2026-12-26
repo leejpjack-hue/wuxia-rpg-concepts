@@ -1,0 +1,33 @@
+{
+  "ok": true,
+  "hiddenBeforeTurn": true,
+  "desktop": {
+    "stripVisible": true,
+    "stepCount": 4,
+    "steps": [
+      "1 · 選択防御 · 玉衡",
+      "2 · 応手強攻撃",
+      "3 · 体力自分 -6 (114) · 敵 0 (128)",
+      "4 · 気勢気 +20 (60) · 気勢 +1 (2)"
+    ],
+    "stateUnchanged": true,
+    "overflowX": false,
+    "leaks": []
+  },
+  "desktopSkipped": true,
+  "mobile": {
+    "stripVisible": true,
+    "stepCount": 4,
+    "overflowX": false,
+    "belowPortraits": true,
+    "aboveActions": true,
+    "actionsBottom": 753,
+    "leaks": []
+  },
+  "mobileSkipped": true,
+  "devtools": {
+    "pageErrors": [],
+    "consoleErrors": [],
+    "httpErrors": []
+  }
+}
