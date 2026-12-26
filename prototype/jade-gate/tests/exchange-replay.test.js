@@ -147,10 +147,12 @@ test("issue #222: buildExchangeReplay builds a <3s frozen 4-step strip from exac
   assert.equal(model.steps[3].heroFlowDelta, 16);
   assert.equal(model.steps[3].rivalFocusDelta, 1);
 
-  // Special outcomes (stunned, ambushed, defeated) map cleanly without inventing moves.
+  // Special outcomes (stunned, ambushed, defeated, guarded, mended) map cleanly without inventing moves.
   assert.equal(buildExchangeReplay({ heroCard: "Strike", rivalOutcome: "defeated" }).steps[1].label, "Defeated");
   assert.equal(buildExchangeReplay({ heroCard: "Mountain Bell", rivalOutcome: "stunned" }).steps[1].label, "Stunned");
   assert.equal(buildExchangeReplay({ heroCard: "Strike", rivalOutcome: "ambushed" }).steps[1].label, "Reeling");
+  assert.equal(buildExchangeReplay({ heroCard: "Strike", rivalOutcome: "guarded" }).steps[1].label, "Held guard");
+  assert.equal(buildExchangeReplay({ heroCard: "Strike", rivalOutcome: "mended" }).steps[1].label, "Mended");
 });
 
 test("issue #222: Replay is available after each resolved turn, matches exact exchange values, skips in one tap, and never mutates state", () => {
@@ -185,15 +187,17 @@ test("issue #222: Replay is available after each resolved turn, matches exact ex
   assert.equal(ex1.rivalHpBefore, rivalHpBefore);
   assert.equal(ex1.rivalMove, rivalMove);
 
-  // Replay control is now visible and enabled.
+  // Replay control is now visible and enabled with accurate ARIA state.
   assert.equal(nodes["duel-replay-open"].hidden, false);
   assert.equal(nodes["duel-replay-open"].disabled, false);
   assert.equal(nodes["duel-replay-open"].textContent, "Replay last turn");
+  assert.equal(nodes["duel-replay-open"].getAttribute("aria-expanded"), "false");
 
   // Snapshot before starting Replay -> playing & skipping must NOT mutate ANY duel state.
   const before = duelSnapshot(game);
   nodes["duel-replay-open"].onclick();
   assert.equal(nodes["duel-replay-strip"].hidden, false);
+  assert.equal(nodes["duel-replay-open"].getAttribute("aria-expanded"), "true");
   assert.equal(nodes["duel-replay-strip"].dataset.reducedMotion, "true");
   const textsEn = readStepTexts(nodes);
   assert.equal(textsEn.length, 4);
@@ -205,7 +209,6 @@ test("issue #222: Replay is available after each resolved turn, matches exact ex
 
   // Switching to Japanese keeps all replay labels & steps 100% leak-free.
   game.setSetting("language", "ja");
-  duel.renderReplay();
   const textsJa = readStepTexts(nodes);
   for (const line of [
     nodes["duel-replay-open"].textContent,
@@ -220,6 +223,7 @@ test("issue #222: Replay is available after each resolved turn, matches exact ex
   // One-tap Skip closes strip immediately without mutating game state.
   nodes["duel-replay-skip"].onclick();
   assert.equal(nodes["duel-replay-strip"].hidden, true);
+  assert.equal(nodes["duel-replay-open"].getAttribute("aria-expanded"), "false");
   assert.deepEqual(duelSnapshot(game), before);
 
   // Clicking the strip itself also skips with one tap; Escape skips without pausing the duel.
@@ -246,28 +250,100 @@ test("issue #222: Replay is available after each resolved turn, matches exact ex
   duel.dispose();
 });
 
-test("issue #222: timed motion replay advances steps and auto-completes under 3 seconds, and new duel resets lastExchange", async () => {
+test("issue #222: timed motion replay advances through all 4 steps and auto-completes strictly under 3 seconds", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
   const { game, duel, nodes } = mountDuel("en", { reducedMotion: false });
   game.start("zhao-yun", "quickplay", "jade-gate", quickParty("zhao-yun"));
   assert.equal(game.beginDuel(0), true);
   assert.equal(game.combat.act("guard"), true);
   const before = duelSnapshot(game);
 
-  // Start animated replay (step 0 active, steps 1..3 upcoming).
   assert.equal(duel.startReplay(), true);
   assert.equal(nodes["duel-replay-strip"].hidden, false);
   assert.equal(nodes["duel-replay-strip"].dataset.reducedMotion, "false");
   assert.equal(nodes["duel-replay-strip"].dataset.step, "1");
+  assert.equal(nodes["duel-replay-progress"].textContent, "1/4");
   assert.equal(nodes["duel-replay-steps"].children[0].dataset.state, "active");
   assert.equal(nodes["duel-replay-steps"].children[1].dataset.state, "upcoming");
 
-  // Starting a new duel resets lastExchange and hides replay cleanly.
-  assert.equal(duel.skipReplay(), true);
+  // Step 1 -> Step 2 (650ms)
+  t.mock.timers.tick(REPLAY_STEP_MS);
+  assert.equal(nodes["duel-replay-strip"].dataset.step, "2");
+  assert.equal(nodes["duel-replay-progress"].textContent, "2/4");
+  assert.equal(nodes["duel-replay-steps"].children[0].dataset.state, "done");
+  assert.equal(nodes["duel-replay-steps"].children[1].dataset.state, "active");
+
+  // Step 2 -> Step 3 (1300ms)
+  t.mock.timers.tick(REPLAY_STEP_MS);
+  assert.equal(nodes["duel-replay-strip"].dataset.step, "3");
+  assert.equal(nodes["duel-replay-progress"].textContent, "3/4");
+
+  // Step 3 -> Step 4 (1950ms)
+  t.mock.timers.tick(REPLAY_STEP_MS);
+  assert.equal(nodes["duel-replay-strip"].dataset.step, "4");
+  assert.equal(nodes["duel-replay-progress"].textContent, "4/4");
+  assert.equal(nodes["duel-replay-strip"].hidden, false);
+
+  // Auto-completes at 4 * 650ms = 2600ms (< 3000ms) with zero state mutation.
+  t.mock.timers.tick(REPLAY_STEP_MS);
+  assert.equal(nodes["duel-replay-strip"].hidden, true);
+  assert.equal(nodes["duel-replay-open"].getAttribute("aria-expanded"), "false");
+  assert.deepEqual(duelSnapshot(game), before);
+
+  // Toggling reducedMotion while timed replay is active cleanly cancels the timer and hides strip.
+  assert.equal(duel.startReplay(), true);
+  assert.equal(nodes["duel-replay-strip"].hidden, false);
+  game.setSetting("reducedMotion", true);
   assert.equal(nodes["duel-replay-strip"].hidden, true);
   assert.deepEqual(duelSnapshot(game), before);
 
+  // Pausing while replay is active cancels replay cleanly.
+  assert.equal(duel.startReplay(), true);
+  assert.equal(nodes["duel-replay-strip"].hidden, false);
+  game.pause();
+  assert.equal(nodes["duel-replay-strip"].hidden, true);
+  game.resume();
+  assert.equal(nodes["duel-replay-strip"].hidden, true);
+  duel.dispose();
+});
+
+test("issue #222: tea, technique-stun, hero-stunned, and rival-defeated turns record accurate exchanges before duel:won fires", () => {
+  const { game, duel, nodes } = mountDuel("en", { reducedMotion: true });
+  game.start("lu-zhishen", "quickplay", "jade-gate", quickParty("lu-zhishen"));
+  assert.equal(game.beginDuel(0), true);
+
+  // 1. Healing tea records exact positive HP recovery delta.
+  game.g.p.hp = 50;
+  game.g.enemies[0].pattern = ["guard"];
+  game.g.enemies[0].move = 0;
+  assert.equal(game.combat.act("tea"), true);
+  assert.equal(game.g.duel.lastExchange.heroCard, "Healing tea");
+  assert.equal(game.g.duel.lastExchange.heroHpDelta, 30);
+  assert.equal(game.g.duel.lastExchange.rivalOutcome, "guarded");
+
+  // 2. Lu Zhishen's Mountain Bell stuns the rival and records exact Flow spend + stunned outcome.
+  game.g.p.flow = 80;
+  assert.equal(game.combat.act("technique"), true);
+  assert.equal(game.g.duel.lastExchange.heroCard, game.g.p.skill);
+  assert.equal(game.g.duel.lastExchange.rivalOutcome, "stunned");
+  assert.equal(game.g.duel.lastExchange.rivalMove, null);
+  assert.ok(game.g.duel.lastExchange.heroFlowDelta < 0);
+
+  // 3. Stunned hero turn records heroCard "Stunned".
+  game.g.duel.status.hero.stunned = true;
+  assert.equal(game.combat.act("attack"), true);
+  assert.equal(game.g.duel.lastExchange.heroCard, "Stunned");
+
+  // 4. Rival defeated records lastExchange BEFORE duel:won listeners fire, and new duel resets it to null.
+  let seenOnWon = null;
+  const off = game.bus.on("duel:won", () => { seenOnWon = game.g.duel.lastExchange; });
   game.g.enemies[0].hp = 1;
   assert.equal(game.combat.act("attack"), true);
+  off();
+  assert.ok(seenOnWon, "lastExchange must already be recorded when duel:won fires");
+  assert.equal(seenOnWon.rivalOutcome, "defeated");
+  assert.equal(seenOnWon.rivalHpAfter, 0);
+
   if (game.g.duel?.result?.pending) game.acknowledgeFirstDuelResult();
   assert.equal(game.beginDuel(0), true);
   assert.equal(game.g.duel.lastExchange, null);

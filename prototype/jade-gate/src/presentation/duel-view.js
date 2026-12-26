@@ -176,6 +176,9 @@ export class DuelView {
     document.addEventListener("keydown", this.keydown);
     this.off = [
       session.bus.on("settings:changed", (settings) => {
+        if (this._replayState?.active && !!settings.reducedMotion !== this._replayState.reduced) {
+          this.skipReplay();
+        }
         if (this.language !== settings.language) {
           this.language = settings.language;
           this._lastTrackKey = "";
@@ -736,15 +739,18 @@ export class DuelView {
     const exchange = this.session.g?.duel?.lastExchange || null;
     const pendingResult = !!this.session.g?.duel?.result?.pending;
     const available = !!exchange && this.session.mode === "playing" && !this.busy && !pendingResult;
+    const isOpen = !!this._replayState?.active && available;
     const btn = this.$("duel-replay-open");
     if (btn) {
       btn.hidden = !available;
       btn.disabled = !available;
       btn.textContent = this.t("Replay last turn");
+      btn.setAttribute?.("aria-expanded", String(isOpen));
+      btn.setAttribute?.("aria-controls", "duel-replay-strip");
     }
     const strip = this.$("duel-replay-strip");
     if (!strip) return;
-    if (!this._replayState?.active || !available) {
+    if (!isOpen) {
       if (this._replayTimer) {
         clearTimeout(this._replayTimer);
         this._replayTimer = 0;

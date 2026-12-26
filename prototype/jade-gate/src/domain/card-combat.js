@@ -483,6 +483,13 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
         rivalFocusDelta: rivalFocusAfter - rivalFocusBefore,
       });
     };
+    const resolveRivalOutcome = (wasStunned, wasOpeningStun) => {
+      if (wasStunned) return "stunned";
+      if (wasOpeningStun) return "ambushed";
+      if (next.kind === "guard") return "guarded";
+      if (next.kind === "mend" || (next.special && !!specialFor(enemy.kind)?.mend)) return "mended";
+      return "replied";
+    };
     let damage = 0, protect = 0, stunned = false;
     d.lastAction = action;
     d.lastIncoming = 0;
@@ -492,18 +499,14 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
       d.status.hero.stunned = false;
       d.combo = 0;
       const wasOpeningStun = !!d.openingStun;
+      const stunnedOutcome = resolveRivalOutcome(false, wasOpeningStun);
+      const stunnedMove = stunnedOutcome === "ambushed" ? null : next.name;
       log("You reel, senses scattered — the turn is lost.");
       enemyReply(enemy, next, 0, false);
       enemy.move++;
+      recordExchange("Stunned", stunnedMove, stunnedOutcome);
       tickStatuses();
-      const stunnedOutcome = wasOpeningStun
-        ? "ambushed"
-        : next.kind === "guard"
-          ? "guarded"
-          : next.kind === "mend"
-            ? "mended"
-            : "replied";
-      recordExchange("Stunned", stunnedOutcome === "ambushed" ? null : next.name, stunnedOutcome);
+      recordExchange("Stunned", stunnedMove, stunnedOutcome);
       if (p.hp > 0 && g.enemies.length) d.round++;
       else if (p.hp <= 0 && !g.encounterDone) bus.emit("combat:defeat");
       bus.emit("card:changed");
@@ -670,10 +673,12 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
     const heroCard = cardLabelForAction(action, p, extraArt, signature);
     if (enemy.hp <= 0) {
       sealFirstDuel(true, { rival: enemy.name, rivalKind: enemy.kind, move: finishingMove(action, p, extraArt, signature) });
-      defeatRival(enemy);
       recordExchange(heroCard, null, "defeated");
+      defeatRival(enemy);
     } else {
       const wasOpeningStun = !!d.openingStun;
+      const rivalOutcome = resolveRivalOutcome(stunned, wasOpeningStun);
+      const rivalMove = (rivalOutcome === "stunned" || rivalOutcome === "ambushed") ? null : next.name;
       enemyReply(enemy, next, protect, stunned);
       enemy.move++;
       if (enemy.type === "boss" && enemy.phase === 0 && enemy.hp <= enemy.maxHp / 2) {
@@ -681,20 +686,12 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
         log(`${enemy.name} enters a second stance. Incoming damage rises by 20%.`);
         bus.emit("boss:phase", { name: `${enemy.name} · second stance` });
       }
+      recordExchange(heroCard, rivalMove, rivalOutcome);
       if (p.hp > 0 && g.enemies.length) {
         tickStatuses();
+        recordExchange(heroCard, rivalMove, enemy.hp <= 0 ? "defeated" : rivalOutcome);
         if (p.hp > 0 && g.enemies.length) d.round++;
       } else if (p.hp <= 0 && !g.encounterDone) bus.emit("combat:defeat");
-      const rivalOutcome = stunned
-        ? "stunned"
-        : wasOpeningStun
-          ? "ambushed"
-          : next.kind === "guard"
-            ? "guarded"
-            : next.kind === "mend"
-              ? "mended"
-              : "replied";
-      recordExchange(heroCard, (rivalOutcome === "stunned" || rivalOutcome === "ambushed") ? null : next.name, rivalOutcome);
     }
     bus.emit("card:changed");
     return true;
