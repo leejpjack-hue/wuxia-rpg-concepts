@@ -4,11 +4,13 @@ import { HERO_TECHNIQUES } from "../content/duels.js";
 import { ASSIST_DAMAGE } from "../domain/card-combat.js";
 import {
   buildExchangeReplay,
+  deltaSign,
   formatSignedDelta,
   prefersReducedMotion,
   replayStepState,
   stepNumericBadges,
 } from "../domain/exchange-replay.js";
+import { simulateCardOutcome } from "../domain/action-preview.js";
 import {
   STATUS_ICON_SVG,
   STATUS_MOTION_MS,
@@ -99,6 +101,7 @@ export class DuelView {
     this._swipeOrigin = null;
     this._replayTimer = 0;
     this._replayState = null;
+    this._selectedAction = null;
     this._statusGlyphs = { hero: [], enemy: [] };
     this._statusKey = { hero: "", enemy: "" };
     this._statusExitTimers = { hero: 0, enemy: 0 };
@@ -107,7 +110,11 @@ export class DuelView {
     this.cinematic = new DuelCinematic(document, this.$("duel-table"), (cue) => session.bus.emit("audio:sfx", cue), (text) => this.t(text));
     this.actionButtons = [...document.querySelectorAll("[data-action]")];
     for (const button of this.actionButtons)
-      button.onclick = () => this.act(button.dataset.action);
+      button.onclick = () => this.selectAction(button.dataset.action);
+    const previewConfirm = this.$("duel-preview-confirm");
+    if (previewConfirm) previewConfirm.onclick = () => this.confirmSelectedAction();
+    const previewCancel = this.$("duel-preview-cancel");
+    if (previewCancel) previewCancel.onclick = () => this.cancelActionPreview();
     this.tierTabs = [...(document.querySelectorAll?.("[data-tier-tab]") || [])];
     for (const tab of this.tierTabs)
       tab.onclick = () => this.setActionTier(tab.dataset.tierTab);
@@ -185,6 +192,19 @@ export class DuelView {
         this.clearStatusDetails();
         return;
       }
+      if (this._selectedAction && session.mode === "playing" && !this.busy) {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          this.cancelActionPreview();
+          return;
+        }
+        const interactiveTarget = ["BUTTON", "A", "SUMMARY"].includes(event.target?.tagName);
+        if (!interactiveTarget && (event.key === "Enter" || event.key === " ")) {
+          event.preventDefault();
+          this.confirmSelectedAction();
+          return;
+        }
+      }
       if (event.key === "Escape" && ["playing", "paused"].includes(session.mode)) {
         event.preventDefault();
         session.pause();
@@ -193,7 +213,7 @@ export class DuelView {
         this.cinematic.skip();
       } else if (session.mode === "playing") {
         const action = ACTION_HOTKEYS[event.key];
-        if (action) { event.preventDefault(); this.act(action); }
+        if (action) { event.preventDefault(); this.selectAction(action); }
       }
     };
     document.addEventListener("keydown", this.keydown);
@@ -228,6 +248,7 @@ export class DuelView {
       session.bus.on("duel:result", () => this.render()),
       session.bus.on("state:changed", ({ previous, current }) => {
         this.skipReplay();
+        this.cancelActionPreview();
         this.clearStatusDetails();
         this.resetStatusMotion();
         this.cinematic.cancel();
@@ -290,8 +311,115 @@ export class DuelView {
     }
   }
 
+  /** Select an action to preview expected HP & posture changes before confirming (#228). */
+  selectAction(action) {
+    if (this.busy || this.session.mode !== "playing" || this.session.g?.duel?.result?.pending) return false;
+    const intent = this.session.combat?.intent?.();
+    const preview = simulateCardOutcome(this.session.g, action, { intent });
+    if (!preview) return false;
+    this.onGesture();
+    this.skipReplay();
+    if (this._selectedAction === action) return this.confirmSelectedAction();
+    this._selectedAction = action;
+    this.renderActionPreview();
+    return true;
+  }
+
+  /** Confirm the currently previewed action and execute the real turn (#228). */
+  confirmSelectedAction() {
+    const action = this._selectedAction;
+    if (!action || this.busy || this.session.mode !== "playing") return false;
+    this._selectedAction = null;
+    this.renderActionPreview();
+    this.act(action);
+    return true;
+  }
+
+  /** Cancel the active action preview without spending a turn (#228). */
+  cancelActionPreview() {
+    const had = !!this._selectedAction;
+    this._selectedAction = null;
+    this.renderActionPreview();
+    return had;
+  }
+
+  /** Sync the action outcome preview panel from exact shared combat resolution (#228). */
+  renderActionPreview() {
+    const panel = this.$("duel-action-preview");
+    const buttons = this.actionButtons || this.document?.querySelectorAll?.("[data-action]") || [];
+    const g = this.session?.g;
+    const canShow =
+      !!this._selectedAction &&
+      !this.busy &&
+      this.session?.mode === "playing" &&
+      !!g?.duel &&
+      !g.duel.result?.pending;
+    const intent = canShow ? this.session.combat?.intent?.() : null;
+    const preview = canShow ? simulateCardOutcome(g, this._selectedAction, { intent }) : null;
+    if (!preview) this._selectedAction = null;
+
+    for (const btn of buttons) {
+      const selected = !!preview && btn.dataset?.action === preview.action;
+      if (btn.dataset) btn.dataset.selected = selected ? "true" : "false";
+      btn.setAttribute?.("aria-pressed", String(selected));
+    }
+    if (!panel) return;
+    if (!preview) {
+      panel.hidden = true;
+      if (panel.dataset) {
+        delete panel.dataset.action;
+        delete panel.dataset.known;
+        delete panel.dataset.outcome;
+      }
+      return;
+    }
+    panel.hidden = false;
+    if (panel.dataset) {
+      panel.dataset.action = preview.action;
+      panel.dataset.known = preview.known ? "true" : "false";
+      panel.dataset.outcome = preview.outcome;
+    }
+    const title = this.$("duel-preview-title");
+    if (title) title.textContent = this.t("EXPECTED OUTCOME");
+    const card = this.$("duel-preview-card");
+    if (card) card.textContent = this.t(preview.cardLabel);
+    const confirmBtn = this.$("duel-preview-confirm");
+    if (confirmBtn) confirmBtn.textContent = this.t("Confirm");
+    const cancelBtn = this.$("duel-preview-cancel");
+    if (cancelBtn) cancelBtn.textContent = this.t("Cancel");
+
+    const metrics = this.$("duel-preview-metrics");
+    if (!metrics) return;
+    if (!preview.known) {
+      const unknown = this.document.createElement("span");
+      unknown.className = "preview-unknown";
+      if (unknown.dataset) unknown.dataset.known = "false";
+      unknown.textContent = `${this.t("Unknown")} · ${this.t("Rival action hidden — outcome unknown.")}`;
+      metrics.replaceChildren?.(unknown);
+      return;
+    }
+    const chips = [
+      { metric: "hero-hp", tag: "You HP", delta: preview.heroHpDelta, after: preview.heroHpAfter, sign: deltaSign(preview.heroHpDelta) },
+      { metric: "rival-hp", tag: "Rival HP", delta: preview.rivalHpDelta, after: preview.rivalHpAfter, sign: deltaSign(-preview.rivalHpDelta) },
+      { metric: "flow", tag: "Flow", delta: preview.heroFlowDelta, after: preview.heroFlowAfter, sign: deltaSign(preview.heroFlowDelta) },
+      { metric: "focus", tag: "Focus", delta: preview.rivalFocusDelta, after: preview.rivalFocusAfter, sign: deltaSign(-preview.rivalFocusDelta) },
+    ].map((c) => {
+      const el = this.document.createElement("span");
+      el.className = "preview-metric";
+      if (el.dataset) {
+        el.dataset.metric = c.metric;
+        el.dataset.sign = c.sign;
+      }
+      el.textContent = `${this.t(c.tag)} ${formatSignedDelta(c.delta)} (${c.after})`;
+      return el;
+    });
+    metrics.replaceChildren?.(...chips);
+  }
+
   act(action) {
     if (this.busy || this.session.mode !== "playing") return;
+    this._selectedAction = null;
+    this.renderActionPreview();
     this.skipReplay();
     this.onGesture();
     this.busy = true;
@@ -696,6 +824,7 @@ export class DuelView {
     this.document.body?.classList?.toggle?.("duel-mobile-active", mode === "playing" && !!g?.duel);
     if (!g?.duel) {
       this.stopLiveStageLoop();
+      this.cancelActionPreview();
       this.clearStatusDetails();
       this.resetStatusMotion();
       this.renderReplay();
@@ -925,6 +1054,7 @@ export class DuelView {
       }));
     }
     this.renderFirstDuelResult(d);
+    this.renderActionPreview();
     this.renderReplay();
   }
 
@@ -1153,6 +1283,7 @@ export class DuelView {
 
   dispose() {
     this.skipReplay();
+    this.cancelActionPreview();
     this.clearStatusDetails();
     this.resetStatusMotion();
     this.stopLiveStageLoop();
