@@ -141,6 +141,23 @@
 .status-glyph[data-tone="mend"] { border-color: #60d9a888; color: #a4f7d5; background: #112b23; }
 .status-glyph[data-tone="vulnerable"] { border-color: #e68c6b88; color: #ffc5ad; background: #2d1c15; }
 .status-glyph[data-tone="charged"] { border-color: #f0cf6588; color: #fff0ad; background: #2d2611; }
+.status-glyph-exiting { pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduced-motion) .status-glyph[data-motion="enter"] {
+    animation: status-glyph-in 240ms cubic-bezier(.2, .9, .3, 1) both;
+  }
+  body:not(.reduced-motion) .status-glyph[data-motion="exit"] {
+    animation: status-glyph-out 240ms ease-in forwards;
+  }
+}
+@keyframes status-glyph-in {
+  from { opacity: 0; transform: scale(0.72) translateY(-4px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes status-glyph-out {
+  from { opacity: 1; transform: scale(1) translateY(0); }
+  to { opacity: 0; transform: scale(0.75) translateY(3px); }
+}
 .status-detail {
   margin: 5px 0 0; padding: 5px 8px; border-radius: 5px; border: 1px solid #d7b26988;
   background: #0d171a; color: #f5ebd6; font-size: 11px; line-height: 1.35;

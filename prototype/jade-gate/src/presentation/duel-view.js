@@ -9,7 +9,13 @@ import {
   replayStepState,
   stepNumericBadges,
 } from "../domain/exchange-replay.js";
-import { STATUS_ICON_SVG, combatantStatusGlyphs, statusDurationBadge } from "../domain/status-glyphs.js";
+import {
+  STATUS_ICON_SVG,
+  STATUS_MOTION_MS,
+  combatantStatusGlyphs,
+  diffStatusGlyphs,
+  statusDurationBadge,
+} from "../domain/status-glyphs.js";
 import { heroById } from "../content/heroes.js";
 import { weaponById } from "../content/weapons.js";
 import { curioById, techniqueCost } from "../content/curios.js";
@@ -95,6 +101,7 @@ export class DuelView {
     this._replayState = null;
     this._statusGlyphs = { hero: [], enemy: [] };
     this._statusKey = { hero: "", enemy: "" };
+    this._statusExitTimers = { hero: 0, enemy: 0 };
     this._openStatusDetail = { hero: null, enemy: null };
     this._pointerStatusKey = "";
     this.cinematic = new DuelCinematic(document, this.$("duel-table"), (cue) => session.bus.emit("audio:sfx", cue), (text) => this.t(text));
@@ -205,6 +212,10 @@ export class DuelView {
         if (this._replayState?.active && nextReduced !== this._replayState.reduced) {
           this.skipReplay();
         }
+        if (nextReduced) {
+          this.clearStatusMotion("hero");
+          this.clearStatusMotion("enemy");
+        }
         if (this.language !== settings.language) {
           this.language = settings.language;
           this._lastTrackKey = "";
@@ -218,6 +229,7 @@ export class DuelView {
       session.bus.on("state:changed", ({ previous, current }) => {
         this.skipReplay();
         this.clearStatusDetails();
+        this.resetStatusMotion();
         this.cinematic.cancel();
         this.busy = false;
         this.$("duel-table").className = "duel-table";
@@ -500,28 +512,90 @@ export class DuelView {
     }
   }
 
-  /** Active statuses shown as compact icon + one-word glyphs with tap/focus details (#225). */
+  /** Cancel any pending status exit-motion timer and strip exiting ghosts for one side (#227). */
+  clearStatusMotion(side) {
+    this._statusExitTimers ||= { hero: 0, enemy: 0 };
+    if (this._statusExitTimers[side]) {
+      clearTimeout(this._statusExitTimers[side]);
+      this._statusExitTimers[side] = 0;
+    }
+    const node = this.$(side === "enemy" ? "enemy-status" : "hero-status");
+    if (!node) return;
+    const ghosts = [...(node.children || [])].filter((c) => c.dataset?.motion === "exit");
+    for (const ghost of ghosts) ghost.remove?.();
+    if (Array.isArray(node.children) && ghosts.length) {
+      node.children = node.children.filter((c) => c.dataset?.motion !== "exit");
+    }
+  }
+
+  /** Reset tracked status motion across duel boundaries so prior statuses never ghost (#227). */
+  resetStatusMotion() {
+    this.clearStatusMotion("hero");
+    this.clearStatusMotion("enemy");
+    this._statusGlyphs = { hero: [], enemy: [] };
+    this._statusKey = { hero: "", enemy: "" };
+  }
+
+  /** Build a decorative, non-interactive exiting ghost chip for cleansed/expired statuses (#227). */
+  makeExitingStatusGhost(glyph) {
+    const ghost = this.document.createElement("span");
+    ghost.className = "status-glyph status-glyph-exiting";
+    ghost.setAttribute?.("aria-hidden", "true");
+    if (ghost.dataset) {
+      ghost.dataset.status = glyph.id;
+      ghost.dataset.tone = glyph.tone;
+      ghost.dataset.motion = "exit";
+    }
+    const icon = this.document.createElement("span");
+    icon.className = "status-glyph-icon";
+    icon.setAttribute?.("aria-hidden", "true");
+    icon.innerHTML = STATUS_ICON_SVG[glyph.iconId] || "";
+    const label = this.document.createElement("span");
+    label.className = "status-glyph-label";
+    label.textContent = this.t(glyph.label);
+    ghost.appendChild?.(icon);
+    ghost.appendChild?.(label);
+    return ghost;
+  }
+
+  /** Active statuses shown as compact icon + one-word glyphs with tap/focus details & apply/cleanse motion (#225-#227). */
   renderStatus(side, elementId, glyphs = []) {
     this._statusGlyphs ||= { hero: [], enemy: [] };
     this._statusKey ||= { hero: "", enemy: "" };
+    this._statusExitTimers ||= { hero: 0, enemy: 0 };
     this._openStatusDetail ||= { hero: null, enemy: null };
     const node = this.$(elementId);
     if (!node) return;
     const detailId = side === "enemy" ? "enemy-status-detail" : "hero-status-detail";
     const list = Array.isArray(glyphs) ? glyphs : [];
+    const prev = this._statusGlyphs[side] || [];
+    const diff = diffStatusGlyphs(prev, list);
+    const reduced = prefersReducedMotion(
+      this.session,
+      this.document?.defaultView || (typeof window !== "undefined" ? window : null),
+    );
+    const enteredSet = reduced ? new Set() : new Set(diff.entered);
+    const exitingGhosts = reduced ? [] : diff.exited.map((g) => this.makeExitingStatusGhost(g));
     this._statusGlyphs[side] = list;
+
     if (!list.length) {
-      if (this._statusKey[side] !== "") {
+      if (this._statusKey[side] !== "" || exitingGhosts.length) {
+        this.clearStatusMotion(side);
         this._statusKey[side] = "";
         node.textContent = "";
-        node.replaceChildren?.();
+        node.replaceChildren?.(...exitingGhosts);
+        if (exitingGhosts.length) {
+          this._statusExitTimers[side] = setTimeout(() => this.clearStatusMotion(side), STATUS_MOTION_MS);
+        }
       }
       this._openStatusDetail[side] = null;
       this.syncStatusDetail(side);
       return;
     }
+
     const structureKey = `${this.language}|${list.map((g) => g.id).join(",")}`;
     if (this._statusKey[side] !== structureKey) {
+      this.clearStatusMotion(side);
       this._statusKey[side] = structureKey;
       const buttons = list.map((glyph) => {
         const btn = this.document.createElement("button");
@@ -533,6 +607,7 @@ export class DuelView {
           btn.dataset.tone = glyph.tone;
           btn.dataset.hasDuration = glyph.hasDuration ? "true" : "false";
           if (badge) btn.dataset.turns = badge;
+          if (enteredSet.has(glyph.id)) btn.dataset.motion = "enter";
         }
         btn.setAttribute?.("aria-controls", detailId);
         btn.setAttribute?.("aria-expanded", "false");
@@ -575,10 +650,13 @@ export class DuelView {
         return btn;
       });
       node.textContent = list.map((g) => this.t(g.label)).join(" · ");
-      node.replaceChildren?.(...buttons);
+      node.replaceChildren?.(...buttons, ...exitingGhosts);
+      if (exitingGhosts.length) {
+        this._statusExitTimers[side] = setTimeout(() => this.clearStatusMotion(side), STATUS_MOTION_MS);
+      }
     } else {
       for (let i = 0; i < list.length; i++) {
-        const btn = node.children?.[i];
+        const btn = [...(node.children || [])].filter((c) => c.dataset?.motion !== "exit")[i];
         if (!btn) continue;
         const glyph = list[i];
         const badge = statusDurationBadge(glyph);
@@ -619,6 +697,7 @@ export class DuelView {
     if (!g?.duel) {
       this.stopLiveStageLoop();
       this.clearStatusDetails();
+      this.resetStatusMotion();
       this.renderReplay();
       return;
     }
@@ -1075,6 +1154,7 @@ export class DuelView {
   dispose() {
     this.skipReplay();
     this.clearStatusDetails();
+    this.resetStatusMotion();
     this.stopLiveStageLoop();
     this.cinematic.cancel();
     this.document.body?.classList?.remove?.("duel-mobile-active");
