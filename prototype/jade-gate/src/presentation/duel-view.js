@@ -198,7 +198,8 @@ export class DuelView {
           this.cancelActionPreview();
           return;
         }
-        if (event.key === "Enter" || event.key === " ") {
+        const interactiveTarget = ["BUTTON", "A", "SUMMARY"].includes(event.target?.tagName);
+        if (!interactiveTarget && (event.key === "Enter" || event.key === " ")) {
           event.preventDefault();
           this.confirmSelectedAction();
           return;
@@ -327,7 +328,7 @@ export class DuelView {
   /** Confirm the currently previewed action and execute the real turn (#228). */
   confirmSelectedAction() {
     const action = this._selectedAction;
-    if (!action) return false;
+    if (!action || this.busy || this.session.mode !== "playing") return false;
     this._selectedAction = null;
     this.renderActionPreview();
     this.act(action);

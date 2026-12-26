@@ -93,6 +93,27 @@ test("issue #228: simulateCardOutcome matches real turn resolution identically a
     assert.equal(preview.rivalFocusDelta, actual.rivalFocusDelta, `${action}: rivalFocusDelta`);
     assert.equal(preview.rivalFocusAfter, actual.rivalFocusAfter, `${action}: rivalFocusAfter`);
   }
+
+  // Lethal strike & stunned hero also match real resolution 1:1.
+  const lethalGame = session();
+  lethalGame.start("zhao-yun", "quickplay", "jade-gate", quickParty("zhao-yun"));
+  lethalGame.beginDuel(0);
+  lethalGame.g.enemies[0].hp = 5;
+  const lethalPreview = simulateCardOutcome(lethalGame.g, "attack", { intent: lethalGame.combat.intent() });
+  assert.equal(lethalPreview.outcome, "win");
+  assert.equal(lethalPreview.rivalHpAfter, 0);
+  assert.equal(lethalGame.combat.act("attack"), true);
+  assert.equal(lethalPreview.rivalHpDelta, lethalGame.g.duel.lastExchange.rivalHpDelta);
+  assert.equal(lethalPreview.heroHpDelta, lethalGame.g.duel.lastExchange.heroHpDelta);
+
+  const stunGame = session();
+  stunGame.start("zhao-yun", "quickplay", "jade-gate", quickParty("zhao-yun"));
+  stunGame.beginDuel(0);
+  stunGame.g.duel.status.hero.stunned = true;
+  const stunPreview = simulateCardOutcome(stunGame.g, "attack", { intent: stunGame.combat.intent() });
+  assert.equal(stunGame.combat.act("attack"), true);
+  assert.equal(stunPreview.heroHpDelta, stunGame.g.duel.lastExchange.heroHpDelta);
+  assert.equal(stunPreview.rivalHpDelta, stunGame.g.duel.lastExchange.rivalHpDelta);
 });
 
 test("issue #228: hidden rival action reports Unknown instead of guessing", () => {
@@ -113,6 +134,11 @@ test("issue #228: hidden rival action reports Unknown instead of guessing", () =
   const p2 = simulateCardOutcome(game.g, "guard", { intent: { kind: "strike", hidden: true } });
   assert.equal(p2.known, false);
   assert.equal(p2.status, "unknown");
+
+  // Unaffordable / invalid actions still return null even when rival intent is hidden.
+  game.g.p.hp = game.g.p.maxHp;
+  assert.equal(simulateCardOutcome(game.g, "tea", { rivalActionHidden: true }), null);
+  assert.equal(simulateCardOutcome(game.g, "invalid", { rivalActionHidden: true }), null);
 });
 
 test("issue #228: DuelView opens preview on select, updates live on stance/action switch, disappears on cancel/Escape, confirms on Confirm, and shows Unknown when hidden", (t) => {
@@ -147,12 +173,23 @@ test("issue #228: DuelView opens preview on select, updates live on stance/actio
   assert.equal(nodes["card-attack"].dataset.selected, "false");
   assert.equal(game.g.turns, turns0);
 
-  // 3. Escape cancels preview without pausing the duel.
+  // 3. Escape cancels preview without pausing; Enter on a focused button (e.g. Cancel) must NOT accidentally confirm.
   nodes["card-guard"].onclick();
+  assert.equal(nodes["duel-action-preview"].hidden, false);
+  doc.dispatchDoc("keydown", { key: "Enter", target: { tagName: "BUTTON" } });
+  assert.equal(game.g.turns, turns0, "Enter on a focused button must not be hijacked to confirm preview");
   assert.equal(nodes["duel-action-preview"].hidden, false);
   doc.dispatchDoc("keydown", { key: "Escape" });
   assert.equal(nodes["duel-action-preview"].hidden, true);
   assert.equal(game.mode, "playing");
+
+  // Switching action while preview is open updates preview without spending a turn; re-selecting same card confirms.
+  nodes["card-attack"].onclick();
+  assert.equal(nodes["duel-action-preview"].dataset.action, "attack");
+  nodes["card-guard"].onclick();
+  assert.equal(nodes["duel-action-preview"].dataset.action, "guard");
+  assert.equal(game.g.turns, turns0);
+  nodes["duel-preview-cancel"].onclick();
 
   // 4. Hidden rival intent shows explicit Unknown message in EN and JA without English leaks.
   game.g.enemies[0].intentHidden = true;
