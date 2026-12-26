@@ -204,7 +204,8 @@
             <div class="duel-meter" id="hero-health-meter" role="progressbar" aria-label="英雄の体力" data-i18n-aria="Hero health"><b class="meter-lag" id="hero-health-lag"></b><i id="hero-health-bar"></i></div>
             <div class="health-label"><span data-i18n="FLOW">気</span><strong id="hero-flow"></strong></div>
             <div class="duel-meter flow-meter" id="hero-flow-meter" role="progressbar" aria-label="英雄の気" data-i18n-aria="Hero Flow"><b class="meter-lag" id="hero-flow-lag"></b><i id="hero-flow-bar"></i></div>
-            <p class="status-line" id="hero-status"></p>
+            <div class="status-line" id="hero-status" role="group" aria-label="英雄の状態" data-i18n-aria="Hero statuses"></div>
+            <p class="status-detail" id="hero-status-detail" role="tooltip" hidden></p>
           </div>
         </article>
         <div class="duel-versus"><span id="duel-number"></span><b>對</b><span id="round-number"></span><span id="duel-combo-badge" class="duel-combo-badge" hidden></span><small data-i18n="YOUR TURN">あなたの番</small></div>
@@ -214,7 +215,8 @@
           <div class="fighter-info"><p class="fighter-title" id="enemy-title"></p><h2 id="enemy-name"></h2>
             <div class="health-label"><span data-i18n="HEALTH">体力</span><strong id="enemy-health"></strong></div>
             <div class="duel-meter rival-meter" id="enemy-health-meter" role="progressbar" aria-label="敵の体力" data-i18n-aria="Rival health"><b class="meter-lag" id="enemy-health-lag"></b><i id="enemy-health-bar"></i></div>
-            <p class="status-line" id="enemy-status"></p>
+            <div class="status-line" id="enemy-status" role="group" aria-label="敵の状態" data-i18n-aria="Rival statuses"></div>
+            <p class="status-detail" id="enemy-status-detail" role="tooltip" hidden></p>
           </div>
         </article>
       </div>
