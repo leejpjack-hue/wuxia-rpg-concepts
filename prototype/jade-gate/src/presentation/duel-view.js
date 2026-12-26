@@ -467,31 +467,9 @@ export class DuelView {
     }
   }
 
-  /** Open a combatant status glyph's full existing description on tap or focus (#225). */
-  openStatusDetail(side, statusId, mode = "tap") {
-    this._statusGlyphs ||= { hero: [], enemy: [] };
-    this._openStatusDetail ||= { hero: null, enemy: null };
-    const glyphs = this._statusGlyphs[side] || [];
-    if (!glyphs.some((g) => g.id === statusId)) return false;
-    this._openStatusDetail[side] = { id: statusId, mode };
-    this.syncStatusDetail(side);
-    return true;
-  }
-
-  /** Close one combatant's status detail tooltip (#225). */
-  closeStatusDetail(side) {
-    this._openStatusDetail ||= { hero: null, enemy: null };
-    if (!this._openStatusDetail[side]) return false;
-    this._openStatusDetail[side] = null;
-    this.syncStatusDetail(side);
-    return true;
-  }
-
   /** Dismiss all open status detail tooltips (#225). */
   clearStatusDetails() {
-    this._openStatusDetail ||= { hero: null, enemy: null };
-    this._openStatusDetail.hero = null;
-    this._openStatusDetail.enemy = null;
+    this._openStatusDetail = { hero: null, enemy: null };
     this.syncStatusDetail("hero");
     this.syncStatusDetail("enemy");
   }
@@ -500,32 +478,26 @@ export class DuelView {
   syncStatusDetail(side) {
     this._statusGlyphs ||= { hero: [], enemy: [] };
     this._openStatusDetail ||= { hero: null, enemy: null };
-    const elementId = side === "enemy" ? "enemy-status" : "hero-status";
-    const detailId = side === "enemy" ? "enemy-status-detail" : "hero-status-detail";
-    const node = this.$(elementId);
+    const isEnemy = side === "enemy";
+    const node = this.$(isEnemy ? "enemy-status" : "hero-status");
+    const detailId = isEnemy ? "enemy-status-detail" : "hero-status-detail";
     const detail = this.$(detailId);
-    const glyphs = this._statusGlyphs[side] || [];
     const active = this._openStatusDetail[side];
-    const match = active ? glyphs.find((g) => g.id === active.id) || null : null;
+    const match = active ? (this._statusGlyphs[side] || []).find((g) => g.id === active.id) || null : null;
     if (!match) this._openStatusDetail[side] = null;
-
     for (const btn of node?.children || []) {
-      const isOpen = !!match && btn.dataset?.status === match.id;
-      btn.setAttribute?.("aria-expanded", String(isOpen));
-      if (isOpen) btn.setAttribute?.("aria-describedby", detailId);
+      const open = !!match && btn.dataset?.status === match.id;
+      btn.setAttribute?.("aria-expanded", String(open));
+      if (open) btn.setAttribute?.("aria-describedby", detailId);
       else btn.removeAttribute?.("aria-describedby");
     }
-
     if (!detail) return;
-    if (!match) {
-      detail.hidden = true;
-      detail.textContent = "";
-      if (detail.dataset) delete detail.dataset.status;
-      return;
+    detail.hidden = !match;
+    detail.textContent = match ? this.t(match.description) : "";
+    if (detail.dataset) {
+      if (match) detail.dataset.status = match.id;
+      else delete detail.dataset.status;
     }
-    detail.hidden = false;
-    if (detail.dataset) detail.dataset.status = match.id;
-    detail.textContent = this.t(match.description);
   }
 
   /** Active statuses shown as compact icon + one-word glyphs with tap/focus details (#225). */
@@ -538,17 +510,16 @@ export class DuelView {
     const detailId = side === "enemy" ? "enemy-status-detail" : "hero-status-detail";
     const list = Array.isArray(glyphs) ? glyphs : [];
     this._statusGlyphs[side] = list;
-
     if (!list.length) {
       if (this._statusKey[side] !== "") {
         this._statusKey[side] = "";
         node.textContent = "";
         node.replaceChildren?.();
       }
-      this.closeStatusDetail(side);
+      this._openStatusDetail[side] = null;
+      this.syncStatusDetail(side);
       return;
     }
-
     const structureKey = `${this.language}|${list.map((g) => g.id).join(",")}`;
     if (this._statusKey[side] !== structureKey) {
       this._statusKey[side] = structureKey;
@@ -556,60 +527,44 @@ export class DuelView {
         const btn = this.document.createElement("button");
         btn.type = "button";
         btn.className = "status-glyph";
-        if (btn.dataset) {
-          btn.dataset.status = glyph.id;
-          btn.dataset.tone = glyph.tone;
-        }
+        if (btn.dataset) { btn.dataset.status = glyph.id; btn.dataset.tone = glyph.tone; }
         btn.setAttribute?.("aria-controls", detailId);
         btn.setAttribute?.("aria-expanded", "false");
         btn.title = this.t(glyph.description);
-
         const icon = this.document.createElement("span");
         icon.className = "status-glyph-icon";
         icon.setAttribute?.("aria-hidden", "true");
         icon.innerHTML = STATUS_ICON_SVG[glyph.iconId] || "";
-
         const label = this.document.createElement("span");
         label.className = "status-glyph-label";
         label.textContent = this.t(glyph.label);
-
         btn.appendChild?.(icon);
         btn.appendChild?.(label);
-
         const key = `${side}:${glyph.id}`;
-        btn.addEventListener?.("pointerdown", () => {
-          this._pointerStatusKey = key;
-        });
-        btn.addEventListener?.("pointercancel", () => {
-          if (this._pointerStatusKey === key) this._pointerStatusKey = "";
-        });
-        btn.addEventListener?.("focus", () => {
-          if (this._pointerStatusKey === key) return;
-          this.openStatusDetail(side, glyph.id, "focus");
-        });
+        const open = (mode) => { this._openStatusDetail[side] = { id: glyph.id, mode }; this.syncStatusDetail(side); };
+        btn.addEventListener?.("pointerdown", () => { this._pointerStatusKey = key; });
+        btn.addEventListener?.("pointercancel", () => { if (this._pointerStatusKey === key) this._pointerStatusKey = ""; });
+        btn.addEventListener?.("focus", () => { if (this._pointerStatusKey !== key) open("focus"); });
         btn.addEventListener?.("blur", () => {
           if (this._pointerStatusKey === key) this._pointerStatusKey = "";
           if (this._openStatusDetail[side]?.id === glyph.id && this._openStatusDetail[side]?.mode === "focus") {
-            this.closeStatusDetail(side);
+            this._openStatusDetail[side] = null;
+            this.syncStatusDetail(side);
           }
         });
         btn.addEventListener?.("click", (event) => {
           event?.stopPropagation?.();
           this._pointerStatusKey = "";
           const cur = this._openStatusDetail[side];
-          if (cur?.id === glyph.id && cur.mode === "tap") this.closeStatusDetail(side);
-          else this.openStatusDetail(side, glyph.id, "tap");
+          if (cur?.id === glyph.id && cur.mode === "tap") { this._openStatusDetail[side] = null; this.syncStatusDetail(side); }
+          else open("tap");
         });
         return btn;
       });
-      // Set plain translated summary before replaceChildren so fake DOM tests reading textContent see labels.
       node.textContent = list.map((g) => this.t(g.label)).join(" · ");
       node.replaceChildren?.(...buttons);
     } else {
-      for (let i = 0; i < list.length; i++) {
-        const btn = node.children?.[i];
-        if (btn) btn.title = this.t(list[i].description);
-      }
+      for (let i = 0; i < list.length; i++) if (node.children?.[i]) node.children[i].title = this.t(list[i].description);
     }
     this.syncStatusDetail(side);
   }

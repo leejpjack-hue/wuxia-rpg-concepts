@@ -114,52 +114,19 @@
   color: var(--jade); border-bottom: 1px solid var(--line); padding-bottom: 4px;
 }
 .vessel-heading:first-child { margin-top: 0; }
-/* Bleed/poison/stun/siphon/twin/mend/vulnerable/charged glyph chips under the health bars (#225). */
-.status-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 5px;
-  margin: 7px 0 0;
-  min-height: 22px;
-}
+/* Combatant status glyphs (icon + one-word label) & tap/focus detail (#225). */
+.status-line { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 7px 0 0; min-height: 22px; }
 .status-line:empty { display: none; }
 .status-glyph {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 7px 2px 5px;
-  min-height: 22px;
-  border-radius: 99px;
-  border: 1px solid #596b67;
-  background: #132225;
-  color: #f3e9d6;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: 0.02em;
-  cursor: pointer;
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px 2px 5px; min-height: 22px;
+  border-radius: 99px; border: 1px solid #596b67; background: #132225; color: #f3e9d6;
+  font-size: 11px; font-weight: 700; line-height: 1.2; letter-spacing: 0.02em; cursor: pointer;
 }
-.status-glyph:hover,
-.status-glyph:focus-visible,
-.status-glyph[aria-expanded="true"] {
-  outline: 2px solid #e7c27a;
-  outline-offset: 1px;
-  background: #1d3236;
+.status-glyph:hover, .status-glyph:focus-visible, .status-glyph[aria-expanded="true"] {
+  outline: 2px solid #e7c27a; outline-offset: 1px; background: #1d3236;
 }
-.status-glyph-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 13px;
-  height: 13px;
-  flex: 0 0 auto;
-}
-.status-glyph-svg {
-  display: block;
-  width: 13px;
-  height: 13px;
-}
+.status-glyph-icon { display: inline-flex; align-items: center; justify-content: center; width: 13px; height: 13px; flex: 0 0 auto; }
+.status-glyph-svg { display: block; width: 13px; height: 13px; }
 .status-glyph[data-tone="bleed"] { border-color: #d96b7788; color: #ffb4bd; background: #2d161b; }
 .status-glyph[data-tone="poison"] { border-color: #59c98388; color: #9ff3be; background: #132b1e; }
 .status-glyph[data-tone="stun"] { border-color: #e6be5c88; color: #ffe399; background: #2c2411; }
@@ -169,14 +136,8 @@
 .status-glyph[data-tone="vulnerable"] { border-color: #e68c6b88; color: #ffc5ad; background: #2d1c15; }
 .status-glyph[data-tone="charged"] { border-color: #f0cf6588; color: #fff0ad; background: #2d2611; }
 .status-detail {
-  margin: 5px 0 0;
-  padding: 5px 8px;
-  border-radius: 5px;
-  border: 1px solid #d7b26988;
-  background: #0d171a;
-  color: #f5ebd6;
-  font-size: 11px;
-  line-height: 1.35;
+  margin: 5px 0 0; padding: 5px 8px; border-radius: 5px; border: 1px solid #d7b26988;
+  background: #0d171a; color: #f5ebd6; font-size: 11px; line-height: 1.35;
 }
 .status-detail[hidden] { display: none; }
 #app-status, #save-status { max-width: 1100px; margin: 10px auto; padding: 0 24px; color: #f1bb9d; font-size: 12px; }
