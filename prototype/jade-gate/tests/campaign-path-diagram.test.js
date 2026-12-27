@@ -36,34 +36,51 @@ function mountDom(storage = memoryStorage(), language = "en") {
   return { game, view, nodes: Object.fromEntries(nodes) };
 }
 
-test("issue #232: campaignPathDiagram plots only existing campaign nodes in order with distinct current and locked markers", () => {
+test("issue #232: campaignPathDiagram plots only existing campaign nodes in order across every Act, handles out-of-order and single-node cases", () => {
   assert.equal(campaignPathDiagram(null), null);
   assert.equal(campaignPathSvg(null), "");
   const actsBefore = ACTS.map((a) => [a.id, a.available]);
 
-  const model = campaignTrackerModel({
+  // Every built Act renders strictly its own encounters in order — zero invented nodes or branches.
+  for (const act of ACTS.filter((a) => a.available && a.encounters?.length)) {
+    const model = campaignTrackerModel({
+      mode: "menu",
+      profile: { completedActs: [], checkpoint: { actId: act.id, stage: "combat", encounterIndex: 0, openField: [], map: null }, lastDuelRecap: null },
+    });
+    const d = campaignPathDiagram(model);
+    assert.deepEqual(d.nodes.map((n) => n.id), act.encounters.map((e) => e.id));
+    assert.equal(d.edges.length, act.encounters.length - 1);
+    assert.ok(d.nodes.every((n, i) => i === 0 || n.x > d.nodes[i - 1].x));
+    assert.equal(d.marker?.id, act.encounters[0].id);
+  }
+
+  // Progressed Jade Gate: Cleared -> Current (marked) -> Next -> Locked -> Locked.
+  const jadeGate = actById("jade-gate");
+  const progressed = campaignPathDiagram(campaignTrackerModel({
     mode: "menu",
     profile: { completedActs: [], checkpoint: { actId: "jade-gate", stage: "combat", encounterIndex: 1, openField: ["vanguard"], map: null }, lastDuelRecap: null },
-  });
-  const diagram = campaignPathDiagram(model);
-  const jadeGate = actById("jade-gate");
-
-  // Exact campaign encounters in order — zero invented nodes or branches.
-  assert.deepEqual(diagram.nodes.map((n) => n.id), jadeGate.encounters.map((e) => e.id));
-  assert.equal(diagram.edges.length, jadeGate.encounters.length - 1);
-  assert.ok(diagram.nodes.every((n, i) => i === 0 || n.x > diagram.nodes[i - 1].x));
-  assert.equal(diagram.marker?.id, "archer-run");
-  assert.equal(diagram.marker?.index, 1);
-  assert.deepEqual(diagram.edges.map((e) => e.status), ["cleared", "next", "locked", "locked"]);
-
-  const svg = campaignPathSvg(diagram, { label: "Pass path" });
-  const nodeMatches = [...svg.matchAll(/data-node-id="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(nodeMatches, jadeGate.encounters.map((e) => e.id));
+  }));
+  assert.equal(progressed.marker?.id, "archer-run");
+  assert.deepEqual(progressed.edges.map((e) => e.status), ["cleared", "next", "locked", "locked"]);
+  const svg = campaignPathSvg(progressed, { label: "Pass path" });
+  assert.deepEqual([...svg.matchAll(/data-node-id="([^"]+)"/g)].map((m) => m[1]), jadeGate.encounters.map((e) => e.id));
   assert.match(svg, /class="path-marker" data-marker-index="1" data-marker-id="archer-run"/);
   assert.match(svg, /class="path-check"/);
   assert.match(svg, /class="path-lock"/);
+  assert.match(svg, /<title>01 · Break the vanguard \(Cleared\)<\/title>/);
 
-  // When every encounter is cleared (waystation), marker is omitted and every edge is cleared.
+  // Out-of-order open-field clear (0 cleared, 1 current, 2 cleared): edge 1->2 reflects cleared connection.
+  const outOfOrder = campaignPathDiagram(campaignTrackerModel({
+    mode: "menu",
+    profile: { completedActs: [], checkpoint: { actId: "jade-gate", stage: "combat", encounterIndex: 1, openField: ["vanguard", "gate-vanguard"], map: null }, lastDuelRecap: null },
+  }));
+  assert.deepEqual(outOfOrder.edges.map((e) => e.status), ["cleared", "cleared", "locked", "locked"]);
+
+  // Single-node edge case centers node cleanly with zero edges; all-cleared omits marker.
+  const single = campaignPathDiagram({ actId: "solo", currentIndex: 0, nodes: [{ id: "only", index: 0, number: 1, title: "Solo", kind: "boss", status: "current", isNext: false, hasRecap: false }] });
+  assert.equal(single.nodes[0].x, single.width / 2);
+  assert.equal(single.edges.length, 0);
+
   const allCleared = campaignPathDiagram(campaignTrackerModel({
     mode: "waystation", act: jadeGate, g: { runMode: "campaign", openField: { cleared: [] } },
     profile: { completedActs: [], checkpoint: null, lastDuelRecap: null },
@@ -74,7 +91,7 @@ test("issue #232: campaignPathDiagram plots only existing campaign nodes in orde
   assert.deepEqual(ACTS.map((a) => [a.id, a.available]), actsBefore);
 });
 
-test("issue #232: GameView renders the inline SVG pass path in the Campaign tracker and Continue card bar (EN + JA)", () => {
+test("issue #232: GameView renders localized inline SVG pass path diagram inside Campaign tracker (EN + JA)", () => {
   const storage = memoryStorage();
   const run = mountDom(storage, "en");
   run.game.start("zhao-yun", "campaign", "jade-gate");
@@ -89,11 +106,14 @@ test("issue #232: GameView renders the inline SVG pass path in the Campaign trac
   assert.equal([...fig.innerHTML.matchAll(/class="path-node"/g)].length, actById("jade-gate").encounters.length);
   assert.match(fig.innerHTML, /data-marker-id="vanguard"/);
 
-  // Japanese tracker path aria-label has zero English leaks.
+  // Japanese SVG aria-label and node <title> captions leak zero English.
   const ja = mountDom(storage, "ja");
   ja.nodes["open-tracker"].onclick();
   const jaFig = ja.nodes.choices.children.find((c) => c.className === "campaign-path-figure");
   const aria = jaFig.innerHTML.match(/aria-label="([^"]+)"/)?.[1] || "";
   assert.ok(aria.length > 0);
   assert.doesNotMatch(aria, /[A-Za-z]{3,}/);
+  const titles = [...jaFig.innerHTML.matchAll(/<title>([^<]+)<\/title>/g)].map((m) => m[1]);
+  assert.equal(titles.length, actById("jade-gate").encounters.length);
+  for (const t of titles) assert.doesNotMatch(t, /[A-Za-z]{3,}/);
 });

@@ -200,7 +200,8 @@ export function campaignPathDiagram(model) {
   for (let i = 0; i < points.length - 1; i++) {
     const a = points[i], b = points[i + 1];
     const status =
-      a.status === "cleared" && (b.status === "cleared" || b.status === "current")
+      (a.status === "cleared" && (b.status === "cleared" || b.status === "current")) ||
+      (a.status === "current" && b.status === "cleared")
         ? "cleared"
         : a.status === "current" && b.isNext
           ? "next"
@@ -223,7 +224,7 @@ function escapeAttr(text) {
 }
 
 /** Render the small SVG pass path diagram strictly from campaignPathDiagram(model). */
-export function campaignPathSvg(diagram, { label = "Campaign path", compact = false } = {}) {
+export function campaignPathSvg(diagram, { label = "Pass path", translate = (s) => s } = {}) {
   if (!diagram?.nodes?.length) return "";
   const { width, height, nodes, edges, marker } = diagram;
   const edgeSvg = edges.map((e) =>
@@ -231,6 +232,8 @@ export function campaignPathSvg(diagram, { label = "Campaign path", compact = fa
   ).join("");
   const nodeSvg = nodes.map((n) => {
     const r = n.status === "current" ? 15 : n.kind === "boss" ? 13 : 12;
+    const statusWord = translate(n.status === "cleared" ? "Cleared" : n.status === "current" ? "Current" : n.isNext ? "Next" : "Locked");
+    const nodeTitle = `${String(n.number).padStart(2, "0")} · ${translate(n.title)} (${statusWord})`;
     const inner = n.status === "cleared"
       ? `<path class="path-check" d="M${n.x - 4.5} ${n.y + 0.5} l3.2 3.2 l5.8 -6.4" fill="none"/>`
       : n.status === "locked" && !n.isNext
@@ -239,11 +242,10 @@ export function campaignPathSvg(diagram, { label = "Campaign path", compact = fa
     const ring = n.status === "current"
       ? `<circle class="path-current-halo" cx="${n.x}" cy="${n.y}" r="20"/>`
       : "";
-    return `<g class="path-node" data-node-id="${escapeAttr(n.id)}" data-node-status="${n.status}" data-node-next="${n.isNext ? "true" : "false"}">${ring}<circle class="path-dot" cx="${n.x}" cy="${n.y}" r="${r}"/>${inner}</g>`;
+    return `<g class="path-node" data-node-id="${escapeAttr(n.id)}" data-node-status="${n.status}" data-node-next="${n.isNext ? "true" : "false"}"><title>${escapeAttr(nodeTitle)}</title>${ring}<circle class="path-dot" cx="${n.x}" cy="${n.y}" r="${r}"/>${inner}</g>`;
   }).join("");
   const markerSvg = marker
     ? `<g class="path-marker" data-marker-index="${marker.index}" data-marker-id="${escapeAttr(marker.id)}" transform="translate(${marker.x}, ${marker.y - 25})"><path d="M0 7 L-5.5 -2 L0 -6 L5.5 -2 Z"/></g>`
     : "";
-  const cls = compact ? "campaign-path-svg campaign-path-svg-compact" : "campaign-path-svg";
-  return `<svg class="${cls}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeAttr(label)}">${edgeSvg}${nodeSvg}${markerSvg}</svg>`;
+  return `<svg class="campaign-path-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeAttr(label)}">${edgeSvg}${nodeSvg}${markerSvg}</svg>`;
 }

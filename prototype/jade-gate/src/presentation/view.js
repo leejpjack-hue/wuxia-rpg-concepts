@@ -826,15 +826,6 @@ export class GameView {
       const summary = this.el("div", "continue-tracker-summary");
       summary.appendChild?.(this.el("span", "continue-tracker-kicker", `${this.t("Campaign tracker")} · ${this.t(`${tracker.clearedCount}/${tracker.totalCount} cleared`)}`));
       summary.appendChild?.(this.el("span", "continue-tracker-text", detail));
-      const miniDiagram = campaignPathDiagram(tracker);
-      if (miniDiagram) {
-        const mini = this.el("div", "continue-tracker-path");
-        mini.innerHTML = campaignPathSvg(miniDiagram, {
-          label: `${this.t(tracker.actName)} · ${this.t(`${tracker.clearedCount}/${tracker.totalCount} cleared`)}`,
-          compact: true,
-        });
-        summary.appendChild?.(mini);
-      }
       const openBtn = this.el("button", "continue-tracker-open", this.t("Open tracker"));
       openBtn.type = "button";
       openBtn.id = "continue-open-tracker";
@@ -886,6 +877,7 @@ export class GameView {
       const figure = this.el("figure", "campaign-path-figure");
       figure.innerHTML = campaignPathSvg(diagram, {
         label: `${this.t("Pass path")} · ${this.t(model.actName)} · ${this.t(`${model.clearedCount}/${model.totalCount} cleared`)}`,
+        translate: (s) => this.t(s),
       });
       this.$("choices").appendChild(figure);
     }
