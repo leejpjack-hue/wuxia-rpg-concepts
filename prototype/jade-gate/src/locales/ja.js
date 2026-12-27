@@ -860,4 +860,5 @@ export const messages = {
   'Next: {title}': '次：{title}',
   'View last duel': '前回の決闘を見る',
   'Open tracker': '進行を見る',
+  'Pass path': '峠の経路図',
 };

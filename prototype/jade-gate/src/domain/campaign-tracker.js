@@ -178,3 +178,72 @@ export function campaignTrackerModel(session) {
     nodes: Object.freeze(nodes),
   });
 }
+
+/**
+ * Pure path-diagram geometry for Issue #232 (WU-CAMP-02).
+ * Plots ONLY the ordered encounters in model.nodes — never invents nodes or branches.
+ */
+export function campaignPathDiagram(model) {
+  const nodes = model?.nodes || [];
+  if (!nodes.length) return null;
+  const width = 460;
+  const height = 76;
+  const padX = 36;
+  const y = 38;
+  const stepX = nodes.length > 1 ? (width - padX * 2) / (nodes.length - 1) : 0;
+  const points = nodes.map((node, index) => Object.freeze({
+    ...node,
+    x: Math.round((nodes.length > 1 ? padX + stepX * index : width / 2) * 10) / 10,
+    y,
+  }));
+  const edges = [];
+  for (let i = 0; i < points.length - 1; i++) {
+    const a = points[i], b = points[i + 1];
+    const status =
+      a.status === "cleared" && (b.status === "cleared" || b.status === "current")
+        ? "cleared"
+        : a.status === "current" && b.isNext
+          ? "next"
+          : "locked";
+    edges.push(Object.freeze({ fromId: a.id, toId: b.id, x1: a.x, y1: y, x2: b.x, y2: y, status }));
+  }
+  const marker = model.currentIndex >= 0 ? points[model.currentIndex] || null : null;
+  return Object.freeze({
+    actId: model.actId,
+    width,
+    height,
+    nodes: Object.freeze(points),
+    edges: Object.freeze(edges),
+    marker,
+  });
+}
+
+function escapeAttr(text) {
+  return String(text ?? "").replace(/[&"<>]/g, (ch) => ({ "&": "&amp;", '"': "&quot;", "<": "&lt;", ">": "&gt;" }[ch]));
+}
+
+/** Render the small SVG pass path diagram strictly from campaignPathDiagram(model). */
+export function campaignPathSvg(diagram, { label = "Campaign path", compact = false } = {}) {
+  if (!diagram?.nodes?.length) return "";
+  const { width, height, nodes, edges, marker } = diagram;
+  const edgeSvg = edges.map((e) =>
+    `<line class="path-edge" data-edge-status="${e.status}" x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}"/>`
+  ).join("");
+  const nodeSvg = nodes.map((n) => {
+    const r = n.status === "current" ? 15 : n.kind === "boss" ? 13 : 12;
+    const inner = n.status === "cleared"
+      ? `<path class="path-check" d="M${n.x - 4.5} ${n.y + 0.5} l3.2 3.2 l5.8 -6.4" fill="none"/>`
+      : n.status === "locked" && !n.isNext
+        ? `<path class="path-lock" d="M${n.x - 3.2} ${n.y - 0.5} h6.4 v4.8 h-6.4 Z M${n.x - 2} ${n.y - 0.5} v-1.8 a2 2 0 0 1 4 0 v1.8" fill="none"/>`
+        : `<text class="path-num" x="${n.x}" y="${n.y + 4}" text-anchor="middle">${String(n.number).padStart(2, "0")}</text>`;
+    const ring = n.status === "current"
+      ? `<circle class="path-current-halo" cx="${n.x}" cy="${n.y}" r="20"/>`
+      : "";
+    return `<g class="path-node" data-node-id="${escapeAttr(n.id)}" data-node-status="${n.status}" data-node-next="${n.isNext ? "true" : "false"}">${ring}<circle class="path-dot" cx="${n.x}" cy="${n.y}" r="${r}"/>${inner}</g>`;
+  }).join("");
+  const markerSvg = marker
+    ? `<g class="path-marker" data-marker-index="${marker.index}" data-marker-id="${escapeAttr(marker.id)}" transform="translate(${marker.x}, ${marker.y - 25})"><path d="M0 7 L-5.5 -2 L0 -6 L5.5 -2 Z"/></g>`
+    : "";
+  const cls = compact ? "campaign-path-svg campaign-path-svg-compact" : "campaign-path-svg";
+  return `<svg class="${cls}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeAttr(label)}">${edgeSvg}${nodeSvg}${markerSvg}</svg>`;
+}
