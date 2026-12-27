@@ -246,6 +246,58 @@
 .continue-item-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .continue-item-label { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #9ec8c0; }
 .continue-item-value { font-family: Georgia, serif; font-size: 15px; font-weight: 700; line-height: 1.35; color: #fff8eb; margin: 0; }
+/* Campaign milestone tracker (#218). */
+.modal-extra[hidden] { display: none !important; }
+.modal-extra { margin: -10px 0 18px; }
+.continue-tracker-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 10px 14px; border: 1px solid #496662; border-radius: 6px; background: #101e21; text-align: left;
+}
+.continue-tracker-summary { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.continue-tracker-kicker { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #9ec8c0; }
+.continue-tracker-text { font-size: 13px; color: #f3ebd9; }
+.continue-tracker-open { flex: 0 0 auto; font-size: 12px; padding: 7px 12px; }
+.modal #choices:has(.campaign-tracker-list) { display: block; margin: 18px 0; }
+.campaign-tracker-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.tracker-node {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 11px 14px; border: 1px solid #3c4f4c; border-radius: 6px; background: #132124; text-align: left;
+}
+.tracker-node[data-tracker-status="cleared"] { border-color: #4b876d; background: #122721; }
+.tracker-node[data-tracker-status="current"] { border-color: #e2be74; background: #221d14; }
+.tracker-node[data-tracker-status="locked"] { opacity: 0.82; background: #10191c; }
+.tracker-node-main { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1 1 220px; }
+.tracker-step {
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 28px; width: 28px; height: 28px;
+  border-radius: 50%; font-size: 11px; font-weight: 700; border: 1px solid #57716c; color: #b8ccc6; background: #18292c;
+}
+.tracker-node[data-tracker-status="cleared"] .tracker-step { border-color: #62b891; color: #8ff5cb; background: #12362a; }
+.tracker-node[data-tracker-status="current"] .tracker-step { border-color: #e7c27a; color: #1a1408; background: #e7c27a; }
+.tracker-title-wrap { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tracker-title { font-family: Georgia, serif; font-size: 15px; font-weight: 700; color: #fff8eb; line-height: 1.3; }
+.tracker-kind { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #d8be86; }
+.tracker-node-meta { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.tracker-badge {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.05em; padding: 3px 9px; border-radius: 999px;
+  border: 1px solid #4c605c; color: #b9cac4; background: #172427; white-space: nowrap;
+}
+.tracker-node[data-tracker-status="cleared"] .tracker-badge { border-color: #53b88b88; color: #8ff5cb; background: #122f24; }
+.tracker-node[data-tracker-status="current"] .tracker-badge { border-color: #e7c27a; color: #f6df9e; background: #332712; }
+.tracker-node[data-tracker-next="true"] .tracker-badge { border-color: #7eb6c888; color: #bce6f5; background: #132830; }
+.tracker-recap-btn { font-size: 11px; padding: 4px 10px; border-color: #b79450; color: #f5df9f; background: #262014; }
+@media (max-width: 700px) {
+  .continue-tracker-bar { padding: 9px 11px; gap: 8px; }
+  .continue-tracker-open { width: 100%; text-align: center; }
+  .modal #choices:has(.campaign-tracker-list) { margin: 10px 0 12px; }
+  .campaign-tracker-list { gap: 6px; }
+  .tracker-node { padding: 7px 10px; gap: 6px 8px; }
+  .tracker-node-main { flex: 1 1 170px; gap: 8px; }
+  .tracker-step { flex: 0 0 24px; width: 24px; height: 24px; font-size: 10px; }
+  .tracker-title { font-size: 13px; line-height: 1.25; }
+  .tracker-node-meta { gap: 6px; margin-left: auto; }
+  .tracker-badge { font-size: 10px; padding: 2px 7px; }
+  .tracker-recap-btn { font-size: 10px; padding: 3px 8px; }
+}
 .action-icon[hidden] { display: none; }
 .action-icon { width: 36px; height: 36px; object-fit: contain; vertical-align: middle; }
 .fighter-art img.special-art { position: absolute; width: 42%; height: 42%; right: 2%; top: 5%; object-fit: contain; z-index: 3; pointer-events: none; }
