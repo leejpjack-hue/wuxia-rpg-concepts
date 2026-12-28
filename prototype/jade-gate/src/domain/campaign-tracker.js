@@ -219,17 +219,50 @@ export function campaignPathDiagram(model) {
   });
 }
 
+/** Short compositor-only marker travel duration (ms) after a win (#233 / WU-CAMP-03). */
+export const PATH_MARKER_MOVE_MS = 480;
+
+/**
+ * Pure descriptor for moving the path marker one node forward after a win (#233).
+ * Returns null unless the current marker sits exactly one node ahead of a cleared
+ * previous node in the same diagram. Under reduced motion, animate is false and
+ * durationMs is 0 so the marker lands instantly at the destination node.
+ */
+export function campaignPathMove(diagram, prevIndex, { reducedMotion = false } = {}) {
+  const marker = diagram?.marker;
+  if (!marker || !Number.isInteger(prevIndex)) return null;
+  if (marker.index !== prevIndex + 1) return null;
+  const from = diagram.nodes[prevIndex];
+  const to = diagram.nodes[marker.index];
+  if (!from || !to || from.status !== "cleared") return null;
+  return Object.freeze({
+    actId: diagram.actId,
+    fromIndex: from.index,
+    toIndex: to.index,
+    fromId: from.id,
+    toId: to.id,
+    fromX: from.x,
+    toX: to.x,
+    dx: Math.round((from.x - to.x) * 10) / 10,
+    y: to.y,
+    animate: !reducedMotion,
+    durationMs: reducedMotion ? 0 : PATH_MARKER_MOVE_MS,
+  });
+}
+
 function escapeAttr(text) {
   return String(text ?? "").replace(/[&"<>]/g, (ch) => ({ "&": "&amp;", '"': "&quot;", "<": "&lt;", ">": "&gt;" }[ch]));
 }
 
 /** Render the small SVG pass path diagram strictly from campaignPathDiagram(model). */
-export function campaignPathSvg(diagram, { label = "Pass path", translate = (s) => s } = {}) {
+export function campaignPathSvg(diagram, { label = "Pass path", translate = (s) => s, move = null } = {}) {
   if (!diagram?.nodes?.length) return "";
   const { width, height, nodes, edges, marker } = diagram;
-  const edgeSvg = edges.map((e) =>
-    `<line class="path-edge" data-edge-status="${e.status}" x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}"/>`
-  ).join("");
+  const activeMove = move && marker && move.actId === diagram.actId && move.toIndex === marker.index ? move : null;
+  const edgeSvg = edges.map((e, i) => {
+    const animAttr = activeMove?.animate && i === activeMove.fromIndex ? ' data-edge-animate="true"' : "";
+    return `<line class="path-edge" data-edge-status="${e.status}"${animAttr} x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}"/>`;
+  }).join("");
   const nodeSvg = nodes.map((n) => {
     const r = n.status === "current" ? 15 : n.kind === "boss" ? 13 : 12;
     const statusWord = translate(n.status === "cleared" ? "Cleared" : n.status === "current" ? "Current" : n.isNext ? "Next" : "Locked");
@@ -244,8 +277,13 @@ export function campaignPathSvg(diagram, { label = "Pass path", translate = (s) 
       : "";
     return `<g class="path-node" data-node-id="${escapeAttr(n.id)}" data-node-status="${n.status}" data-node-next="${n.isNext ? "true" : "false"}"><title>${escapeAttr(nodeTitle)}</title>${ring}<circle class="path-dot" cx="${n.x}" cy="${n.y}" r="${r}"/>${inner}</g>`;
   }).join("");
-  const markerSvg = marker
-    ? `<g class="path-marker" data-marker-index="${marker.index}" data-marker-id="${escapeAttr(marker.id)}" transform="translate(${marker.x}, ${marker.y - 25})"><path d="M0 7 L-5.5 -2 L0 -6 L5.5 -2 Z"/></g>`
-    : "";
+  let markerSvg = "";
+  if (marker) {
+    const moveAttrs = activeMove
+      ? ` data-path-move="${activeMove.animate ? "animate" : "instant"}" data-move-from="${activeMove.fromIndex}" data-move-to="${activeMove.toIndex}"`
+      : "";
+    const pinStyle = activeMove?.animate ? ` style="--marker-dx:${activeMove.dx}px"` : "";
+    markerSvg = `<g class="path-marker" data-marker-index="${marker.index}" data-marker-id="${escapeAttr(marker.id)}"${moveAttrs} transform="translate(${marker.x}, ${marker.y - 25})"><g class="path-marker-pin"${pinStyle}><path d="M0 7 L-5.5 -2 L0 -6 L5.5 -2 Z"/></g></g>`;
+  }
   return `<svg class="campaign-path-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeAttr(label)}">${edgeSvg}${nodeSvg}${markerSvg}</svg>`;
 }

@@ -18,7 +18,8 @@ import {
 import { weaponSourceEnemyName } from "../domain/weapon-drops.js";
 import { followerCatalogModel } from "../domain/follower-catalog.js";
 import { CONTINUE_CARD_ICONS, continueLandingCard, continueLandingItems } from "../domain/continue-landing.js";
-import { campaignPathDiagram, campaignPathSvg, campaignTrackerModel } from "../domain/campaign-tracker.js";
+import { campaignPathDiagram, campaignPathMove, campaignPathSvg, campaignTrackerModel } from "../domain/campaign-tracker.js";
+import { prefersReducedMotion } from "../domain/exchange-replay.js";
 import { defeatSummaryModel } from "../domain/defeat-summary.js";
 import { JUDGEMENT, SHOP_STOCK, shopItemById, signatureById } from "../content/expansion.js";
 import { DUEL_ENEMIES } from "../content/duels.js";
@@ -771,6 +772,43 @@ export class GameView {
     }, { primary: true });
   }
   /** Short continue landing card: place, last completed encounter, next unlocked step (#172). */
+  /** Record +1 node advance after a campaign win and resolve optional marker travel (#233). */
+  pathSurfaceKey() {
+    if (this.trackerOpen) return "tracker";
+    if (this.session.continueLanding) return "continue";
+    return this.session.mode;
+  }
+  syncPathAdvance(model) {
+    if (!model) return null;
+    const prev = this._lastTrackerPos;
+    if (prev && prev.actId === model.actId && model.clearedCount > prev.clearedCount && model.currentIndex === prev.currentIndex + 1) {
+      this._pendingPathMove = { actId: model.actId, fromIndex: prev.currentIndex, toIndex: model.currentIndex, surface: null };
+    } else if (!this._pendingPathMove && !this._shownPathActKeys?.has(`${model.actId}:${model.currentIndex}`) && prev?.actId !== model.actId && model.currentIndex > 0 && this.session.profile?.lastDuelRecap?.won) {
+      const prevNode = model.nodes[model.currentIndex - 1];
+      if (prevNode?.status === "cleared") {
+        this._pendingPathMove = { actId: model.actId, fromIndex: model.currentIndex - 1, toIndex: model.currentIndex, surface: null };
+      }
+    }
+    this._lastTrackerPos = { actId: model.actId, currentIndex: model.currentIndex, clearedCount: model.clearedCount };
+    const surface = this.pathSurfaceKey();
+    if (this._pendingPathMove?.surface && this._pendingPathMove.surface !== surface) {
+      this._pendingPathMove = null;
+    }
+    return this._pendingPathMove;
+  }
+  consumePathMove(diagram) {
+    const pending = this._pendingPathMove;
+    if (!pending || !diagram?.marker || pending.actId !== diagram.actId || pending.toIndex !== diagram.marker.index) return null;
+    const surface = this.pathSurfaceKey();
+    if (pending.surface && pending.surface !== surface) {
+      this._pendingPathMove = null;
+      return null;
+    }
+    pending.surface = surface;
+    (this._shownPathActKeys ||= new Set()).add(`${pending.actId}:${pending.toIndex}`);
+    const reducedMotion = prefersReducedMotion(this.session, this.document.defaultView || (typeof window !== "undefined" ? window : null));
+    return campaignPathMove(diagram, pending.fromIndex, { reducedMotion });
+  }
   el(tag, cls, text) {
     const node = this.document.createElement(tag);
     if (cls) node.className = cls;
@@ -817,6 +855,7 @@ export class GameView {
     const extra = this.$("modal-extra");
     const tracker = campaignTrackerModel(session);
     if (extra && tracker) {
+      this.syncPathAdvance(tracker);
       const detail = tracker.nextTitle
         ? `${this.t(tracker.actName)} · ${this.t(`Next: ${tracker.nextTitle}`)}`
         : tracker.currentTitle
@@ -833,6 +872,17 @@ export class GameView {
       bar.appendChild?.(summary);
       bar.appendChild?.(openBtn);
       extra.appendChild?.(bar);
+      const diagram = campaignPathDiagram(tracker);
+      const move = this.consumePathMove(diagram);
+      if (diagram && move) {
+        const pathWrap = this.el("figure", "campaign-path-figure campaign-path-continue");
+        pathWrap.innerHTML = campaignPathSvg(diagram, {
+          label: `${this.t("Pass path")} · ${this.t(tracker.actName)} · ${this.t(`${tracker.clearedCount}/${tracker.totalCount} cleared`)}`,
+          translate: (s) => this.t(s),
+          move,
+        });
+        extra.appendChild?.(pathWrap);
+      }
       extra.hidden = false;
     }
     this.button(card.dismissLabel, () => session.dismissContinueLanding(), { primary: true });
@@ -874,10 +924,13 @@ export class GameView {
     this.$("choices").appendChild(list);
     const diagram = campaignPathDiagram(model);
     if (diagram) {
+      this.syncPathAdvance(model);
+      const move = this.consumePathMove(diagram);
       const figure = this.el("figure", "campaign-path-figure");
       figure.innerHTML = campaignPathSvg(diagram, {
         label: `${this.t("Pass path")} · ${this.t(model.actName)} · ${this.t(`${model.clearedCount}/${model.totalCount} cleared`)}`,
         translate: (s) => this.t(s),
+        move,
       });
       this.$("choices").appendChild(figure);
     }
@@ -995,6 +1048,7 @@ export class GameView {
     this.$("roam").inert = mode !== "exploring";
     this.$("play").inert = mode !== "playing";
     this.$("selection").inert = mode !== "menu";
+    if (session.g?.runMode === "campaign") this.syncPathAdvance(campaignTrackerModel(session));
     if (session.continueLanding && mode !== "menu") {
       this.$("roam").inert = true;
       this.$("play").inert = true;
@@ -1147,6 +1201,22 @@ export class GameView {
           { parent: "choices" },
         );
         b.className = "upgrade";
+      }
+      if (session.g?.runMode === "campaign") {
+        const extra = this.$("modal-extra");
+        const tracker = campaignTrackerModel(session);
+        const diagram = campaignPathDiagram(tracker);
+        const move = this.consumePathMove(diagram);
+        if (extra && diagram && move) {
+          const fig = this.el("figure", "campaign-path-figure campaign-path-advance");
+          fig.innerHTML = campaignPathSvg(diagram, {
+            label: `${this.t("Pass path")} · ${this.t(tracker.actName)} · ${this.t(`${tracker.clearedCount}/${tracker.totalCount} cleared`)}`,
+            translate: (s) => this.t(s),
+            move,
+          });
+          extra.appendChild?.(fig);
+          extra.hidden = false;
+        }
       }
     } else if (mode === "waystation") {
       if (this.codexOpen) {
