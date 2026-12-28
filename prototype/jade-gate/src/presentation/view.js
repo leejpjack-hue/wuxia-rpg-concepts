@@ -18,7 +18,7 @@ import {
 import { weaponSourceEnemyName } from "../domain/weapon-drops.js";
 import { followerCatalogModel } from "../domain/follower-catalog.js";
 import { CONTINUE_CARD_ICONS, continueLandingCard, continueLandingItems } from "../domain/continue-landing.js";
-import { campaignTrackerModel } from "../domain/campaign-tracker.js";
+import { campaignPathDiagram, campaignPathSvg, campaignTrackerModel } from "../domain/campaign-tracker.js";
 import { defeatSummaryModel } from "../domain/defeat-summary.js";
 import { JUDGEMENT, SHOP_STOCK, shopItemById, signatureById } from "../content/expansion.js";
 import { DUEL_ENEMIES } from "../content/duels.js";
@@ -848,7 +848,7 @@ export class GameView {
     else if (model.clearedCount === model.totalCount) parts.push(this.t("Act reclaimed"));
     this.modal("CAMPAIGN TRACKER", model.actName, parts.join(" · "));
 
-    const list = this.el("ol", "campaign-tracker-list");
+    const list = this.el("ol", "campaign-tracker-list campaign-path-nodes");
     for (const node of model.nodes) {
       const li = this.el("li", "tracker-node");
       if (li.dataset) Object.assign(li.dataset, { trackerId: node.id, trackerStatus: node.status, trackerNext: node.isNext ? "true" : "false" });
@@ -872,6 +872,15 @@ export class GameView {
       list.appendChild?.(li);
     }
     this.$("choices").appendChild(list);
+    const diagram = campaignPathDiagram(model);
+    if (diagram) {
+      const figure = this.el("figure", "campaign-path-figure");
+      figure.innerHTML = campaignPathSvg(diagram, {
+        label: `${this.t("Pass path")} · ${this.t(model.actName)} · ${this.t(`${model.clearedCount}/${model.totalCount} cleared`)}`,
+        translate: (s) => this.t(s),
+      });
+      this.$("choices").appendChild(figure);
+    }
     this.button("Close", () => {
       this.trackerOpen = this.trackerReturnAfterRecap = false;
       if (this.trackerPausedFromPass) { this.trackerPausedFromPass = false; session.resume(); }

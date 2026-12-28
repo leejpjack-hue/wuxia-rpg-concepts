@@ -101,6 +101,8 @@ The Continue landing card (`src/domain/continue-landing.js`) displays its three 
 
 The Jade Gate campaign milestone tracker (`src/domain/campaign-tracker.js`) derives ordered Cleared, Current, Next, and Locked encounter states directly from existing campaign Acts and `#169` checkpoint persistence, links available last-duel recaps on cleared milestones, and integrates with the `#172` Continue landing card without inventing stats or unlocking Acts.
 
+The campaign tracker renders the active Act's pass as a small inline SVG path diagram (`campaignPathDiagram` / `campaignPathSvg` in `src/domain/campaign-tracker.js`) containing strictly the existing campaign encounters in order, with a marked current node and visually distinct cleared, next, and locked nodes.
+
 Writes continue to detect another tab's newer save, preserve corrupt/future-version data, and report session-only play when storage is unavailable. Browser QA uses a separate localhost origin so the user's normal 127.0.0.1 campaign progress is not replaced.
 
 ## Validation and scope
