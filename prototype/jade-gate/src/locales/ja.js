@@ -884,6 +884,8 @@ export const messages = {
   'Heavier strikes and faster Flow open burst cards sooner.': '攻撃の威力と気回収が上がり、連撃奥義を早く撃てる。',
   'Heavier strikes push offense harder.': '攻撃の威力が上がり、攻めを押し通しやすくなる。',
   'Regular strikes hit slightly softer.': '通常攻撃の威力がわずかに下がる。',
+  'Softer strikes and slower Flow delay burst cards.': '攻撃の威力と気回収が下がり、連撃奥義まで遅くなる。',
+  'Slower Flow buildup on regular strikes.': '通常攻撃での気回収が遅くなる。',
   'Heavier Parry ripostes reward reading enemy attacks.': '見切り反撃の威力が大きく伸び、敵の手を読むほど強い。',
   'Parry ripostes lose their counter damage bonus.': '見切り反撃の威力ボーナスがなくなる。',
   'Same stance selected — pick another stance to compare trade-offs.': '現在と同じ構えです。別の構えを選ぶと長所と弱点を比較できます。',

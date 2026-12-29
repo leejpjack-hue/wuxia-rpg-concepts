@@ -11,29 +11,22 @@ import { memoryStorage } from "./helpers.js";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const textOf = (n, out = []) => { if (n?.textContent) out.push(n.textContent); for (const c of n?.children || []) textOf(c, out); return out; };
+const noop = () => {};
 
-function mountDom(storage = memoryStorage(), language = "en") {
+function mountDom(storage = memoryStorage(), lang = "en") {
   const game = new GameSession(new SaveStore(storage), { combatFactory: createCardCombat });
-  if (language !== game.profile.settings.language) game.setSetting("language", language);
-  const nodes = new Map();
-  const el = (tag = "div") => {
-    const attrs = new Map(), cls = new Set();
-    return {
-      tagName: String(tag).toUpperCase(), children: [], textContent: "", hidden: false, disabled: false, inert: false, dataset: {}, className: "", style: { setProperty() {} },
-      classList: { add: (c) => cls.add(c), remove: (c) => cls.delete(c), toggle: (c, on) => (on ?? !cls.has(c)) ? cls.add(c) : cls.delete(c), contains: (c) => cls.has(c) },
-      setAttribute: (k, v) => attrs.set(k, String(v)), getAttribute: (k) => attrs.get(k) ?? null,
-      addEventListener() {}, removeEventListener() {}, remove() {}, querySelectorAll: () => [], focus() {}, scrollIntoView() {},
-      replaceChildren(...items) { this.children = [...items]; }, appendChild(c) { this.children.push(c); return c; }, querySelector: () => el(),
-      set innerHTML(v) { this._h = v; if (v === "") this.children = []; }, get innerHTML() { return this._h || ""; },
-    };
+  if (lang !== game.profile.settings.language) game.setSetting("language", lang);
+  const nodes = new Map(), mk = (tag = "div") => {
+    const a = new Map(), c = new Set();
+    return { tagName: tag.toUpperCase(), children: [], textContent: "", hidden: false, disabled: false, inert: false, dataset: {}, className: "", style: { setProperty: noop }, classList: { add: (k) => c.add(k), remove: (k) => c.delete(k), toggle: (k, on) => (on ?? !c.has(k)) ? c.add(k) : c.delete(k), contains: (k) => c.has(k) }, setAttribute: (k, v) => a.set(k, String(v)), getAttribute: (k) => a.get(k) ?? null, addEventListener: noop, removeEventListener: noop, remove: noop, querySelectorAll: () => [], focus: noop, scrollIntoView: noop, replaceChildren(...xs) { this.children = [...xs]; }, appendChild(x) { this.children.push(x); return x; }, querySelector: () => mk(), set innerHTML(v) { this._h = v; if (v === "") this.children = []; }, get innerHTML() { return this._h || ""; } };
   };
-  for (const m of html.matchAll(/\bid="([^"]+)"/g)) nodes.set(m[1], el());
-  const view = new GameView(game, { getElementById: (id) => nodes.get(id) || null, querySelectorAll: () => [], addEventListener() {}, removeEventListener() {}, createElement: el, documentElement: {}, body: el("body") });
+  for (const m of html.matchAll(/\bid="([^"]+)"/g)) nodes.set(m[1], mk());
+  const view = new GameView(game, { getElementById: (id) => nodes.get(id) || null, querySelectorAll: () => [], addEventListener: noop, removeEventListener: noop, createElement: mk, documentElement: {}, body: mk("body") });
   view.setReady(true);
   return { game, view, nodes: Object.fromEntries(nodes) };
 }
 
-test("issue #219: stanceProfile & compareStanceLoadouts match COMBAT_STANCES and highlight trade-offs", () => {
+test("issue #219: stanceProfile & compareStanceLoadouts match COMBAT_STANCES across all stance pairs", () => {
   for (const id of STANCE_IDS) {
     const raw = COMBAT_STANCES[id], p = stanceProfile(id, "zhao-yun");
     assert.equal(p.guardPct, Math.round((0.8 + raw.guardBonus) * 100));
@@ -44,16 +37,18 @@ test("issue #219: stanceProfile & compareStanceLoadouts match COMBAT_STANCES and
     assert.equal(p.parryName, "Gale Deflect");
     assert.deepEqual(p.rows.map((r) => r.key), ["guard", "burst", "counter"]);
   }
-  const jg = compareStanceLoadouts("jade", "gale", "zhao-yun");
-  assert.deepEqual(jg.rows.map((r) => r.direction), ["lower", "higher", "same"]);
-  assert.ok(jg.gains.length > 0 && jg.tradeoffs.length > 0);
-  const jm = compareStanceLoadouts("jade", "mirror", "zhao-yun");
-  assert.deepEqual(jm.rows.map((r) => r.direction), ["higher", "lower", "higher"]);
-  assert.equal(compareStanceLoadouts("gale", "gale", "zhao-yun").same, true);
+  for (const a of STANCE_IDS) for (const b of STANCE_IDS) {
+    const cmp = compareStanceLoadouts(a, b, "zhao-yun");
+    assert.equal(cmp.same, a === b);
+    if (a !== b) assert.ok(cmp.gains.length > 0 && cmp.tradeoffs.length > 0);
+  }
+  assert.deepEqual(compareStanceLoadouts("jade", "gale", "zhao-yun").rows.map((r) => r.direction), ["lower", "higher", "same"]);
+  assert.deepEqual(compareStanceLoadouts("jade", "mirror", "zhao-yun").rows.map((r) => r.direction), ["higher", "lower", "higher"]);
+  assert.equal(stanceProfile("jade", "lu-zhishen").burstName, "Lotus Breaker Ram");
   assert.equal(defaultCandidateStanceId("jade"), "gale");
 });
 
-test("issue #219: selected stance applies immediately to upcoming duel and persists across reload", () => {
+test("issue #219: selected stance applies live turn-1 combat math, survives swapLead, and persists across reload", () => {
   const storage = memoryStorage(), s1 = new GameSession(new SaveStore(storage), { combatFactory: createCardCombat });
   assert.equal(activeStanceId(s1), DEFAULT_STANCE_ID);
   assert.equal(s1.setPreferredStance("bogus"), false);
@@ -64,19 +59,28 @@ test("issue #219: selected stance applies immediately to upcoming duel and persi
   s2.start("zhao-yun", "campaign", "jade-gate");
   while (s2.mode === "dialogue") s2.advanceDialogue(true);
   assert.equal(s2.g.p.stance, "gale");
-
-  assert.equal(s2.setPreferredStance("mirror"), true);
   assert.equal(s2.beginDuel(s2.g.roam.field.findIndex((r) => !r.ranged)), true);
-  assert.equal(s2.g.duel.stance, "mirror");
+  assert.equal(s2.g.duel.stance, "gale");
+  const flowBefore = s2.g.p.flow;
+  assert.equal(s2.combat.act("attack"), true);
+  assert.equal(s2.g.p.flow - flowBefore, 12 + s2.g.p.flowBonus + COMBAT_STANCES.gale.flowBonus);
   s2.menu();
 
+  assert.equal(s2.setPreferredStance("mirror"), true);
   const s3 = new GameSession(new SaveStore(storage), { combatFactory: createCardCombat });
   assert.equal(s3.continueCheckpoint({ showLanding: false }), true);
   assert.equal(s3.g.p.stance, "mirror");
+  assert.equal(s3.beginDuel(s3.g.roam.field.findIndex((r) => !r.ranged)), true);
+  assert.equal(s3.g.duel.stance, "mirror");
+
+  const qp = new GameSession(new SaveStore(storage), { combatFactory: createCardCombat });
+  qp.start("zhao-yun", "quickplay", "jade-gate", { lead: "zhao-yun", followers: ["lu-zhishen", "hu-sanniang"] });
+  assert.equal(qp.swapLead("lu-zhishen"), true);
+  assert.equal(qp.g.p.stance, "mirror");
   assert.equal(sanitizeProfile({ preferredStance: "invalid" }).preferredStance, "jade");
 });
 
-test("issue #219: GameView pre-duel comparison works on Menu, Pass, and Pause, and leaks zero English in JA", () => {
+test("issue #219: GameView pre-duel comparison works on Menu, Pass, and Pause, cancels cleanly, and leaks zero English in JA", () => {
   const storage = memoryStorage(), en = mountDom(storage, "en");
   assert.equal(en.nodes["open-loadout"].textContent, "Stance loadout · Jade Balance");
   en.nodes["open-loadout"].onclick();
@@ -91,6 +95,11 @@ test("issue #219: GameView pre-duel comparison works on Menu, Pass, and Pause, a
   en.nodes["modal-actions"].children[0].onclick();
   assert.equal(en.game.profile.preferredStance, "mirror");
   assert.equal(en.nodes.overlay.hidden, true);
+
+  en.nodes["open-loadout"].onclick();
+  en.nodes.choices.children[0].children.find((b) => b.dataset.loadoutCandidate === "jade").onclick();
+  en.nodes["modal-actions"].children[1].onclick();
+  assert.equal(en.game.profile.preferredStance, "mirror");
 
   en.game.start("zhao-yun", "campaign", "jade-gate");
   while (en.game.mode === "dialogue") en.game.advanceDialogue(true);
