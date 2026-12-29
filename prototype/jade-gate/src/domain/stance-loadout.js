@@ -19,8 +19,11 @@ export function stanceProfile(stanceId, heroOrId = null) {
   const strikeDamage = Math.round((hero.damage || 16) * (hero.power || 1) * stance.damageMult);
   const offDelta = offensePct - 100, ctrDelta = counterPct - 100;
   const guardText = guardPct >= 90 ? `Ironclad · ${guardPct}% block` : guardPct <= 70 ? `Lighter · ${guardPct}% block` : `Steady · ${guardPct}% block`;
-  const burstText = offDelta > 0 ? `Fast burst · +${offDelta}% hit, +${stance.flowBonus} Flow`
-    : offDelta < 0 ? `Measured · ${offDelta}% hit, +${stance.flowBonus} Flow` : "Balanced · standard pace";
+  const burstText = stance.flowBonus > 0
+    ? offDelta > 0 ? `Fast burst · +${stance.flowBonus} Flow, +${offDelta}% hit`
+      : offDelta < 0 ? `Faster Flow · +${stance.flowBonus} Flow, ${offDelta}% hit`
+        : `Faster Flow · +${stance.flowBonus} Flow`
+    : "Balanced · standard pace";
   const counterText = ctrDelta > 0 ? `Sharp riposte · +${ctrDelta}% counter` : "Standard riposte";
   return Object.freeze({
     id: stance.id, name: stance.name, cn: stance.cn, description: stance.description,
@@ -29,7 +32,7 @@ export function stanceProfile(stanceId, heroOrId = null) {
     techniqueName: hero.skill || HERO_TECHNIQUES[hero.id]?.name || "Technique",
     rows: Object.freeze([
       Object.freeze({ key: "guard", label: "Guard strength", value: guardText, score: guardPct }),
-      Object.freeze({ key: "burst", label: "Burst window", value: burstText, score: offensePct }),
+      Object.freeze({ key: "burst", label: "Burst window", value: burstText, score: flowPerStrike }),
       Object.freeze({ key: "counter", label: "Counter focus", value: counterText, score: counterPct }),
     ]),
   });
@@ -47,11 +50,18 @@ export function compareStanceLoadouts(currentId, candidateId, heroOrId = null) {
   if (!same) {
     if (candidate.guardPct > current.guardPct) gains.push("Stronger Guard blocks more incoming damage.");
     else if (candidate.guardPct < current.guardPct) tradeoffs.push("Guard softens and absorbs less incoming damage.");
-    if (candidate.offensePct > current.offensePct && candidate.flowPerStrike > current.flowPerStrike) gains.push("Heavier strikes and faster Flow open burst cards sooner.");
-    else if (candidate.offensePct > current.offensePct) gains.push("Heavier strikes push offense harder.");
-    else if (candidate.offensePct < current.offensePct && candidate.flowPerStrike < current.flowPerStrike) tradeoffs.push("Softer strikes and slower Flow delay burst cards.");
-    else if (candidate.offensePct < current.offensePct) tradeoffs.push("Regular strikes hit slightly softer.");
-    if (candidate.offensePct >= current.offensePct && candidate.flowPerStrike < current.flowPerStrike) tradeoffs.push("Slower Flow buildup on regular strikes.");
+    const heavier = candidate.offensePct > current.offensePct, softer = candidate.offensePct < current.offensePct;
+    const fasterFlow = candidate.flowPerStrike > current.flowPerStrike, slowerFlow = candidate.flowPerStrike < current.flowPerStrike;
+    if (heavier && fasterFlow) gains.push("Heavier strikes and faster Flow open burst cards sooner.");
+    else {
+      if (fasterFlow) gains.push("Faster Flow opens burst cards sooner.");
+      if (heavier) gains.push("Heavier strikes push offense harder.");
+    }
+    if (softer && slowerFlow) tradeoffs.push("Softer strikes and slower Flow delay burst cards.");
+    else {
+      if (softer) tradeoffs.push("Regular strikes hit slightly softer.");
+      if (slowerFlow) tradeoffs.push("Slower Flow buildup on regular strikes.");
+    }
     if (candidate.counterPct > current.counterPct) gains.push("Heavier Parry ripostes reward reading enemy attacks.");
     else if (candidate.counterPct < current.counterPct) tradeoffs.push("Parry ripostes lose their counter damage bonus.");
   }

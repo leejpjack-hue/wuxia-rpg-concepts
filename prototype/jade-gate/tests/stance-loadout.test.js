@@ -36,14 +36,25 @@ test("issue #219: stanceProfile & compareStanceLoadouts match COMBAT_STANCES acr
     assert.equal(p.burstName, "Silver Flash Thrust");
     assert.equal(p.parryName, "Gale Deflect");
     assert.deepEqual(p.rows.map((r) => r.key), ["guard", "burst", "counter"]);
+    assert.equal(p.rows.find((r) => r.key === "burst").score, p.flowPerStrike);
   }
   for (const a of STANCE_IDS) for (const b of STANCE_IDS) {
     const cmp = compareStanceLoadouts(a, b, "zhao-yun");
     assert.equal(cmp.same, a === b);
     if (a !== b) assert.ok(cmp.gains.length > 0 && cmp.tradeoffs.length > 0);
+    const burst = cmp.rows.find((r) => r.key === "burst");
+    const flowDir = cmp.candidate.flowPerStrike > cmp.current.flowPerStrike ? "higher"
+      : cmp.candidate.flowPerStrike < cmp.current.flowPerStrike ? "lower" : "same";
+    assert.equal(burst.direction, flowDir);
+    if (cmp.candidate.flowPerStrike > cmp.current.flowPerStrike) {
+      assert.ok(cmp.gains.some((g) => /Flow/.test(g) && /burst cards sooner/.test(g)));
+    }
   }
   assert.deepEqual(compareStanceLoadouts("jade", "gale", "zhao-yun").rows.map((r) => r.direction), ["lower", "higher", "same"]);
-  assert.deepEqual(compareStanceLoadouts("jade", "mirror", "zhao-yun").rows.map((r) => r.direction), ["higher", "lower", "higher"]);
+  assert.deepEqual(compareStanceLoadouts("jade", "mirror", "zhao-yun").rows.map((r) => r.direction), ["higher", "higher", "higher"]);
+  const jadeToMirror = compareStanceLoadouts("jade", "mirror", "zhao-yun");
+  assert.ok(jadeToMirror.gains.includes("Faster Flow opens burst cards sooner."));
+  assert.ok(jadeToMirror.tradeoffs.includes("Regular strikes hit slightly softer."));
   assert.equal(stanceProfile("jade", "lu-zhishen").burstName, "Lotus Breaker Ram");
   assert.equal(defaultCandidateStanceId("jade"), "gale");
 });
@@ -91,6 +102,9 @@ test("issue #219: GameView pre-duel comparison works on Menu, Pass, and Pause, c
   assert.ok(textOf(tradeoffs).some((t) => /Gain:/.test(t) && /burst|Flow/i.test(t)));
 
   picker.children.find((b) => b.dataset.loadoutCandidate === "mirror").onclick();
+  assert.equal(en.nodes.choices.children[1].children[1].dataset.stanceId, "mirror");
+  assert.equal(en.nodes.choices.children[1].children[1].children[1].children[1].dataset.diff, "higher");
+  assert.ok(textOf(en.nodes.choices.children[2]).some((t) => /Gain:/.test(t) && /Faster Flow/.test(t)));
   assert.equal(en.nodes["modal-actions"].children[0].textContent, "Use Mirror Ward");
   en.nodes["modal-actions"].children[0].onclick();
   assert.equal(en.game.profile.preferredStance, "mirror");
