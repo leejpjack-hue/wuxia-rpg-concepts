@@ -19,6 +19,8 @@ import { weaponSourceEnemyName } from "../domain/weapon-drops.js";
 import { followerCatalogModel } from "../domain/follower-catalog.js";
 import { CONTINUE_CARD_ICONS, continueLandingCard, continueLandingItems } from "../domain/continue-landing.js";
 import { campaignPathDiagram, campaignPathMove, campaignPathSvg, campaignTrackerModel, nextPathAdvance } from "../domain/campaign-tracker.js";
+import { activeStanceId, defaultCandidateStanceId, stanceLoadoutModel } from "../domain/stance-loadout.js";
+import { stanceById } from "../content/special-arts.js";
 import { prefersReducedMotion } from "../domain/exchange-replay.js";
 import { defeatSummaryModel } from "../domain/defeat-summary.js";
 import { JUDGEMENT, SHOP_STOCK, shopItemById, signatureById } from "../content/expansion.js";
@@ -134,6 +136,7 @@ export class GameView {
         this.render();
       };
     }
+    for (const id of ["open-loadout", "roam-loadout"]) if (this.$(id)) this.$(id).onclick = () => this.openStanceLoadout();
     if (this.$("open-armory")) {
       this.$("open-armory").onclick = () => {
         this.onGesture();
@@ -216,7 +219,7 @@ export class GameView {
         const languageChanged = this.language !== session.profile.settings.language;
         this.settings();
         this.refreshMenu();
-        if (languageChanged || session.mode === "waystation" || this.armoryOpen || this.codexOpen || this.recapOpen || this.followersOpen || this.trackerOpen || session.continueLanding) this.render();
+        if (languageChanged || session.mode === "waystation" || this.armoryOpen || this.codexOpen || this.recapOpen || this.followersOpen || this.trackerOpen || this.loadoutOpen || session.continueLanding) this.render();
       }),
       session.bus.on("notice", ({ text }) => this.notice(text)),
       session.bus.on("boss:phase", ({ name }) => this.notice(name)),
@@ -351,6 +354,10 @@ export class GameView {
       this.$("open-tracker").textContent = tracker
         ? `${this.t("Campaign tracker")} ${tracker.clearedCount}/${tracker.totalCount}`
         : this.t("Campaign tracker");
+    }
+    if (this.$("open-loadout")) {
+      const stance = stanceById(activeStanceId(this.session));
+      this.$("open-loadout").textContent = `${this.t("Stance loadout")} · ${this.t(stance.name)}`;
     }
     if (this.$("open-armory")) {
       const ownedCount = (profile.weapons || []).length;
@@ -877,6 +884,68 @@ export class GameView {
     }
     this.button(card.dismissLabel, () => session.dismissContinueLanding(), { primary: true });
   }
+  openStanceLoadout() {
+    this.onGesture();
+    this.codexOpen = this.armoryOpen = this.recapOpen = this.followersOpen = this.trackerOpen = this.followersPausedFromPass = this.trackerReturnAfterRecap = false;
+    this.loadoutCandidateId = defaultCandidateStanceId(activeStanceId(this.session));
+    this.loadoutPausedFromPass = this.session.mode === "exploring";
+    this.loadoutOpen = true;
+    if (this.loadoutPausedFromPass) this.session.pause(); else this.render();
+  }
+  closeStanceLoadout() {
+    const resume = this.loadoutPausedFromPass;
+    this.loadoutOpen = this.loadoutPausedFromPass = false;
+    if (resume) this.session.resume(); else this.render();
+  }
+  renderStanceLoadout() {
+    const session = this.session, heroId = session.g?.p?.id || (this.runMode === "quickplay" ? this.partyIds[0] : this.heroId);
+    const model = stanceLoadoutModel(session, { heroId, candidateId: this.loadoutCandidateId }), cmp = model.comparison;
+    this.modal("PRE-DUEL PREP · STANCE LOADOUT", "Compare combat stances",
+      `${this.t(model.heroName)} · ${this.t("Compare guard strength, burst window, and counter focus before entering a duel.")}`);
+    const picker = this.el("div", "loadout-picker");
+    picker.setAttribute?.("role", "group"); picker.setAttribute?.("aria-label", this.t("Candidate stance"));
+    for (const s of model.stances) {
+      const btn = this.el("button", "loadout-pick-btn", s.id === model.currentId ? `${this.t(s.name)} (${this.t("Active")})` : this.t(s.name));
+      btn.type = "button"; if (btn.dataset) btn.dataset.loadoutCandidate = s.id;
+      btn.setAttribute?.("aria-pressed", String(s.id === model.candidateId));
+      btn.onclick = () => this.perform(() => { this.loadoutCandidateId = s.id; this.render(); });
+      picker.appendChild?.(btn);
+    }
+    this.$("choices").appendChild(picker);
+    const grid = this.el("div", "loadout-compare");
+    for (const [key, badge, p] of [["current", "Active", cmp.current], ["candidate", "Candidate", cmp.candidate]]) {
+      const card = this.el("article", "loadout-card"), head = this.el("div", "loadout-card-head"), dl = this.el("dl", "loadout-metrics");
+      if (card.dataset) Object.assign(card.dataset, { loadoutSide: key, stanceId: p.id });
+      head.appendChild?.(this.el("h3", "loadout-card-title", this.t(p.name)));
+      head.appendChild?.(this.el("span", "loadout-side-badge", this.t(badge)));
+      for (const row of cmp.rows) {
+        const item = this.el("div", "loadout-metric");
+        if (item.dataset) Object.assign(item.dataset, { metricKey: row.key, diff: key === "candidate" ? row.direction : "same" });
+        item.appendChild?.(this.el("dt", "", this.t(row.label)));
+        item.appendChild?.(this.el("dd", "", this.t(key === "current" ? row.currentValue : row.candidateValue)));
+        dl.appendChild?.(item);
+      }
+      card.appendChild?.(head); card.appendChild?.(dl);
+      card.appendChild?.(this.el("p", "loadout-arts", `${this.t("Key cards")}: ${this.t(p.burstName)} · ${this.t(p.parryName)}`));
+      grid.appendChild?.(card);
+    }
+    this.$("choices").appendChild(grid);
+    const trade = this.el("div", "loadout-tradeoffs");
+    trade.setAttribute?.("role", "status");
+    if (cmp.same) trade.appendChild?.(this.el("p", "loadout-tradeoff-note", this.t(cmp.summary)));
+    else {
+      for (const g of cmp.gains) trade.appendChild?.(this.el("p", "loadout-tradeoff-gain", `${this.t("Gain")}: ${this.t(g)}`));
+      for (const c of cmp.tradeoffs) trade.appendChild?.(this.el("p", "loadout-tradeoff-cost", `${this.t("Trade-off")}: ${this.t(c)}`));
+    }
+    this.$("choices").appendChild(trade);
+    if (cmp.same) this.button(`Keep ${cmp.current.name}`, () => this.closeStanceLoadout(), { primary: true });
+    else this.button(`Use ${cmp.candidate.name}`, () => {
+      const resume = this.loadoutPausedFromPass; this.loadoutOpen = this.loadoutPausedFromPass = false;
+      session.setPreferredStance(model.candidateId);
+      if (resume) session.resume(); else this.render();
+    }, { primary: true });
+    this.button("Close", () => this.closeStanceLoadout());
+  }
   /** Jade Gate campaign milestone tracker: Cleared, Current, Next/Locked (#218). */
   renderCampaignTracker() {
     const session = this.session;
@@ -1028,6 +1097,10 @@ export class GameView {
     this.$("roam").inert = mode !== "exploring";
     this.$("play").inert = mode !== "playing";
     this.$("selection").inert = mode !== "menu";
+    if (this.$("roam-loadout")) {
+      const stance = stanceById(activeStanceId(session));
+      this.$("roam-loadout").textContent = `${this.t("Stance loadout")} · ${this.t(stance.name)}`;
+    }
     if (mode === "menu" && !this.trackerOpen) { this._lastTrackerPos = null; this._pendingPathMove = null; }
     else if (session.g?.runMode === "campaign") this.syncPathAdvance(campaignTrackerModel(session));
     if (session.continueLanding && mode !== "menu") {
@@ -1052,9 +1125,11 @@ export class GameView {
       this.trackerOpen = false;
       this.trackerPausedFromPass = false;
       this.trackerReturnAfterRecap = false;
+      this.loadoutOpen = false;
+      this.loadoutPausedFromPass = false;
     }
     if (this.codexOpen || this.armoryOpen || this.followersOpen) {
-      this.trackerOpen = this.trackerReturnAfterRecap = false;
+      this.trackerOpen = this.trackerReturnAfterRecap = this.loadoutOpen = false;
     }
     if (mode === "menu") {
       this.refreshMenu();
@@ -1063,8 +1138,9 @@ export class GameView {
       else if (this.followersOpen) this.renderFollowerCatalog();
       else if (this.recapOpen) this.renderLastDuelRecap();
       else if (this.trackerOpen) this.renderCampaignTracker();
+      else if (this.loadoutOpen) this.renderStanceLoadout();
       else this.$("overlay").hidden = true;
-      if (!wasMenu && this.ready && !this.codexOpen && !this.armoryOpen && !this.followersOpen && !this.recapOpen && !this.trackerOpen) this.$("start").focus();
+      if (!wasMenu && this.ready && !this.codexOpen && !this.armoryOpen && !this.followersOpen && !this.recapOpen && !this.trackerOpen && !this.loadoutOpen) this.$("start").focus();
       return;
     }
     this.speech.cancel();
@@ -1105,6 +1181,8 @@ export class GameView {
         this.renderLastDuelRecap();
       } else if (this.trackerOpen) {
         this.renderCampaignTracker();
+      } else if (this.loadoutOpen) {
+        this.renderStanceLoadout();
       } else {
         const campaign = session.g?.runMode === "campaign";
         const midDuel = session.pausedFrom === "playing";
@@ -1121,10 +1199,11 @@ export class GameView {
         this.button("Resume journey", () => session.resume(), { primary: true });
         if (campaign && !midDuel) {
           this.button("Campaign tracker", () => {
-            this.codexOpen = this.armoryOpen = this.recapOpen = this.followersOpen = this.trackerReturnAfterRecap = false;
+            this.codexOpen = this.armoryOpen = this.recapOpen = this.followersOpen = this.loadoutOpen = this.trackerReturnAfterRecap = false;
             this.trackerOpen = true;
             this.render();
           });
+          this.button("Stance loadout", () => this.openStanceLoadout());
           this.button("Armory", () => {
             this.codexOpen = false;
             this.recapOpen = false;
@@ -1158,6 +1237,7 @@ export class GameView {
         }
         this.button("Return to roster", () => session.menu());
         if (!campaign && !midDuel) {
+          this.button("Stance loadout", () => this.openStanceLoadout());
           this.button("Followers", () => {
             this.codexOpen = false;
             this.armoryOpen = false;

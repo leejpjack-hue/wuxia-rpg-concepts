@@ -63,6 +63,7 @@
         ><button id="continue" hidden aria-describedby="journey-summary" data-i18n="Continue journey">旅を続ける</button
         ><button id="start-wander" disabled data-i18n="Jianghu Wander">江湖漫遊</button
         ><button id="open-tracker" data-i18n="Campaign tracker">旅の進行</button
+        ><button id="open-loadout" data-i18n="Stance loadout">構え比較</button
         ><button id="open-armory" data-i18n="Armory">武器庫</button
         ><button id="open-codex" data-i18n="Codex">図鑑</button
         ><button id="open-followers" data-i18n="Followers">従者一覧</button
@@ -125,7 +126,7 @@
     <main id="roam" tabindex="-1" hidden>
       <div class="duel-heading">
         <div><p class="eyebrow" id="roam-chapter"></p><h1 id="roam-objective"></h1></div>
-        <div class="duel-meta"><span id="roam-remaining"></span><span class="weather-chip" id="roam-weather"></span><span class="curio-icons" id="roam-curios"></span><span><b id="roam-score">0</b><span data-i18n="RENOWN">名声</span></span><button id="roam-pause" data-i18n="Pause / menu">一時停止／メニュー</button></div>
+        <div class="duel-meta"><span id="roam-remaining"></span><span class="weather-chip" id="roam-weather"></span><span class="curio-icons" id="roam-curios"></span><span><b id="roam-score">0</b><span data-i18n="RENOWN">名声</span></span><button type="button" id="roam-loadout" data-i18n="Stance loadout">構え比較</button><button id="roam-pause" data-i18n="Pause / menu">一時停止／メニュー</button></div>
       </div>
       <div class="roam-playfield">
         <div class="roam-stage" id="roam-arena" aria-label="山の峠。英雄を動かして敵を探そう。" data-i18n-aria="Mountain pass. Move your hero to find a rival.">

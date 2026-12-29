@@ -10,6 +10,7 @@ import { CURIOS, CURIO_IDS, curioById, EVENTS, techniqueCost } from "../content/
 import {
   JUDGEMENT, SHOP_STOCK, shopItemById, weatherForRun,
 } from "../content/expansion.js";
+import { STANCE_IDS, stanceById } from "../content/special-arts.js";
 import { makePlayer } from "./player.js";
 import { createEnemies } from "./encounters.js";
 import { createCombat } from "./combat.js";
@@ -200,6 +201,7 @@ export class GameSession {
   }
   createRun(hero, act, runMode, party = null) {
     const p = makePlayer(hero);
+    p.stance = STANCE_IDS.includes(this.profile.preferredStance) ? this.profile.preferredStance : "jade";
     if (runMode === "campaign") {
       applyCultivation(p, this.profile);
       applyEquippedWeapon(p, this.profile);
@@ -732,6 +734,7 @@ export class GameSession {
       cost: prev.cost,
       teaPots: prev.teaPots,
       flow: prev.flow,
+      stance: prev.stance || this.profile.preferredStance || "jade",
     });
     const followers = [prevId, ...party.followers.filter((id) => id !== heroId)];
     this.g.party = { lead: heroId, followers };
@@ -1396,6 +1399,18 @@ export class GameSession {
       this.bus.emit("audio:sfx", { type: "upgrade" });
     }
     return bought;
+  }
+  /** Select and persist the player's pre-duel combat stance loadout (#219). */
+  setPreferredStance(stanceId) {
+    if (!STANCE_IDS.includes(stanceId)) return false;
+    this.profile.preferredStance = stanceId;
+    if (this.g?.p) this.g.p.stance = stanceId;
+    if (this.g?.duel) this.g.duel.stance = stanceId;
+    this.save();
+    this.bus.emit("card:changed");
+    this.bus.emit("audio:sfx", { type: "ui_click" });
+    this.bus.emit("notice", { text: `Combat stance set to ${stanceById(stanceId).name}` });
+    return true;
   }
   /** Equip or unequip (`weaponId = null`) a Campaign weapon matching `heroId`'s weapon type. */
   equipWeapon(heroId, weaponId) {

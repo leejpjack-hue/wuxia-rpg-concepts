@@ -2,6 +2,7 @@ import { HEROES, HERO_IDS } from "../content/heroes.js";
 import { ACTS, CULTIVATIONS, actById } from "../content/campaign.js";
 import { CURIO_IDS } from "../content/curios.js";
 import { DUEL_ENEMIES, isNamedRivalKind } from "../content/duels.js";
+import { STANCE_IDS } from "../content/special-arts.js";
 import { MERIDIAN_NODES, migrateRanks } from "../content/meridians.js";
 import {
   WEAPON_IDS,
@@ -51,6 +52,8 @@ export const defaultProfile = () => ({
   lastQuickParty: null,
   // Plain recap of the last completed duel (distinct from codex; #170).
   lastDuelRecap: null,
+  // Preferred pre-duel combat stance persisted across reloads (#219).
+  preferredStance: "jade",
 });
 const playerFields = {
   hp: 1000,
@@ -265,6 +268,10 @@ export function sanitizeProfile(raw) {
     result.checkpoint = null;
   result.lastQuickParty = sanitizeQuickParty(raw.lastQuickParty);
   result.lastDuelRecap = sanitizeLastDuelRecap(raw.lastDuelRecap);
+  result.preferredStance =
+    typeof raw.preferredStance === "string" && STANCE_IDS.includes(raw.preferredStance)
+      ? raw.preferredStance
+      : "jade";
   // Campaign weapon collection, +1..+3 Temper upgrades, and per-hero type-restricted equips.
   result.weapons = Array.isArray(raw.weapons)
     ? [...new Set(raw.weapons)]
