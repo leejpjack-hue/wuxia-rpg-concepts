@@ -18,7 +18,8 @@ import {
 import { weaponSourceEnemyName } from "../domain/weapon-drops.js";
 import { followerCatalogModel } from "../domain/follower-catalog.js";
 import { CONTINUE_CARD_ICONS, continueLandingCard, continueLandingItems } from "../domain/continue-landing.js";
-import { campaignPathDiagram, campaignPathSvg, campaignTrackerModel } from "../domain/campaign-tracker.js";
+import { campaignPathDiagram, campaignPathMove, campaignPathSvg, campaignTrackerModel, nextPathAdvance } from "../domain/campaign-tracker.js";
+import { prefersReducedMotion } from "../domain/exchange-replay.js";
 import { defeatSummaryModel } from "../domain/defeat-summary.js";
 import { JUDGEMENT, SHOP_STOCK, shopItemById, signatureById } from "../content/expansion.js";
 import { DUEL_ENEMIES } from "../content/duels.js";
@@ -770,6 +771,45 @@ export class GameView {
       } else this.render();
     }, { primary: true });
   }
+  /** Track +1 campaign path advances and render the inline SVG path diagram (#232 / #233). */
+  pathSurfaceKey() {
+    return this.trackerOpen ? "tracker" : this.session.continueLanding ? "continue" : this.session.mode;
+  }
+  syncPathAdvance(model) {
+    const { pos, pending } = nextPathAdvance(this._lastTrackerPos, model, {
+      pending: this._pendingPathMove,
+      surface: this.pathSurfaceKey(),
+      shownKeys: this._shownPathActKeys,
+      runKey: this.session.g?.runId || "menu",
+      lastDuelRecap: this.session.profile?.lastDuelRecap,
+    });
+    this._lastTrackerPos = pos;
+    this._pendingPathMove = pending;
+  }
+  renderPathDiagram(container, model, className = "campaign-path-figure", requireMove = false) {
+    const diagram = campaignPathDiagram(model);
+    if (!container || !diagram) return false;
+    const pending = this._pendingPathMove;
+    const surface = this.pathSurfaceKey();
+    let move = null;
+    if (pending && diagram.marker && pending.actId === diagram.actId && pending.toIndex === diagram.marker.index) {
+      if (!pending.surface || pending.surface === surface) {
+        pending.surface = surface;
+        (this._shownPathActKeys ||= new Set()).add(pending.key);
+        const reducedMotion = prefersReducedMotion(this.session, this.document.defaultView || (typeof window !== "undefined" ? window : null));
+        move = campaignPathMove(diagram, pending.fromIndex, { reducedMotion });
+      }
+    }
+    if (requireMove && !move) return false;
+    const figure = this.el("figure", className);
+    figure.innerHTML = campaignPathSvg(diagram, {
+      label: `${this.t("Pass path")} · ${this.t(model.actName)} · ${this.t(`${model.clearedCount}/${model.totalCount} cleared`)}`,
+      translate: (s) => this.t(s),
+      move,
+    });
+    container.appendChild?.(figure);
+    return true;
+  }
   /** Short continue landing card: place, last completed encounter, next unlocked step (#172). */
   el(tag, cls, text) {
     const node = this.document.createElement(tag);
@@ -872,15 +912,8 @@ export class GameView {
       list.appendChild?.(li);
     }
     this.$("choices").appendChild(list);
-    const diagram = campaignPathDiagram(model);
-    if (diagram) {
-      const figure = this.el("figure", "campaign-path-figure");
-      figure.innerHTML = campaignPathSvg(diagram, {
-        label: `${this.t("Pass path")} · ${this.t(model.actName)} · ${this.t(`${model.clearedCount}/${model.totalCount} cleared`)}`,
-        translate: (s) => this.t(s),
-      });
-      this.$("choices").appendChild(figure);
-    }
+    this.syncPathAdvance(model);
+    this.renderPathDiagram(this.$("choices"), model);
     this.button("Close", () => {
       this.trackerOpen = this.trackerReturnAfterRecap = false;
       if (this.trackerPausedFromPass) { this.trackerPausedFromPass = false; session.resume(); }
@@ -995,6 +1028,8 @@ export class GameView {
     this.$("roam").inert = mode !== "exploring";
     this.$("play").inert = mode !== "playing";
     this.$("selection").inert = mode !== "menu";
+    if (mode === "menu" && !this.trackerOpen) { this._lastTrackerPos = null; this._pendingPathMove = null; }
+    else if (session.g?.runMode === "campaign") this.syncPathAdvance(campaignTrackerModel(session));
     if (session.continueLanding && mode !== "menu") {
       this.$("roam").inert = true;
       this.$("play").inert = true;
@@ -1147,6 +1182,12 @@ export class GameView {
           { parent: "choices" },
         );
         b.className = "upgrade";
+      }
+      if (session.g?.runMode === "campaign") {
+        const extra = this.$("modal-extra");
+        if (this.renderPathDiagram(extra, campaignTrackerModel(session), "campaign-path-figure campaign-path-advance", true)) {
+          extra.hidden = false;
+        }
       }
     } else if (mode === "waystation") {
       if (this.codexOpen) {
