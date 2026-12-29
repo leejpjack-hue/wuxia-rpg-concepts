@@ -281,14 +281,13 @@
 .path-marker path { fill: #f6df9e; stroke: #1a1408; stroke-width: 1; }
 /* Post-win path marker travel animation (#233): compositor-only, opt-in via reduced motion, never blocks controls. */
 .campaign-path-figure { pointer-events: none; }
-.campaign-path-continue { margin-top: 8px; padding: 6px 10px 4px; }
 .campaign-path-advance { margin-top: 4px; padding: 8px 10px 4px; }
 @keyframes path-marker-step {
   0% { transform: translateX(var(--marker-dx, 0px)); }
   100% { transform: translateX(0px); }
 }
 @keyframes path-edge-advance {
-  0% { stroke-dashoffset: 120; }
+  0% { stroke-dashoffset: 1; }
   100% { stroke-dashoffset: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -296,7 +295,7 @@
     animation: path-marker-step 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   body:not(.reduced-motion) .path-edge[data-edge-animate="true"] {
-    stroke-dasharray: 120;
+    stroke-dasharray: 1;
     animation: path-edge-advance 440ms ease-out both;
   }
 }
@@ -328,19 +327,8 @@
 .tracker-node[data-tracker-next="true"] .tracker-badge { border-color: #7eb6c888; color: #bce6f5; background: #132830; }
 .tracker-recap-btn { font-size: 10px; padding: 2px 7px; border-color: #b79450; color: #f5df9f; background: #262014; }
 @media (max-width: 700px) {
-  .modal:has(.continue-item) { padding: 14px 14px 12px; }
-  .modal:has(.continue-item) h2 { font-size: 22px; margin: 2px 0 4px; }
-  .modal:has(.continue-item) > p:not(.eyebrow) { font-size: 11px; line-height: 1.35; margin: 0 0 6px; }
-  .modal #choices:has(.continue-item) { gap: 6px; margin: 8px 0 10px; }
-  .continue-item { padding: 7px 10px; gap: 9px; }
-  .continue-item-icon { flex: 0 0 28px; width: 28px; height: 28px; }
-  .continue-item-label { font-size: 10px; }
-  .continue-item-value { font-size: 13.5px; line-height: 1.25; }
-  .modal-extra:has(.campaign-path-continue) { margin: 0 0 10px; }
-  .continue-tracker-bar { padding: 7px 10px; gap: 6px; flex-wrap: nowrap; }
-  .continue-tracker-text { font-size: 11.5px; }
-  .continue-tracker-open { width: auto; padding: 5px 10px; font-size: 11px; white-space: nowrap; }
-  .campaign-path-continue { margin-top: 6px; padding: 4px 6px 2px; }
+  .continue-tracker-bar { padding: 9px 11px; gap: 8px; }
+  .continue-tracker-open { width: 100%; text-align: center; }
   .modal #choices:has(.campaign-tracker-list) { gap: 7px; margin: 8px 0 10px; }
   .campaign-path-figure { padding: 6px 8px 4px; }
   .campaign-tracker-list { display: flex; flex-direction: column; gap: 5px; position: relative; }

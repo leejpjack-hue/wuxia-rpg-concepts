@@ -250,6 +250,45 @@ export function campaignPathMove(diagram, prevIndex, { reducedMotion = false } =
   });
 }
 
+/**
+ * Pure state-transition resolver for post-win +1 marker travel (#233).
+ * Detects either a live encounter clear (+1 node) or a reload/return immediately
+ * following a recorded win in the same act, and clears pending state once
+ * consumed on one surface and the player moves to another.
+ */
+export function nextPathAdvance(
+  prevPos,
+  model,
+  { pending = null, surface = null, shownKeys = null, runKey = "", lastDuelRecap = null } = {},
+) {
+  if (!model) return { pos: null, pending: null };
+  let nextPending = pending;
+  const key = `${runKey}:${model.actId}:${model.currentIndex}`;
+  if (
+    prevPos &&
+    prevPos.actId === model.actId &&
+    model.clearedCount > prevPos.clearedCount &&
+    model.currentIndex === prevPos.currentIndex + 1
+  ) {
+    nextPending = { actId: model.actId, fromIndex: prevPos.currentIndex, toIndex: model.currentIndex, surface: null, key };
+  } else if (
+    !nextPending &&
+    !shownKeys?.has(key) &&
+    prevPos?.actId !== model.actId &&
+    model.currentIndex > 0 &&
+    lastDuelRecap?.won === true &&
+    (!lastDuelRecap.actId || lastDuelRecap.actId === model.actId) &&
+    model.nodes[model.currentIndex - 1]?.status === "cleared"
+  ) {
+    nextPending = { actId: model.actId, fromIndex: model.currentIndex - 1, toIndex: model.currentIndex, surface: null, key };
+  }
+  if (nextPending?.surface && nextPending.surface !== surface) nextPending = null;
+  return {
+    pos: { actId: model.actId, currentIndex: model.currentIndex, clearedCount: model.clearedCount },
+    pending: nextPending,
+  };
+}
+
 function escapeAttr(text) {
   return String(text ?? "").replace(/[&"<>]/g, (ch) => ({ "&": "&amp;", '"': "&quot;", "<": "&lt;", ">": "&gt;" }[ch]));
 }
@@ -260,7 +299,7 @@ export function campaignPathSvg(diagram, { label = "Pass path", translate = (s) 
   const { width, height, nodes, edges, marker } = diagram;
   const activeMove = move && marker && move.actId === diagram.actId && move.toIndex === marker.index ? move : null;
   const edgeSvg = edges.map((e, i) => {
-    const animAttr = activeMove?.animate && i === activeMove.fromIndex ? ' data-edge-animate="true"' : "";
+    const animAttr = activeMove?.animate && i === activeMove.fromIndex ? ' pathLength="1" data-edge-animate="true"' : "";
     return `<line class="path-edge" data-edge-status="${e.status}"${animAttr} x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}"/>`;
   }).join("");
   const nodeSvg = nodes.map((n) => {
