@@ -1,0 +1,18 @@
+Issue #221 local verification
+cwd: prototype/jade-gate
+command: npm test
+result: PASS
+tests: 434
+pass: 434
+fail: 0
+
+command: npm run check
+result: PASS
+Checked all JavaScript modules, 263 images and both assets for 16 playable heroes; validated 3 action sheet(s).
+
+command: node scripts/verify-continue-restore-ui.mjs
+result: PASS
+desktop 1280x820 Continue landing: Last result Break the vanguard; Next step Walk the pass for Run the archers' gauntlet
+desktop pass HUD after dismiss: Run the archers' gauntlet
+phone 390x700 Continue landing and HUD match the same later encounter
+JA phone landing: 先鋒を突破せよ / 弓兵の待ち伏せを突破せよ

@@ -40,6 +40,51 @@ import {
 import { firstDuelWinNextStep } from "./first-win-next.js";
 import { continueLandingCard } from "./continue-landing.js";
 import { defeatSummaryModel } from "./defeat-summary.js";
+
+/** Camp layout for one open-field encounter. Named legends split into camps of two. */
+function layoutEncounterCamps(encounter, runMode) {
+  const camps = [];
+  const kinds = rosterForEncounter(encounter.id, runMode);
+  if (encounter.bossId) {
+    camps.push({ area: encounter.id, kinds, encounterId: encounter.id });
+    return camps;
+  }
+  const heroes = kinds.filter(isNamedRivalKind);
+  const grunts = kinds.filter((kind) => !isNamedRivalKind(kind) && !isEscortKind(kind));
+  for (let i = 0; i < heroes.length; i += 2) {
+    const camp = heroes.slice(i, i + 2);
+    const area = `${encounter.id}#${i / 2}`;
+    camps.push({
+      area,
+      kinds: [...camp, ...escortSquadFor(area, camp.length + 2)],
+      encounterId: encounter.id,
+    });
+  }
+  if (grunts.length || !heroes.length) {
+    camps.push({
+      area: encounter.id,
+      kinds: heroes.length ? grunts : kinds,
+      encounterId: encounter.id,
+    });
+  }
+  return camps;
+}
+
+/** Full open-field camp identity for an act, including camps already scattered. */
+function layoutOpenField(act, runMode) {
+  const camps = [];
+  const unitMap = {};
+  const areaOf = {};
+  for (const encounter of act.encounters) {
+    for (const camp of layoutEncounterCamps(encounter, runMode)) {
+      camps.push(camp);
+      (unitMap[encounter.id] ||= []).push(camp.area);
+      areaOf[camp.area] = encounter.id;
+    }
+  }
+  return { camps, unitMap, areaOf };
+}
+
 let sequence = 0;
 let defaultContentValidated = false;
 export class GameSession {
@@ -300,48 +345,28 @@ export class GameSession {
   openAreaCleared(id) {
     const cleared = new Set(this.g?.openField?.cleared || []);
     if (cleared.has(id)) return true;
-    const units = this.g?.openField?.units?.[id];
-    return Array.isArray(units) && units.length > 0 && units.every((unit) => cleared.has(unit));
+    const mapped = this.g?.openField?.units?.[id];
+    const encounter = this.act?.encounters?.find((item) => item.id === id);
+    const units = Array.isArray(mapped) && mapped.length
+      ? mapped
+      : encounter
+        ? layoutEncounterCamps(encounter, this.g?.runMode).map((camp) => camp.area)
+        : [];
+    return units.length > 0 && units.every((unit) => cleared.has(unit));
   }
 
   prepareOpenField() {
     const g = this.g, act = this.act;
-    const cleared = new Set(g.openField.cleared);
-    const live = act.encounters.filter((encounter) => !this.openAreaCleared(encounter.id));
-    // Layout units. Named legends never pile up: their area splits into camps
-    // of at most two legends, each camp ringed by its own retinue. The Hall of
-    // Twenty fields nothing else — only the twenty legends and their retinues;
+    // Keep every encounter's camp ids so a restored cleared camp such as
+    // vanguard#0 still names Break the vanguard after live units rebuild.
+    const layout = layoutOpenField(act, g.runMode);
+    g.openField.units = layout.unitMap;
+    g.openField.areaOf = layout.areaOf;
+    // Deploy only camps whose encounter is still live. The Hall of Twenty
+    // fields nothing else — only the twenty legends and their retinues;
     // other acts also keep one grunt camp per encounter (with tripled ranks).
     const hallOfTwenty = act.id === "otherworld";
-    const units = [];              // { area, kinds, encounterId }
-    const unitMap = {};            // encounterId -> [area ids]
-    const areaOf = {};             // area id -> encounterId
-    for (const encounter of live) {
-      const kinds = rosterForEncounter(encounter.id, g.runMode);
-      if (encounter.bossId) {
-        units.push({ area: encounter.id, kinds, encounterId: encounter.id });
-        unitMap[encounter.id] = [encounter.id];
-        areaOf[encounter.id] = encounter.id;
-        continue;
-      }
-      const heroes = kinds.filter(isNamedRivalKind);
-      const grunts = kinds.filter((kind) => !isNamedRivalKind(kind) && !isEscortKind(kind));
-      for (let i = 0; i < heroes.length; i += 2) {
-        const camp = heroes.slice(i, i + 2);
-        // Two or three retainers per legend, ringed around the camp's ward.
-        const area = `${encounter.id}#${i / 2}`;
-        units.push({ area, kinds: [...camp, ...escortSquadFor(area, camp.length + 2)], encounterId: encounter.id });
-        (unitMap[encounter.id] ||= []).push(area);
-        areaOf[area] = encounter.id;
-      }
-      if (grunts.length || !heroes.length) {
-        units.push({ area: encounter.id, kinds: heroes.length ? grunts : kinds, encounterId: encounter.id });
-        (unitMap[encounter.id] ||= []).push(encounter.id);
-        areaOf[encounter.id] = encounter.id;
-      }
-    }
-    g.openField.units = unitMap;
-    g.openField.areaOf = areaOf;
+    const units = layout.camps.filter((camp) => !this.openAreaCleared(camp.encounterId));
     const maze = generateMaze(hashSeed(`${g.runId}:${act.id}:maze`), {
       areas: units.filter((unit) => !act.encounters.find((e) => e.id === unit.encounterId)?.bossId).map((unit) => unit.area),
     });
