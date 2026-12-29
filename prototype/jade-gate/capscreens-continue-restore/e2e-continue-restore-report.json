@@ -1,0 +1,164 @@
+{
+  "ok": true,
+  "issue": 221,
+  "desktopLanding": {
+    "mode": "exploring",
+    "continueLanding": true,
+    "encounterIndex": 1,
+    "encounter": "Run the archers' gauntlet",
+    "vanguardCleared": true,
+    "remainingAreas": [
+      "archer-run",
+      "gate-vanguard#0",
+      "gate-vanguard",
+      "crossfire#0",
+      "crossfire",
+      "warden"
+    ],
+    "kicker": "HERE'S WHERE YOU ARE",
+    "title": "Here's where you are",
+    "rows": [
+      "LocationThe Jade Gate",
+      "Last resultBreak the vanguard",
+      "Next stepWalk the pass for Run the archers' gauntlet"
+    ],
+    "hud": "Run the archers' gauntlet",
+    "overlayHidden": false,
+    "overflowX": false
+  },
+  "desktopHud": {
+    "mode": "exploring",
+    "continueLanding": false,
+    "encounterIndex": 1,
+    "encounter": "Run the archers' gauntlet",
+    "vanguardCleared": true,
+    "remainingAreas": [
+      "archer-run",
+      "gate-vanguard#0",
+      "gate-vanguard",
+      "crossfire#0",
+      "crossfire",
+      "warden"
+    ],
+    "kicker": "HERE'S WHERE YOU ARE",
+    "title": "Here's where you are",
+    "rows": [
+      "LocationThe Jade Gate",
+      "Last resultBreak the vanguard",
+      "Next stepWalk the pass for Run the archers' gauntlet"
+    ],
+    "hud": "Run the archers' gauntlet",
+    "overlayHidden": true,
+    "overflowX": false
+  },
+  "phoneLanding": {
+    "mode": "exploring",
+    "continueLanding": true,
+    "encounterIndex": 1,
+    "encounter": "Run the archers' gauntlet",
+    "vanguardCleared": true,
+    "remainingAreas": [
+      "archer-run",
+      "gate-vanguard#0",
+      "gate-vanguard",
+      "crossfire#0",
+      "crossfire",
+      "warden"
+    ],
+    "kicker": "HERE'S WHERE YOU ARE",
+    "title": "Here's where you are",
+    "rows": [
+      "LocationThe Jade Gate",
+      "Last resultBreak the vanguard",
+      "Next stepWalk the pass for Run the archers' gauntlet"
+    ],
+    "hud": "Run the archers' gauntlet",
+    "overlayHidden": false,
+    "overflowX": false
+  },
+  "phoneHud": {
+    "mode": "exploring",
+    "continueLanding": false,
+    "encounterIndex": 1,
+    "encounter": "Run the archers' gauntlet",
+    "vanguardCleared": true,
+    "remainingAreas": [
+      "archer-run",
+      "gate-vanguard#0",
+      "gate-vanguard",
+      "crossfire#0",
+      "crossfire",
+      "warden"
+    ],
+    "kicker": "HERE'S WHERE YOU ARE",
+    "title": "Here's where you are",
+    "rows": [
+      "LocationThe Jade Gate",
+      "Last resultBreak the vanguard",
+      "Next stepWalk the pass for Run the archers' gauntlet"
+    ],
+    "hud": "Run the archers' gauntlet",
+    "overlayHidden": true,
+    "overflowX": false
+  },
+  "jaLanding": {
+    "mode": "exploring",
+    "continueLanding": true,
+    "encounterIndex": 1,
+    "encounter": "Run the archers' gauntlet",
+    "vanguardCleared": true,
+    "remainingAreas": [
+      "archer-run",
+      "gate-vanguard#0",
+      "gate-vanguard",
+      "crossfire#0",
+      "crossfire",
+      "warden"
+    ],
+    "kicker": "現在地",
+    "title": "現在地",
+    "rows": [
+      "場所翠門関",
+      "直前の結果先鋒を突破せよ",
+      "次の行動峠を進み、弓兵の待ち伏せを突破せよ"
+    ],
+    "hud": "弓兵の待ち伏せを突破せよ",
+    "overlayHidden": false,
+    "overflowX": false
+  },
+  "jaHud": {
+    "mode": "exploring",
+    "continueLanding": false,
+    "encounterIndex": 1,
+    "encounter": "Run the archers' gauntlet",
+    "vanguardCleared": true,
+    "remainingAreas": [
+      "archer-run",
+      "gate-vanguard#0",
+      "gate-vanguard",
+      "crossfire#0",
+      "crossfire",
+      "warden"
+    ],
+    "kicker": "現在地",
+    "title": "現在地",
+    "rows": [
+      "場所翠門関",
+      "直前の結果先鋒を突破せよ",
+      "次の行動峠を進み、弓兵の待ち伏せを突破せよ"
+    ],
+    "hud": "弓兵の待ち伏せを突破せよ",
+    "overlayHidden": true,
+    "overflowX": false
+  },
+  "devtools": {
+    "pageErrors": [],
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:42941/favicon.ico",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:42941/favicon.ico",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:42941/favicon.ico",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:42941/favicon.ico"
+    ],
+    "httpErrors": []
+  }
+}
