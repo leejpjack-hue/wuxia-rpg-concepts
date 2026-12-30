@@ -2,8 +2,8 @@ Issue #252 local verification
 cwd: prototype/jade-gate
 command: npm test
 result: PASS
-tests: 438
-pass: 438
+tests: 439
+pass: 439
 fail: 0
 
 command: npm run check
@@ -16,3 +16,7 @@ phone 390x700 Continue HUD: 弓兵の待ち伏せを突破せよ (headingWidth 3
 phone 390x700 retry HUD: 弓兵の待ち伏せを突破せよ (headingWidth 370)
 desktop 1280x820 HUD: 弓兵の待ち伏せを突破せよ
 構え比較 · 玉衡 visible; pause reachable; scrollWidth equals viewport
+
+command: node --test tests/phone-pass-hud.test.js
+result: PASS
+layout test measures heading width, title readability, loadout, pause, and overflow on 390x700 Continue, 390x700 retry, and 1280x820 Continue
