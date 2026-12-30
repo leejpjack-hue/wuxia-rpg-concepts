@@ -1,0 +1,55 @@
+{
+  "ok": true,
+  "issue": 252,
+  "phoneContinue": {
+    "mode": "exploring",
+    "encounter": "Run the archers' gauntlet",
+    "title": "弓兵の待ち伏せを突破せよ",
+    "headingWidth": 370,
+    "h1Width": 370,
+    "titleReadable": true,
+    "loadoutText": "構え比較 · 玉衡",
+    "loadoutVisible": true,
+    "pauseVisible": true,
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "overflowX": false
+  },
+  "phoneRetry": {
+    "mode": "exploring",
+    "encounter": "Run the archers' gauntlet",
+    "title": "弓兵の待ち伏せを突破せよ",
+    "headingWidth": 370,
+    "h1Width": 370,
+    "titleReadable": true,
+    "loadoutText": "構え比較 · 玉衡",
+    "loadoutVisible": true,
+    "pauseVisible": true,
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "overflowX": false
+  },
+  "desktopHud": {
+    "mode": "exploring",
+    "encounter": "Run the archers' gauntlet",
+    "title": "弓兵の待ち伏せを突破せよ",
+    "headingWidth": 432,
+    "h1Width": 432,
+    "titleReadable": true,
+    "loadoutText": "構え比較 · 玉衡",
+    "loadoutVisible": true,
+    "pauseVisible": true,
+    "scrollWidth": 1280,
+    "innerWidth": 1280,
+    "overflowX": false
+  },
+  "devtools": {
+    "pageErrors": [],
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:44291/favicon.ico",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:44291/favicon.ico",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:44291/favicon.ico"
+    ],
+    "httpErrors": []
+  }
+}

@@ -1,0 +1,18 @@
+Issue #252 local verification
+cwd: prototype/jade-gate
+command: npm test
+result: PASS
+tests: 438
+pass: 438
+fail: 0
+
+command: npm run check
+result: PASS
+Checked all JavaScript modules, 263 images and both assets for 16 playable heroes; validated 3 action sheet(s).
+
+command: node scripts/verify-phone-pass-hud-ui.mjs
+result: PASS
+phone 390x700 Continue HUD: 弓兵の待ち伏せを突破せよ (headingWidth 370)
+phone 390x700 retry HUD: 弓兵の待ち伏せを突破せよ (headingWidth 370)
+desktop 1280x820 HUD: 弓兵の待ち伏せを突破せよ
+構え比較 · 玉衡 visible; pause reachable; scrollWidth equals viewport

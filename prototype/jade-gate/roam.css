@@ -104,6 +104,34 @@
     padding: 6px 10px 18px;
   }
 }
+/* Issue #252: #251 put #roam-loadout in .duel-meta. The max-width 700px
+   heading rule (min-width: 0; flex: 1 on the title column) then let the
+   nowrap stance/pause cluster shrink #roam-objective to width 0. */
+@media (max-width: 700px) {
+  #roam .duel-heading {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 6px 8px;
+  }
+  #roam .duel-heading > div:first-child {
+    flex: 1 1 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  #roam .duel-meta {
+    flex: 1 1 100%;
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    white-space: normal;
+    gap: 6px 8px;
+  }
+  #roam .duel-meta button {
+    white-space: nowrap;
+    max-width: 100%;
+  }
+}
 @media (orientation: portrait) and (max-width: 640px) {
   .roam-playfield { grid-template-columns: minmax(0, 1fr); justify-items: center; }
 }
