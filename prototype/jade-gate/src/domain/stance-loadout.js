@@ -4,6 +4,20 @@ import { HERO_TECHNIQUES } from "../content/duels.js";
 import { COMBAT_STANCES, STANCE_IDS, specialArtsFor, stanceById } from "../content/special-arts.js";
 
 export const DEFAULT_STANCE_ID = "jade";
+
+/** Inline SVG icons marking loadout differences and shared metric axes (#236 / WU-LOAD-02). */
+export const LOADOUT_DIFF_ICONS = Object.freeze({
+  higher: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 2.5 L13.5 11.5 H2.5 Z" fill="currentColor"/></svg>',
+  lower: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 13.5 L13.5 4.5 H2.5 Z" fill="currentColor"/></svg>',
+  changed: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2.5 6 H11.5 M9.5 3.5 L12.5 6 L9.5 8.5 M13.5 10 H4.5 M6.5 7.5 L3.5 10 L6.5 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  same: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3.5 6 H12.5 M3.5 10 H12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+});
+
+export const LOADOUT_METRIC_ICONS = Object.freeze({
+  guard: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 2 L13 4.2 V8.1 C13 11.1 10.8 13.2 8 14.2 C5.2 13.2 3 11.1 3 8.1 V4.2 Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+  burst: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M9.2 1.8 L3.6 9 H7.8 L6.8 14.2 L12.4 7 H8.2 Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+  counter: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3 12.5 L12.5 3 M9.5 3 H12.5 V6 M13 12.5 L3.5 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+});
 export const normalizeStanceId = (id) => (typeof id === "string" && STANCE_IDS.includes(id) ? id : DEFAULT_STANCE_ID);
 export const activeStanceId = (session) =>
   normalizeStanceId(session?.g?.duel?.stance || session?.g?.p?.stance || session?.profile?.preferredStance);
@@ -43,8 +57,15 @@ export function compareStanceLoadouts(currentId, candidateId, heroOrId = null) {
   const same = current.id === candidate.id;
   const rows = current.rows.map((cur, i) => {
     const cand = candidate.rows[i];
+    const differs = cur.value !== cand.value;
     const direction = cand.score > cur.score ? "higher" : cand.score < cur.score ? "lower" : "same";
-    return Object.freeze({ key: cur.key, label: cur.label, currentValue: cur.value, candidateValue: cand.value, differs: cur.value !== cand.value, direction });
+    const iconKey = differs ? (direction === "same" ? "changed" : direction) : "same";
+    return Object.freeze({
+      key: cur.key, label: cur.label, metricIcon: cur.key,
+      currentValue: cur.value, candidateValue: cand.value,
+      sharedValue: differs ? null : cur.value,
+      differs, direction, iconKey,
+    });
   });
   const gains = [], tradeoffs = [];
   if (!same) {
@@ -67,6 +88,7 @@ export function compareStanceLoadouts(currentId, candidateId, heroOrId = null) {
   }
   return Object.freeze({
     current, candidate, same, rows: Object.freeze(rows), gains: Object.freeze(gains), tradeoffs: Object.freeze(tradeoffs),
+    sharedKeyCards: Object.freeze({ burstName: current.burstName, parryName: current.parryName }),
     summary: same ? "Same stance selected — pick another stance to compare trade-offs." : gains[0] || candidate.description,
   });
 }

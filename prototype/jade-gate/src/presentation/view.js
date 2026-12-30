@@ -19,7 +19,7 @@ import { weaponSourceEnemyName } from "../domain/weapon-drops.js";
 import { followerCatalogModel } from "../domain/follower-catalog.js";
 import { CONTINUE_CARD_ICONS, continueLandingCard, continueLandingItems } from "../domain/continue-landing.js";
 import { campaignPathDiagram, campaignPathMove, campaignPathSvg, campaignTrackerModel, nextPathAdvance } from "../domain/campaign-tracker.js";
-import { activeStanceId, defaultCandidateStanceId, stanceLoadoutModel } from "../domain/stance-loadout.js";
+import { LOADOUT_DIFF_ICONS, LOADOUT_METRIC_ICONS, activeStanceId, defaultCandidateStanceId, stanceLoadoutModel } from "../domain/stance-loadout.js";
 import { stanceById } from "../content/special-arts.js";
 import { prefersReducedMotion } from "../domain/exchange-replay.js";
 import { defeatSummaryModel } from "../domain/defeat-summary.js";
@@ -912,24 +912,70 @@ export class GameView {
       picker.appendChild?.(btn);
     }
     this.$("choices").appendChild(picker);
-    const grid = this.el("div", "loadout-compare");
+    const table = this.el("table", "loadout-compare");
+    const thead = this.el("thead"), hrow = this.el("tr", "loadout-head-row");
+    const corner = this.el("th", "loadout-corner"); corner.setAttribute?.("scope", "col");
+    hrow.appendChild?.(corner);
     for (const [key, badge, p] of [["current", "Active", cmp.current], ["candidate", "Candidate", cmp.candidate]]) {
-      const card = this.el("article", "loadout-card"), head = this.el("div", "loadout-card-head"), dl = this.el("dl", "loadout-metrics");
-      if (card.dataset) Object.assign(card.dataset, { loadoutSide: key, stanceId: p.id });
-      head.appendChild?.(this.el("h3", "loadout-card-title", this.t(p.name)));
+      const th = this.el("th", "loadout-col-head");
+      th.setAttribute?.("scope", "col");
+      if (th.dataset) Object.assign(th.dataset, { loadoutSide: key, stanceId: p.id });
+      const head = this.el("div", "loadout-card-head");
+      head.appendChild?.(this.el("strong", "loadout-card-title", this.t(p.name)));
       head.appendChild?.(this.el("span", "loadout-side-badge", this.t(badge)));
-      for (const row of cmp.rows) {
-        const item = this.el("div", "loadout-metric");
-        if (item.dataset) Object.assign(item.dataset, { metricKey: row.key, diff: key === "candidate" ? row.direction : "same" });
-        item.appendChild?.(this.el("dt", "", this.t(row.label)));
-        item.appendChild?.(this.el("dd", "", this.t(key === "current" ? row.currentValue : row.candidateValue)));
-        dl.appendChild?.(item);
-      }
-      card.appendChild?.(head); card.appendChild?.(dl);
-      card.appendChild?.(this.el("p", "loadout-arts", `${this.t("Key cards")}: ${this.t(p.burstName)} · ${this.t(p.parryName)}`));
-      grid.appendChild?.(card);
+      th.appendChild?.(head);
+      hrow.appendChild?.(th);
     }
-    this.$("choices").appendChild(grid);
+    thead.appendChild?.(hrow);
+    table.appendChild?.(thead);
+
+    const tbody = this.el("tbody");
+    const diffWord = { higher: "Higher", lower: "Lower", changed: "Changed", same: "Same" };
+    for (const row of cmp.rows) {
+      const tr = this.el("tr", "loadout-row");
+      if (tr.dataset) Object.assign(tr.dataset, { metricKey: row.key, differs: String(row.differs) });
+      const th = this.el("th", "loadout-row-label");
+      th.setAttribute?.("scope", "row");
+      const mIcon = this.el("span", "loadout-metric-icon");
+      mIcon.setAttribute?.("aria-hidden", "true");
+      mIcon.innerHTML = LOADOUT_METRIC_ICONS[row.metricIcon] || "";
+      th.appendChild?.(mIcon);
+      th.appendChild?.(this.el("span", "", this.t(row.label)));
+      tr.appendChild?.(th);
+
+      if (!row.differs) {
+        const td = this.el("td", "loadout-cell loadout-cell-same");
+        td.colSpan = 2; td.setAttribute?.("colspan", "2");
+        if (td.dataset) Object.assign(td.dataset, { metricKey: row.key, diff: "same" });
+        const icon = this.el("span", "loadout-diff-icon");
+        if (icon.dataset) icon.dataset.diffIcon = "same";
+        icon.setAttribute?.("role", "img"); icon.setAttribute?.("aria-label", this.t("Same"));
+        icon.innerHTML = LOADOUT_DIFF_ICONS.same;
+        td.appendChild?.(icon);
+        td.appendChild?.(this.el("span", "loadout-val", this.t(row.sharedValue)));
+        tr.appendChild?.(td);
+      } else {
+        const curTd = this.el("td", "loadout-cell loadout-cell-current");
+        if (curTd.dataset) Object.assign(curTd.dataset, { metricKey: row.key, diff: "same" });
+        curTd.appendChild?.(this.el("span", "loadout-val", this.t(row.currentValue)));
+        const candTd = this.el("td", "loadout-cell loadout-cell-candidate");
+        if (candTd.dataset) Object.assign(candTd.dataset, { metricKey: row.key, diff: row.direction });
+        const icon = this.el("span", "loadout-diff-icon");
+        if (icon.dataset) icon.dataset.diffIcon = row.iconKey;
+        icon.setAttribute?.("role", "img"); icon.setAttribute?.("aria-label", this.t(diffWord[row.iconKey] || "Changed"));
+        icon.innerHTML = LOADOUT_DIFF_ICONS[row.iconKey] || "";
+        candTd.appendChild?.(icon);
+        candTd.appendChild?.(this.el("span", "loadout-val", this.t(row.candidateValue)));
+        tr.appendChild?.(curTd);
+        tr.appendChild?.(candTd);
+      }
+      tbody.appendChild?.(tr);
+    }
+    table.appendChild?.(tbody);
+    this.$("choices").appendChild(table);
+    this.$("choices").appendChild(
+      this.el("p", "loadout-arts", `${this.t("Key cards")}: ${this.t(cmp.sharedKeyCards.burstName)} · ${this.t(cmp.sharedKeyCards.parryName)}`),
+    );
     const trade = this.el("div", "loadout-tradeoffs");
     trade.setAttribute?.("role", "status");
     if (cmp.same) trade.appendChild?.(this.el("p", "loadout-tradeoff-note", this.t(cmp.summary)));

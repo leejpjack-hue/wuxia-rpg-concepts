@@ -896,4 +896,8 @@ export const messages = {
   'Use {stance}': '{stance}を使う',
   'Keep {stance}': '{stance}のまま',
   'Combat stance set to {stance}': '戦闘構えを{stance}に設定した',
+  'Higher': '上昇',
+  'Lower': '低下',
+  'Changed': '変化',
+  'Same': '同じ',
 };
