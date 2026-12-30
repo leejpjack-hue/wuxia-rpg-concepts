@@ -1,0 +1,1371 @@
+{
+  "ok": true,
+  "issue": 215,
+  "main": "e933a7d2431372cbe43e968f8889bab532adffd7",
+  "viewports": {
+    "desktop": "1280x820",
+    "phone": "390x700"
+  },
+  "checks": [
+    {
+      "id": "desktop-169",
+      "ok": true,
+      "detail": {
+        "teaMatch": true,
+        "mode": "waystation",
+        "wallet": 450,
+        "struck": true,
+        "people": true,
+        "teaOverflow": false,
+        "codexOverflow": false,
+        "actionsVisible": true,
+        "closeVisible": true,
+        "choices": [
+          "任脈 · 一点ごとに最大体力＋15",
+          "✓ 気海",
+          "膻中 · 450 名声",
+          "玉堂 · 必要 膻中",
+          "督脈 · 一点ごとに初期気＋10",
+          "✓ 長強",
+          "命門 · 350 名声",
+          "玉枕 · 必要 命門",
+          "帯脈 · 一点ごとにダメージ＋5%",
+          "帯脈穴 · 400 名声",
+          "五枢 · 必要 帯脈穴",
+          "帯刃 · 必要 五枢",
+          "交会のツボ · 条件付きの効果",
+          "丹田 · すべての旅で奥義の気消費が5減る。 · 500 名声",
+          "鳳眼 · 奇妙な品の選択肢が一つ増える。 · 650 名声 · 必要 命門",
+          "竜穴 · 各戦場を回復の茶二壺から始める。 · 800 名声 · 必要 膻中 + 帯脈穴"
+        ],
+        "codex": [
+          "英雄 · 1/36 記録済み",
+          "趙雲 — 白龍趙雲",
+          "敵 · 3/52 記録済み",
+          "関羽 — 青龍",
+          "峠の弓兵 — 交差する矢",
+          "灰旗の守将 — 翠門関の番人",
+          "奇妙な品 · 1/10 記録済み",
+          "玉佩 — 各決闘で最初の防御は体力も6回復する。",
+          "武器 · 0/15 記録済み"
+        ]
+      }
+    },
+    {
+      "id": "desktop-170",
+      "ok": true,
+      "detail": {
+        "menuRecap": true,
+        "recap": {
+          "rows": [
+            "直近の決闘結果",
+            "対戦相手：関羽",
+            "結果：勝利",
+            "決着の理由：あなたの攻撃が関羽を倒し、勝利した。",
+            "場所：翠門関 · 1ターン経過"
+          ],
+          "overflowX": false,
+          "closeVisible": true
+        }
+      }
+    },
+    {
+      "id": "desktop-171",
+      "ok": true,
+      "detail": {
+        "catalog": {
+          "title": "従者一覧",
+          "copy": "名簿のみ：従者は先頭と共に峠を歩みますが、決闘用の個別体力は持ちません。",
+          "rows": [
+            "先頭の英雄",
+            "趙雲 — 白龍 · 青釭剣 · 精密 · 守護 · 一騎打ちで戦う先頭。",
+            "従者（名簿のみ） · 2",
+            "扈三娘 — 紅月 · 双刀 · 技巧 · 回復 · 名簿のみ · 決闘用の個別体力なし",
+            "魯智深 — 花和尚 · 鉄の禅杖 · 耐久 · 気絶 · 名簿のみ · 決闘用の個別体力なし"
+          ],
+          "actions": [
+            "閉じる"
+          ],
+          "inventedHp": false,
+          "assist": false,
+          "overflowX": false,
+          "closeVisible": true
+        },
+        "returnCatalog": {
+          "btnText": "従者一覧 2",
+          "copy": "名簿のみ：記憶されているクイックプレイの同行者です。決闘用の個別体力は持ちません。",
+          "rows": [
+            "先頭の英雄",
+            "趙雲 — 白龍 · 青釭剣 · 精密 · 守護 · 一騎打ちで戦う先頭。",
+            "従者（名簿のみ） · 2",
+            "扈三娘 — 紅月 · 双刀 · 技巧 · 回復 · 名簿のみ · 決闘用の個別体力なし",
+            "魯智深 — 花和尚 · 鉄の禅杖 · 耐久 · 気絶 · 名簿のみ · 決闘用の個別体力なし"
+          ],
+          "actions": [
+            "閉じる"
+          ],
+          "inventedHp": false,
+          "assist": false
+        }
+      }
+    },
+    {
+      "id": "desktop-172-first-session",
+      "ok": true,
+      "detail": {
+        "firstLanding": {
+          "mode": "exploring",
+          "continueLanding": true,
+          "encounterIndex": 0,
+          "encounter": "Break the vanguard",
+          "vanguardCleared": false,
+          "remainingAreas": [
+            "vanguard#0",
+            "archer-run",
+            "gate-vanguard#0",
+            "gate-vanguard",
+            "crossfire#0",
+            "crossfire",
+            "warden"
+          ],
+          "kicker": "現在地",
+          "title": "現在地",
+          "rows": [
+            "場所翠門関",
+            "直前の結果まだなし",
+            "次の行動峠を進み、先鋒を突破せよ"
+          ],
+          "actions": [
+            "続ける"
+          ],
+          "overlayHidden": false,
+          "continueReachable": true,
+          "continueBottom": 624,
+          "overflowX": false,
+          "scrollWidth": 1280,
+          "innerWidth": 1280
+        },
+        "firstHud": {
+          "mode": "exploring",
+          "continueLanding": false,
+          "encounterIndex": 0,
+          "encounter": "Break the vanguard",
+          "vanguardCleared": false,
+          "remainingAreas": [
+            "vanguard#0",
+            "archer-run",
+            "gate-vanguard#0",
+            "gate-vanguard",
+            "crossfire#0",
+            "crossfire",
+            "warden"
+          ],
+          "title": "先鋒を突破せよ",
+          "headingWidth": 252,
+          "h1Width": 252,
+          "h1Height": 40,
+          "titleReadable": true,
+          "loadoutText": "構え比較 · 玉衡",
+          "loadoutVisible": true,
+          "pauseVisible": true,
+          "pauseHidden": false,
+          "overlayHidden": true,
+          "scrollWidth": 1280,
+          "innerWidth": 1280,
+          "overflowX": false
+        }
+      }
+    },
+    {
+      "id": "desktop-172-upgrade",
+      "ok": true,
+      "detail": {
+        "upgradeLanding": {
+          "mode": "upgrade",
+          "continueLanding": true,
+          "encounterIndex": 1,
+          "encounter": "Run the archers' gauntlet",
+          "vanguardCleared": true,
+          "remainingAreas": [
+            "archer-run",
+            "gate-vanguard#0",
+            "gate-vanguard",
+            "crossfire#0",
+            "crossfire",
+            "warden"
+          ],
+          "kicker": "現在地",
+          "title": "現在地",
+          "rows": [
+            "場所翠門関",
+            "直前の結果先鋒を突破せよ",
+            "次の行動修練を選ぶ"
+          ],
+          "actions": [
+            "続ける"
+          ],
+          "overlayHidden": false,
+          "continueReachable": true,
+          "continueBottom": 614,
+          "overflowX": false,
+          "scrollWidth": 1280,
+          "innerWidth": 1280
+        }
+      }
+    },
+    {
+      "id": "desktop-172-cleared-vanguard-landing",
+      "ok": true,
+      "detail": {
+        "mode": "exploring",
+        "continueLanding": true,
+        "encounterIndex": 1,
+        "encounter": "Run the archers' gauntlet",
+        "vanguardCleared": true,
+        "remainingAreas": [
+          "archer-run",
+          "gate-vanguard#0",
+          "gate-vanguard",
+          "crossfire#0",
+          "crossfire",
+          "warden"
+        ],
+        "kicker": "現在地",
+        "title": "現在地",
+        "rows": [
+          "場所翠門関",
+          "直前の結果先鋒を突破せよ",
+          "次の行動峠を進み、弓兵の待ち伏せを突破せよ"
+        ],
+        "actions": [
+          "続ける"
+        ],
+        "overlayHidden": false,
+        "continueReachable": true,
+        "continueBottom": 624,
+        "overflowX": false,
+        "scrollWidth": 1280,
+        "innerWidth": 1280
+      }
+    },
+    {
+      "id": "desktop-172-cleared-vanguard-hud",
+      "ok": true,
+      "detail": {
+        "continueHud": {
+          "mode": "exploring",
+          "continueLanding": false,
+          "encounterIndex": 1,
+          "encounter": "Run the archers' gauntlet",
+          "vanguardCleared": true,
+          "remainingAreas": [
+            "archer-run",
+            "gate-vanguard#0",
+            "gate-vanguard",
+            "crossfire#0",
+            "crossfire",
+            "warden"
+          ],
+          "title": "弓兵の待ち伏せを突破せよ",
+          "headingWidth": 432,
+          "h1Width": 432,
+          "h1Height": 40,
+          "titleReadable": true,
+          "loadoutText": "構え比較 · 玉衡",
+          "loadoutVisible": true,
+          "pauseVisible": true,
+          "pauseHidden": false,
+          "overlayHidden": true,
+          "scrollWidth": 1280,
+          "innerWidth": 1280,
+          "overflowX": false
+        },
+        "loadoutOpen": {
+          "title": "戦闘構えを比較",
+          "copy": "趙雲 · 決闘に入る前に、防御力・爆発力・反撃重視の違いを見比べよう。",
+          "actions": [
+            "疾風を使う",
+            "閉じる"
+          ],
+          "overlayHidden": false
+        },
+        "pauseCycle": {
+          "paused": {
+            "mode": "paused",
+            "title": "山は逃げない。",
+            "overlayHidden": false
+          },
+          "resumed": "exploring"
+        },
+        "continueHudAfter": {
+          "mode": "exploring",
+          "continueLanding": false,
+          "encounterIndex": 1,
+          "encounter": "Run the archers' gauntlet",
+          "vanguardCleared": true,
+          "remainingAreas": [
+            "archer-run",
+            "gate-vanguard#0",
+            "gate-vanguard",
+            "crossfire#0",
+            "crossfire",
+            "warden"
+          ],
+          "title": "弓兵の待ち伏せを突破せよ",
+          "headingWidth": 432,
+          "h1Width": 432,
+          "h1Height": 40,
+          "titleReadable": true,
+          "loadoutText": "構え比較 · 玉衡",
+          "loadoutVisible": true,
+          "pauseVisible": true,
+          "pauseHidden": false,
+          "overlayHidden": true,
+          "scrollWidth": 1280,
+          "innerWidth": 1280,
+          "overflowX": false
+        }
+      }
+    },
+    {
+      "id": "desktop-173-loss",
+      "ok": true,
+      "detail": {
+        "mode": "defeat",
+        "copy": "毒使いの毒針を受け、あなたは敗れた。 再挑戦はこの戦場の最初からやり直します。新しい章は解放されません。",
+        "actions": [
+          "この戦場から再挑戦",
+          "もう一度挑む",
+          "別の英雄を選ぶ"
+        ],
+        "completedActs": [],
+        "overflowX": false,
+        "actionsVisible": true
+      }
+    },
+    {
+      "id": "desktop-173-retry-hud",
+      "ok": true,
+      "detail": {
+        "retryHud": {
+          "mode": "exploring",
+          "continueLanding": false,
+          "encounterIndex": 1,
+          "encounter": "Run the archers' gauntlet",
+          "vanguardCleared": true,
+          "remainingAreas": [
+            "archer-run",
+            "gate-vanguard#0",
+            "gate-vanguard",
+            "crossfire#0",
+            "crossfire",
+            "warden"
+          ],
+          "title": "弓兵の待ち伏せを突破せよ",
+          "headingWidth": 432,
+          "h1Width": 432,
+          "h1Height": 40,
+          "titleReadable": true,
+          "loadoutText": "構え比較 · 玉衡",
+          "loadoutVisible": true,
+          "pauseVisible": true,
+          "pauseHidden": false,
+          "overlayHidden": true,
+          "scrollWidth": 1280,
+          "innerWidth": 1280,
+          "overflowX": false
+        },
+        "retryPause": {
+          "paused": {
+            "mode": "paused",
+            "title": "山は逃げない。",
+            "overlayHidden": false
+          },
+          "resumed": "exploring"
+        }
+      }
+    },
+    {
+      "id": "phone-169",
+      "ok": true,
+      "detail": {
+        "teaMatch": true,
+        "mode": "waystation",
+        "wallet": 450,
+        "struck": true,
+        "people": true,
+        "teaOverflow": false,
+        "codexOverflow": false,
+        "actionsVisible": true,
+        "closeVisible": true,
+        "choices": [
+          "任脈 · 一点ごとに最大体力＋15",
+          "✓ 気海",
+          "膻中 · 450 名声",
+          "玉堂 · 必要 膻中",
+          "督脈 · 一点ごとに初期気＋10",
+          "✓ 長強",
+          "命門 · 350 名声",
+          "玉枕 · 必要 命門",
+          "帯脈 · 一点ごとにダメージ＋5%",
+          "帯脈穴 · 400 名声",
+          "五枢 · 必要 帯脈穴",
+          "帯刃 · 必要 五枢",
+          "交会のツボ · 条件付きの効果",
+          "丹田 · すべての旅で奥義の気消費が5減る。 · 500 名声",
+          "鳳眼 · 奇妙な品の選択肢が一つ増える。 · 650 名声 · 必要 命門",
+          "竜穴 · 各戦場を回復の茶二壺から始める。 · 800 名声 · 必要 膻中 + 帯脈穴"
+        ],
+        "codex": [
+          "英雄 · 1/36 記録済み",
+          "趙雲 — 白龍趙雲",
+          "敵 · 3/52 記録済み",
+          "関羽 — 青龍",
+          "峠の弓兵 — 交差する矢",
+          "灰旗の守将 — 翠門関の番人",
+          "奇妙な品 · 1/10 記録済み",
+          "玉佩 — 各決闘で最初の防御は体力も6回復する。",
+          "武器 · 0/15 記録済み"
+        ]
+      }
+    },
+    {
+      "id": "phone-170",
+      "ok": true,
+      "detail": {
+        "menuRecap": true,
+        "recap": {
+          "rows": [
+            "直近の決闘結果",
+            "対戦相手：関羽",
+            "結果：勝利",
+            "決着の理由：あなたの攻撃が関羽を倒し、勝利した。",
+            "場所：翠門関 · 1ターン経過"
+          ],
+          "overflowX": false,
+          "closeVisible": true
+        }
+      }
+    },
+    {
+      "id": "phone-171",
+      "ok": true,
+      "detail": {
+        "catalog": {
+          "title": "従者一覧",
+          "copy": "名簿のみ：従者は先頭と共に峠を歩みますが、決闘用の個別体力は持ちません。",
+          "rows": [
+            "先頭の英雄",
+            "趙雲 — 白龍 · 青釭剣 · 精密 · 守護 · 一騎打ちで戦う先頭。",
+            "従者（名簿のみ） · 2",
+            "扈三娘 — 紅月 · 双刀 · 技巧 · 回復 · 名簿のみ · 決闘用の個別体力なし",
+            "魯智深 — 花和尚 · 鉄の禅杖 · 耐久 · 気絶 · 名簿のみ · 決闘用の個別体力なし"
+          ],
+          "actions": [
+            "閉じる"
+          ],
+          "inventedHp": false,
+          "assist": false,
+          "overflowX": false,
+          "closeVisible": true
+        },
+        "returnCatalog": {
+          "btnText": "従者一覧 2",
+          "copy": "名簿のみ：記憶されているクイックプレイの同行者です。決闘用の個別体力は持ちません。",
+          "rows": [
+            "先頭の英雄",
+            "趙雲 — 白龍 · 青釭剣 · 精密 · 守護 · 一騎打ちで戦う先頭。",
+            "従者（名簿のみ） · 2",
+            "扈三娘 — 紅月 · 双刀 · 技巧 · 回復 · 名簿のみ · 決闘用の個別体力なし",
+            "魯智深 — 花和尚 · 鉄の禅杖 · 耐久 · 気絶 · 名簿のみ · 決闘用の個別体力なし"
+          ],
+          "actions": [
+            "閉じる"
+          ],
+          "inventedHp": false,
+          "assist": false
+        }
+      }
+    },
+    {
+      "id": "phone-172-first-session",
+      "ok": true,
+      "detail": {
+        "firstLanding": {
+          "mode": "exploring",
+          "continueLanding": true,
+          "encounterIndex": 0,
+          "encounter": "Break the vanguard",
+          "vanguardCleared": false,
+          "remainingAreas": [
+            "vanguard#0",
+            "archer-run",
+            "gate-vanguard#0",
+            "gate-vanguard",
+            "crossfire#0",
+            "crossfire",
+            "warden"
+          ],
+          "kicker": "現在地",
+          "title": "現在地",
+          "rows": [
+            "場所翠門関",
+            "直前の結果まだなし",
+            "次の行動峠を進み、先鋒を突破せよ"
+          ],
+          "actions": [
+            "続ける"
+          ],
+          "overlayHidden": false,
+          "continueReachable": true,
+          "continueBottom": 713,
+          "overflowX": false,
+          "scrollWidth": 390,
+          "innerWidth": 390
+        },
+        "firstHud": {
+          "mode": "exploring",
+          "continueLanding": false,
+          "encounterIndex": 0,
+          "encounter": "Break the vanguard",
+          "vanguardCleared": false,
+          "remainingAreas": [
+            "vanguard#0",
+            "archer-run",
+            "gate-vanguard#0",
+            "gate-vanguard",
+            "crossfire#0",
+            "crossfire",
+            "warden"
+          ],
+          "title": "先鋒を突破せよ",
+          "headingWidth": 370,
+          "h1Width": 370,
+          "h1Height": 18,
+          "titleReadable": true,
+          "loadoutText": "構え比較 · 玉衡",
+          "loadoutVisible": true,
+          "pauseVisible": true,
+          "pauseHidden": false,
+          "overlayHidden": true,
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "overflowX": false
+        }
+      }
+    },
+    {
+      "id": "phone-172-upgrade",
+      "ok": true,
+      "detail": {
+        "upgradeLanding": {
+          "mode": "upgrade",
+          "continueLanding": true,
+          "encounterIndex": 1,
+          "encounter": "Run the archers' gauntlet",
+          "vanguardCleared": true,
+          "remainingAreas": [
+            "archer-run",
+            "gate-vanguard#0",
+            "gate-vanguard",
+            "crossfire#0",
+            "crossfire",
+            "warden"
+          ],
+          "kicker": "現在地",
+          "title": "現在地",
+          "rows": [
+            "場所翠門関",
+            "直前の結果先鋒を突破せよ",
+            "次の行動修練を選ぶ"
+          ],
+          "actions": [
+            "続ける"
+          ],
+          "overlayHidden": false,
+          "continueReachable": true,
+          "continueBottom": 713,
+          "overflowX": false,
+          "scrollWidth": 390,
+          "innerWidth": 390
+        }
+      }
+    },
+    {
+      "id": "phone-172-cleared-vanguard-landing",
+      "ok": true,
+      "detail": {
+        "mode": "exploring",
+        "continueLanding": true,
+        "encounterIndex": 1,
+        "encounter": "Run the archers' gauntlet",
+        "vanguardCleared": true,
+        "remainingAreas": [
+          "archer-run",
+          "gate-vanguard#0",
+          "gate-vanguard",
+          "crossfire#0",
+          "crossfire",
+          "warden"
+        ],
+        "kicker": "現在地",
+        "title": "現在地",
+        "rows": [
+          "場所翠門関",
+          "直前の結果先鋒を突破せよ",
+          "次の行動峠を進み、弓兵の待ち伏せを突破せよ"
+        ],
+        "actions": [
+          "続ける"
+        ],
+        "overlayHidden": false,
+        "continueReachable": true,
+        "continueBottom": 733,
+        "overflowX": false,
+        "scrollWidth": 390,
+        "innerWidth": 390
+      }
+    },
+    {
+      "id": "phone-172-cleared-vanguard-hud",
+      "ok": true,
+      "detail": {
+        "continueHud": {
+          "mode": "exploring",
+          "continueLanding": false,
+          "encounterIndex": 1,
+          "encounter": "Run the archers' gauntlet",
+          "vanguardCleared": true,
+          "remainingAreas": [
+            "archer-run",
+            "gate-vanguard#0",
+            "gate-vanguard",
+            "crossfire#0",
+            "crossfire",
+            "warden"
+          ],
+          "title": "弓兵の待ち伏せを突破せよ",
+          "headingWidth": 370,
+          "h1Width": 370,
+          "h1Height": 18,
+          "titleReadable": true,
+          "loadoutText": "構え比較 · 玉衡",
+          "loadoutVisible": true,
+          "pauseVisible": true,
+          "pauseHidden": false,
+          "overlayHidden": true,
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "overflowX": false
+        },
+        "loadoutOpen": {
+          "title": "戦闘構えを比較",
+          "copy": "趙雲 · 決闘に入る前に、防御力・爆発力・反撃重視の違いを見比べよう。",
+          "actions": [
+            "疾風を使う",
+            "閉じる"
+          ],
+          "overlayHidden": false
+        },
+        "pauseCycle": {
+          "paused": {
+            "mode": "paused",
+            "title": "山は逃げない。",
+            "overlayHidden": false
+          },
+          "resumed": "exploring"
+        },
+        "continueHudAfter": {
+          "mode": "exploring",
+          "continueLanding": false,
+          "encounterIndex": 1,
+          "encounter": "Run the archers' gauntlet",
+          "vanguardCleared": true,
+          "remainingAreas": [
+            "archer-run",
+            "gate-vanguard#0",
+            "gate-vanguard",
+            "crossfire#0",
+            "crossfire",
+            "warden"
+          ],
+          "title": "弓兵の待ち伏せを突破せよ",
+          "headingWidth": 370,
+          "h1Width": 370,
+          "h1Height": 18,
+          "titleReadable": true,
+          "loadoutText": "構え比較 · 玉衡",
+          "loadoutVisible": true,
+          "pauseVisible": true,
+          "pauseHidden": false,
+          "overlayHidden": true,
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "overflowX": false
+        }
+      }
+    },
+    {
+      "id": "phone-173-loss",
+      "ok": true,
+      "detail": {
+        "mode": "defeat",
+        "copy": "毒使いの毒針を受け、あなたは敗れた。 再挑戦はこの戦場の最初からやり直します。新しい章は解放されません。",
+        "actions": [
+          "この戦場から再挑戦",
+          "もう一度挑む",
+          "別の英雄を選ぶ"
+        ],
+        "completedActs": [],
+        "overflowX": false,
+        "actionsVisible": true
+      }
+    },
+    {
+      "id": "phone-173-retry-hud",
+      "ok": true,
+      "detail": {
+        "retryHud": {
+          "mode": "exploring",
+          "continueLanding": false,
+          "encounterIndex": 1,
+          "encounter": "Run the archers' gauntlet",
+          "vanguardCleared": true,
+          "remainingAreas": [
+            "archer-run",
+            "gate-vanguard#0",
+            "gate-vanguard",
+            "crossfire#0",
+            "crossfire",
+            "warden"
+          ],
+          "title": "弓兵の待ち伏せを突破せよ",
+          "headingWidth": 370,
+          "h1Width": 370,
+          "h1Height": 18,
+          "titleReadable": true,
+          "loadoutText": "構え比較 · 玉衡",
+          "loadoutVisible": true,
+          "pauseVisible": true,
+          "pauseHidden": false,
+          "overlayHidden": true,
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "overflowX": false
+        },
+        "retryPause": {
+          "paused": {
+            "mode": "paused",
+            "title": "山は逃げない。",
+            "overlayHidden": false
+          },
+          "resumed": "exploring"
+        }
+      }
+    }
+  ],
+  "failed": [],
+  "desktop": {
+    "session1": {
+      "teaCopy": "所持名声：450。経絡図のツボを打つ——効果は次の物語の旅から適用されます。チェックポイントはここに保存されました。",
+      "teaChoices": [
+        "任脈 · 一点ごとに最大体力＋15",
+        "✓ 気海",
+        "膻中 · 450 名声",
+        "玉堂 · 必要 膻中",
+        "督脈 · 一点ごとに初期気＋10",
+        "✓ 長強",
+        "命門 · 350 名声",
+        "玉枕 · 必要 命門",
+        "帯脈 · 一点ごとにダメージ＋5%",
+        "帯脈穴 · 400 名声",
+        "五枢 · 必要 帯脈穴",
+        "帯刃 · 必要 五枢",
+        "交会のツボ · 条件付きの効果",
+        "丹田 · すべての旅で奥義の気消費が5減る。 · 500 名声",
+        "鳳眼 · 奇妙な品の選択肢が一つ増える。 · 650 名声 · 必要 命門",
+        "竜穴 · 各戦場を回復の茶二壺から始める。 · 800 名声 · 必要 膻中 + 帯脈穴"
+      ],
+      "wallet": 450
+    },
+    "tea": {
+      "mode": "waystation",
+      "copy": "所持名声：450。経絡図のツボを打つ——効果は次の物語の旅から適用されます。チェックポイントはここに保存されました。",
+      "choices": [
+        "任脈 · 一点ごとに最大体力＋15",
+        "✓ 気海",
+        "膻中 · 450 名声",
+        "玉堂 · 必要 膻中",
+        "督脈 · 一点ごとに初期気＋10",
+        "✓ 長強",
+        "命門 · 350 名声",
+        "玉枕 · 必要 命門",
+        "帯脈 · 一点ごとにダメージ＋5%",
+        "帯脈穴 · 400 名声",
+        "五枢 · 必要 帯脈穴",
+        "帯刃 · 必要 五枢",
+        "交会のツボ · 条件付きの効果",
+        "丹田 · すべての旅で奥義の気消費が5減る。 · 500 名声",
+        "鳳眼 · 奇妙な品の選択肢が一つ増える。 · 650 名声 · 必要 命門",
+        "竜穴 · 各戦場を回復の茶二壺から始める。 · 800 名声 · 必要 膻中 + 帯脈穴"
+      ],
+      "actions": [
+        "竹林の囁きと渡河へ向かう",
+        "旅の進行",
+        "武器庫",
+        "図鑑",
+        "英雄選択へ戻る"
+      ],
+      "wallet": 450,
+      "overflowX": false,
+      "actionsVisible": true
+    },
+    "codex": {
+      "choices": [
+        "英雄 · 1/36 記録済み",
+        "趙雲 — 白龍趙雲",
+        "敵 · 3/52 記録済み",
+        "関羽 — 青龍",
+        "峠の弓兵 — 交差する矢",
+        "灰旗の守将 — 翠門関の番人",
+        "奇妙な品 · 1/10 記録済み",
+        "玉佩 — 各決闘で最初の防御は体力も6回復する。",
+        "武器 · 0/15 記録済み"
+      ],
+      "overflowX": false,
+      "closeVisible": true
+    },
+    "recap": {
+      "rows": [
+        "直近の決闘結果",
+        "対戦相手：関羽",
+        "結果：勝利",
+        "決着の理由：あなたの攻撃が関羽を倒し、勝利した。",
+        "場所：翠門関 · 1ターン経過"
+      ],
+      "overflowX": false,
+      "closeVisible": true
+    },
+    "catalog": {
+      "title": "従者一覧",
+      "copy": "名簿のみ：従者は先頭と共に峠を歩みますが、決闘用の個別体力は持ちません。",
+      "rows": [
+        "先頭の英雄",
+        "趙雲 — 白龍 · 青釭剣 · 精密 · 守護 · 一騎打ちで戦う先頭。",
+        "従者（名簿のみ） · 2",
+        "扈三娘 — 紅月 · 双刀 · 技巧 · 回復 · 名簿のみ · 決闘用の個別体力なし",
+        "魯智深 — 花和尚 · 鉄の禅杖 · 耐久 · 気絶 · 名簿のみ · 決闘用の個別体力なし"
+      ],
+      "actions": [
+        "閉じる"
+      ],
+      "inventedHp": false,
+      "assist": false,
+      "overflowX": false,
+      "closeVisible": true
+    },
+    "firstLanding": {
+      "mode": "exploring",
+      "continueLanding": true,
+      "encounterIndex": 0,
+      "encounter": "Break the vanguard",
+      "vanguardCleared": false,
+      "remainingAreas": [
+        "vanguard#0",
+        "archer-run",
+        "gate-vanguard#0",
+        "gate-vanguard",
+        "crossfire#0",
+        "crossfire",
+        "warden"
+      ],
+      "kicker": "現在地",
+      "title": "現在地",
+      "rows": [
+        "場所翠門関",
+        "直前の結果まだなし",
+        "次の行動峠を進み、先鋒を突破せよ"
+      ],
+      "actions": [
+        "続ける"
+      ],
+      "overlayHidden": false,
+      "continueReachable": true,
+      "continueBottom": 624,
+      "overflowX": false,
+      "scrollWidth": 1280,
+      "innerWidth": 1280
+    },
+    "firstHud": {
+      "mode": "exploring",
+      "continueLanding": false,
+      "encounterIndex": 0,
+      "encounter": "Break the vanguard",
+      "vanguardCleared": false,
+      "remainingAreas": [
+        "vanguard#0",
+        "archer-run",
+        "gate-vanguard#0",
+        "gate-vanguard",
+        "crossfire#0",
+        "crossfire",
+        "warden"
+      ],
+      "title": "先鋒を突破せよ",
+      "headingWidth": 252,
+      "h1Width": 252,
+      "h1Height": 40,
+      "titleReadable": true,
+      "loadoutText": "構え比較 · 玉衡",
+      "loadoutVisible": true,
+      "pauseVisible": true,
+      "pauseHidden": false,
+      "overlayHidden": true,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflowX": false
+    },
+    "upgradeLanding": {
+      "mode": "upgrade",
+      "continueLanding": true,
+      "encounterIndex": 1,
+      "encounter": "Run the archers' gauntlet",
+      "vanguardCleared": true,
+      "remainingAreas": [
+        "archer-run",
+        "gate-vanguard#0",
+        "gate-vanguard",
+        "crossfire#0",
+        "crossfire",
+        "warden"
+      ],
+      "kicker": "現在地",
+      "title": "現在地",
+      "rows": [
+        "場所翠門関",
+        "直前の結果先鋒を突破せよ",
+        "次の行動修練を選ぶ"
+      ],
+      "actions": [
+        "続ける"
+      ],
+      "overlayHidden": false,
+      "continueReachable": true,
+      "continueBottom": 614,
+      "overflowX": false,
+      "scrollWidth": 1280,
+      "innerWidth": 1280
+    },
+    "laterLanding": {
+      "mode": "exploring",
+      "continueLanding": true,
+      "encounterIndex": 1,
+      "encounter": "Run the archers' gauntlet",
+      "vanguardCleared": true,
+      "remainingAreas": [
+        "archer-run",
+        "gate-vanguard#0",
+        "gate-vanguard",
+        "crossfire#0",
+        "crossfire",
+        "warden"
+      ],
+      "kicker": "現在地",
+      "title": "現在地",
+      "rows": [
+        "場所翠門関",
+        "直前の結果先鋒を突破せよ",
+        "次の行動峠を進み、弓兵の待ち伏せを突破せよ"
+      ],
+      "actions": [
+        "続ける"
+      ],
+      "overlayHidden": false,
+      "continueReachable": true,
+      "continueBottom": 624,
+      "overflowX": false,
+      "scrollWidth": 1280,
+      "innerWidth": 1280
+    },
+    "continueHud": {
+      "mode": "exploring",
+      "continueLanding": false,
+      "encounterIndex": 1,
+      "encounter": "Run the archers' gauntlet",
+      "vanguardCleared": true,
+      "remainingAreas": [
+        "archer-run",
+        "gate-vanguard#0",
+        "gate-vanguard",
+        "crossfire#0",
+        "crossfire",
+        "warden"
+      ],
+      "title": "弓兵の待ち伏せを突破せよ",
+      "headingWidth": 432,
+      "h1Width": 432,
+      "h1Height": 40,
+      "titleReadable": true,
+      "loadoutText": "構え比較 · 玉衡",
+      "loadoutVisible": true,
+      "pauseVisible": true,
+      "pauseHidden": false,
+      "overlayHidden": true,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflowX": false
+    },
+    "loss": {
+      "mode": "defeat",
+      "copy": "毒使いの毒針を受け、あなたは敗れた。 再挑戦はこの戦場の最初からやり直します。新しい章は解放されません。",
+      "actions": [
+        "この戦場から再挑戦",
+        "もう一度挑む",
+        "別の英雄を選ぶ"
+      ],
+      "completedActs": [],
+      "overflowX": false,
+      "actionsVisible": true
+    },
+    "retryHud": {
+      "mode": "exploring",
+      "continueLanding": false,
+      "encounterIndex": 1,
+      "encounter": "Run the archers' gauntlet",
+      "vanguardCleared": true,
+      "remainingAreas": [
+        "archer-run",
+        "gate-vanguard#0",
+        "gate-vanguard",
+        "crossfire#0",
+        "crossfire",
+        "warden"
+      ],
+      "title": "弓兵の待ち伏せを突破せよ",
+      "headingWidth": 432,
+      "h1Width": 432,
+      "h1Height": 40,
+      "titleReadable": true,
+      "loadoutText": "構え比較 · 玉衡",
+      "loadoutVisible": true,
+      "pauseVisible": true,
+      "pauseHidden": false,
+      "overlayHidden": true,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflowX": false
+    }
+  },
+  "phone": {
+    "session1": {
+      "teaCopy": "所持名声：450。経絡図のツボを打つ——効果は次の物語の旅から適用されます。チェックポイントはここに保存されました。",
+      "teaChoices": [
+        "任脈 · 一点ごとに最大体力＋15",
+        "✓ 気海",
+        "膻中 · 450 名声",
+        "玉堂 · 必要 膻中",
+        "督脈 · 一点ごとに初期気＋10",
+        "✓ 長強",
+        "命門 · 350 名声",
+        "玉枕 · 必要 命門",
+        "帯脈 · 一点ごとにダメージ＋5%",
+        "帯脈穴 · 400 名声",
+        "五枢 · 必要 帯脈穴",
+        "帯刃 · 必要 五枢",
+        "交会のツボ · 条件付きの効果",
+        "丹田 · すべての旅で奥義の気消費が5減る。 · 500 名声",
+        "鳳眼 · 奇妙な品の選択肢が一つ増える。 · 650 名声 · 必要 命門",
+        "竜穴 · 各戦場を回復の茶二壺から始める。 · 800 名声 · 必要 膻中 + 帯脈穴"
+      ],
+      "wallet": 450
+    },
+    "tea": {
+      "mode": "waystation",
+      "copy": "所持名声：450。経絡図のツボを打つ——効果は次の物語の旅から適用されます。チェックポイントはここに保存されました。",
+      "choices": [
+        "任脈 · 一点ごとに最大体力＋15",
+        "✓ 気海",
+        "膻中 · 450 名声",
+        "玉堂 · 必要 膻中",
+        "督脈 · 一点ごとに初期気＋10",
+        "✓ 長強",
+        "命門 · 350 名声",
+        "玉枕 · 必要 命門",
+        "帯脈 · 一点ごとにダメージ＋5%",
+        "帯脈穴 · 400 名声",
+        "五枢 · 必要 帯脈穴",
+        "帯刃 · 必要 五枢",
+        "交会のツボ · 条件付きの効果",
+        "丹田 · すべての旅で奥義の気消費が5減る。 · 500 名声",
+        "鳳眼 · 奇妙な品の選択肢が一つ増える。 · 650 名声 · 必要 命門",
+        "竜穴 · 各戦場を回復の茶二壺から始める。 · 800 名声 · 必要 膻中 + 帯脈穴"
+      ],
+      "actions": [
+        "竹林の囁きと渡河へ向かう",
+        "旅の進行",
+        "武器庫",
+        "図鑑",
+        "英雄選択へ戻る"
+      ],
+      "wallet": 450,
+      "overflowX": false,
+      "actionsVisible": true
+    },
+    "codex": {
+      "choices": [
+        "英雄 · 1/36 記録済み",
+        "趙雲 — 白龍趙雲",
+        "敵 · 3/52 記録済み",
+        "関羽 — 青龍",
+        "峠の弓兵 — 交差する矢",
+        "灰旗の守将 — 翠門関の番人",
+        "奇妙な品 · 1/10 記録済み",
+        "玉佩 — 各決闘で最初の防御は体力も6回復する。",
+        "武器 · 0/15 記録済み"
+      ],
+      "overflowX": false,
+      "closeVisible": true
+    },
+    "recap": {
+      "rows": [
+        "直近の決闘結果",
+        "対戦相手：関羽",
+        "結果：勝利",
+        "決着の理由：あなたの攻撃が関羽を倒し、勝利した。",
+        "場所：翠門関 · 1ターン経過"
+      ],
+      "overflowX": false,
+      "closeVisible": true
+    },
+    "catalog": {
+      "title": "従者一覧",
+      "copy": "名簿のみ：従者は先頭と共に峠を歩みますが、決闘用の個別体力は持ちません。",
+      "rows": [
+        "先頭の英雄",
+        "趙雲 — 白龍 · 青釭剣 · 精密 · 守護 · 一騎打ちで戦う先頭。",
+        "従者（名簿のみ） · 2",
+        "扈三娘 — 紅月 · 双刀 · 技巧 · 回復 · 名簿のみ · 決闘用の個別体力なし",
+        "魯智深 — 花和尚 · 鉄の禅杖 · 耐久 · 気絶 · 名簿のみ · 決闘用の個別体力なし"
+      ],
+      "actions": [
+        "閉じる"
+      ],
+      "inventedHp": false,
+      "assist": false,
+      "overflowX": false,
+      "closeVisible": true
+    },
+    "firstLanding": {
+      "mode": "exploring",
+      "continueLanding": true,
+      "encounterIndex": 0,
+      "encounter": "Break the vanguard",
+      "vanguardCleared": false,
+      "remainingAreas": [
+        "vanguard#0",
+        "archer-run",
+        "gate-vanguard#0",
+        "gate-vanguard",
+        "crossfire#0",
+        "crossfire",
+        "warden"
+      ],
+      "kicker": "現在地",
+      "title": "現在地",
+      "rows": [
+        "場所翠門関",
+        "直前の結果まだなし",
+        "次の行動峠を進み、先鋒を突破せよ"
+      ],
+      "actions": [
+        "続ける"
+      ],
+      "overlayHidden": false,
+      "continueReachable": true,
+      "continueBottom": 713,
+      "overflowX": false,
+      "scrollWidth": 390,
+      "innerWidth": 390
+    },
+    "firstHud": {
+      "mode": "exploring",
+      "continueLanding": false,
+      "encounterIndex": 0,
+      "encounter": "Break the vanguard",
+      "vanguardCleared": false,
+      "remainingAreas": [
+        "vanguard#0",
+        "archer-run",
+        "gate-vanguard#0",
+        "gate-vanguard",
+        "crossfire#0",
+        "crossfire",
+        "warden"
+      ],
+      "title": "先鋒を突破せよ",
+      "headingWidth": 370,
+      "h1Width": 370,
+      "h1Height": 18,
+      "titleReadable": true,
+      "loadoutText": "構え比較 · 玉衡",
+      "loadoutVisible": true,
+      "pauseVisible": true,
+      "pauseHidden": false,
+      "overlayHidden": true,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflowX": false
+    },
+    "upgradeLanding": {
+      "mode": "upgrade",
+      "continueLanding": true,
+      "encounterIndex": 1,
+      "encounter": "Run the archers' gauntlet",
+      "vanguardCleared": true,
+      "remainingAreas": [
+        "archer-run",
+        "gate-vanguard#0",
+        "gate-vanguard",
+        "crossfire#0",
+        "crossfire",
+        "warden"
+      ],
+      "kicker": "現在地",
+      "title": "現在地",
+      "rows": [
+        "場所翠門関",
+        "直前の結果先鋒を突破せよ",
+        "次の行動修練を選ぶ"
+      ],
+      "actions": [
+        "続ける"
+      ],
+      "overlayHidden": false,
+      "continueReachable": true,
+      "continueBottom": 713,
+      "overflowX": false,
+      "scrollWidth": 390,
+      "innerWidth": 390
+    },
+    "laterLanding": {
+      "mode": "exploring",
+      "continueLanding": true,
+      "encounterIndex": 1,
+      "encounter": "Run the archers' gauntlet",
+      "vanguardCleared": true,
+      "remainingAreas": [
+        "archer-run",
+        "gate-vanguard#0",
+        "gate-vanguard",
+        "crossfire#0",
+        "crossfire",
+        "warden"
+      ],
+      "kicker": "現在地",
+      "title": "現在地",
+      "rows": [
+        "場所翠門関",
+        "直前の結果先鋒を突破せよ",
+        "次の行動峠を進み、弓兵の待ち伏せを突破せよ"
+      ],
+      "actions": [
+        "続ける"
+      ],
+      "overlayHidden": false,
+      "continueReachable": true,
+      "continueBottom": 733,
+      "overflowX": false,
+      "scrollWidth": 390,
+      "innerWidth": 390
+    },
+    "continueHud": {
+      "mode": "exploring",
+      "continueLanding": false,
+      "encounterIndex": 1,
+      "encounter": "Run the archers' gauntlet",
+      "vanguardCleared": true,
+      "remainingAreas": [
+        "archer-run",
+        "gate-vanguard#0",
+        "gate-vanguard",
+        "crossfire#0",
+        "crossfire",
+        "warden"
+      ],
+      "title": "弓兵の待ち伏せを突破せよ",
+      "headingWidth": 370,
+      "h1Width": 370,
+      "h1Height": 18,
+      "titleReadable": true,
+      "loadoutText": "構え比較 · 玉衡",
+      "loadoutVisible": true,
+      "pauseVisible": true,
+      "pauseHidden": false,
+      "overlayHidden": true,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflowX": false
+    },
+    "loss": {
+      "mode": "defeat",
+      "copy": "毒使いの毒針を受け、あなたは敗れた。 再挑戦はこの戦場の最初からやり直します。新しい章は解放されません。",
+      "actions": [
+        "この戦場から再挑戦",
+        "もう一度挑む",
+        "別の英雄を選ぶ"
+      ],
+      "completedActs": [],
+      "overflowX": false,
+      "actionsVisible": true
+    },
+    "retryHud": {
+      "mode": "exploring",
+      "continueLanding": false,
+      "encounterIndex": 1,
+      "encounter": "Run the archers' gauntlet",
+      "vanguardCleared": true,
+      "remainingAreas": [
+        "archer-run",
+        "gate-vanguard#0",
+        "gate-vanguard",
+        "crossfire#0",
+        "crossfire",
+        "warden"
+      ],
+      "title": "弓兵の待ち伏せを突破せよ",
+      "headingWidth": 370,
+      "h1Width": 370,
+      "h1Height": 18,
+      "titleReadable": true,
+      "loadoutText": "構え比較 · 玉衡",
+      "loadoutVisible": true,
+      "pauseVisible": true,
+      "pauseHidden": false,
+      "overlayHidden": true,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflowX": false
+    }
+  },
+  "devtools": {
+    "pageErrors": [],
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:34699/favicon.ico",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:34699/favicon.ico",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:34699/favicon.ico",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:34699/favicon.ico",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:34699/favicon.ico",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:34699/favicon.ico",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:34699/favicon.ico",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:34699/favicon.ico",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:34699/favicon.ico",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:34699/favicon.ico",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:34699/favicon.ico",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:34699/favicon.ico",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:34699/favicon.ico"
+    ],
+    "httpErrors": [],
+    "filteredConsole": [],
+    "filteredHttp": []
+  }
+}
