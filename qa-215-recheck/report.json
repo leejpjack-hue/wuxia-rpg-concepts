@@ -1,0 +1,1015 @@
+{
+  "ok": false,
+  "main": "772e938138b61c540de98ce58dcae722fce20061",
+  "url": "http://127.0.0.1:40183",
+  "checks": {
+    "172-221-desktop-landing": {
+      "ok": true,
+      "detail": {
+        "saved": {
+          "encounterIndex": 1,
+          "openField": [
+            "vanguard#0"
+          ],
+          "stage": "combat"
+        },
+        "landing": {
+          "mode": "exploring",
+          "continueLanding": true,
+          "encounterIndex": 1,
+          "encounter": "Run the archers' gauntlet",
+          "vanguardCleared": true,
+          "remainingAreas": [
+            "archer-run",
+            "gate-vanguard#0",
+            "gate-vanguard",
+            "crossfire#0",
+            "crossfire",
+            "warden"
+          ],
+          "duel": false,
+          "kicker": "現在地",
+          "title": "現在地",
+          "copy": "「旅を続ける」は、保存した戦場の境目、または物語・修練・茶屋の場面から再開します。決闘の途中や手番の途中には戻りません。",
+          "rows": [
+            "場所翠門関",
+            "直前の結果先鋒を突破せよ",
+            "次の行動峠を進み、弓兵の待ち伏せを突破せよ"
+          ],
+          "actions": [
+            "続ける"
+          ],
+          "hud": "弓兵の待ち伏せを突破せよ",
+          "overlayHidden": false,
+          "overflowX": false,
+          "completedActs": [],
+          "checkpoint": {
+            "encounterIndex": 1,
+            "openField": [
+              "vanguard#0"
+            ],
+            "stage": "combat"
+          }
+        }
+      }
+    },
+    "172-221-desktop-hud": {
+      "ok": true,
+      "detail": {
+        "mode": "exploring",
+        "continueLanding": false,
+        "encounterIndex": 1,
+        "encounter": "Run the archers' gauntlet",
+        "vanguardCleared": true,
+        "remainingAreas": [
+          "archer-run",
+          "gate-vanguard#0",
+          "gate-vanguard",
+          "crossfire#0",
+          "crossfire",
+          "warden"
+        ],
+        "duel": false,
+        "kicker": "現在地",
+        "title": "現在地",
+        "copy": "「旅を続ける」は、保存した戦場の境目、または物語・修練・茶屋の場面から再開します。決闘の途中や手番の途中には戻りません。",
+        "rows": [
+          "場所翠門関",
+          "直前の結果先鋒を突破せよ",
+          "次の行動峠を進み、弓兵の待ち伏せを突破せよ"
+        ],
+        "actions": [
+          "続ける"
+        ],
+        "hud": "弓兵の待ち伏せを突破せよ",
+        "overlayHidden": true,
+        "overflowX": false,
+        "completedActs": [],
+        "checkpoint": {
+          "encounterIndex": 1,
+          "openField": [
+            "vanguard#0"
+          ],
+          "stage": "combat"
+        }
+      }
+    },
+    "172-221-phone-landing": {
+      "ok": false,
+      "detail": {
+        "saved": {
+          "encounterIndex": 1,
+          "openField": [
+            "vanguard#0"
+          ],
+          "stage": "combat"
+        },
+        "landing": {
+          "mode": "exploring",
+          "continueLanding": true,
+          "encounterIndex": 1,
+          "encounter": "Run the archers' gauntlet",
+          "vanguardCleared": true,
+          "remainingAreas": [
+            "archer-run",
+            "gate-vanguard#0",
+            "gate-vanguard",
+            "crossfire#0",
+            "crossfire",
+            "warden"
+          ],
+          "duel": false,
+          "kicker": "現在地",
+          "title": "現在地",
+          "copy": "「旅を続ける」は、保存した戦場の境目、または物語・修練・茶屋の場面から再開します。決闘の途中や手番の途中には戻りません。",
+          "rows": [
+            "場所翠門関",
+            "直前の結果先鋒を突破せよ",
+            "次の行動峠を進み、弓兵の待ち伏せを突破せよ"
+          ],
+          "actions": [
+            "続ける"
+          ],
+          "hud": "弓兵の待ち伏せを突破せよ",
+          "overlayHidden": false,
+          "overflowX": true,
+          "completedActs": [],
+          "checkpoint": {
+            "encounterIndex": 1,
+            "openField": [
+              "vanguard#0"
+            ],
+            "stage": "combat"
+          }
+        }
+      }
+    },
+    "172-221-phone-hud": {
+      "ok": false,
+      "detail": {
+        "mode": "exploring",
+        "continueLanding": false,
+        "encounterIndex": 1,
+        "encounter": "Run the archers' gauntlet",
+        "vanguardCleared": true,
+        "remainingAreas": [
+          "archer-run",
+          "gate-vanguard#0",
+          "gate-vanguard",
+          "crossfire#0",
+          "crossfire",
+          "warden"
+        ],
+        "duel": false,
+        "kicker": "現在地",
+        "title": "現在地",
+        "copy": "「旅を続ける」は、保存した戦場の境目、または物語・修練・茶屋の場面から再開します。決闘の途中や手番の途中には戻りません。",
+        "rows": [
+          "場所翠門関",
+          "直前の結果先鋒を突破せよ",
+          "次の行動峠を進み、弓兵の待ち伏せを突破せよ"
+        ],
+        "actions": [
+          "続ける"
+        ],
+        "hud": "弓兵の待ち伏せを突破せよ",
+        "overlayHidden": true,
+        "overflowX": true,
+        "completedActs": [],
+        "checkpoint": {
+          "encounterIndex": 1,
+          "openField": [
+            "vanguard#0"
+          ],
+          "stage": "combat"
+        }
+      }
+    },
+    "172-221-desktop-en": {
+      "ok": true,
+      "detail": {
+        "landing": {
+          "mode": "exploring",
+          "continueLanding": true,
+          "encounterIndex": 1,
+          "encounter": "Run the archers' gauntlet",
+          "vanguardCleared": true,
+          "remainingAreas": [
+            "archer-run",
+            "gate-vanguard#0",
+            "gate-vanguard",
+            "crossfire#0",
+            "crossfire",
+            "warden"
+          ],
+          "duel": false,
+          "kicker": "HERE'S WHERE YOU ARE",
+          "title": "Here's where you are",
+          "copy": "Continue restores the saved encounter boundary or a story, upgrade, or tea-house scene — not a mid-duel turn or mid-turn snapshot.",
+          "rows": [
+            "LocationThe Jade Gate",
+            "Last resultBreak the vanguard",
+            "Next stepWalk the pass for Run the archers' gauntlet"
+          ],
+          "actions": [
+            "Continue"
+          ],
+          "hud": "Run the archers' gauntlet",
+          "overlayHidden": false,
+          "overflowX": false,
+          "completedActs": [],
+          "checkpoint": {
+            "encounterIndex": 1,
+            "openField": [
+              "vanguard#0"
+            ],
+            "stage": "combat"
+          }
+        },
+        "hud": {
+          "mode": "exploring",
+          "continueLanding": false,
+          "encounterIndex": 1,
+          "encounter": "Run the archers' gauntlet",
+          "vanguardCleared": true,
+          "remainingAreas": [
+            "archer-run",
+            "gate-vanguard#0",
+            "gate-vanguard",
+            "crossfire#0",
+            "crossfire",
+            "warden"
+          ],
+          "duel": false,
+          "kicker": "HERE'S WHERE YOU ARE",
+          "title": "Here's where you are",
+          "copy": "Continue restores the saved encounter boundary or a story, upgrade, or tea-house scene — not a mid-duel turn or mid-turn snapshot.",
+          "rows": [
+            "LocationThe Jade Gate",
+            "Last resultBreak the vanguard",
+            "Next stepWalk the pass for Run the archers' gauntlet"
+          ],
+          "actions": [
+            "Continue"
+          ],
+          "hud": "Run the archers' gauntlet",
+          "overlayHidden": true,
+          "overflowX": false,
+          "completedActs": [],
+          "checkpoint": {
+            "encounterIndex": 1,
+            "openField": [
+              "vanguard#0"
+            ],
+            "stage": "combat"
+          }
+        }
+      }
+    },
+    "172-first-session-continue": {
+      "ok": true,
+      "detail": {
+        "mode": "exploring",
+        "continueLanding": true,
+        "encounterIndex": 0,
+        "encounter": "Break the vanguard",
+        "vanguardCleared": false,
+        "remainingAreas": [
+          "vanguard#0",
+          "archer-run",
+          "gate-vanguard#0",
+          "gate-vanguard",
+          "crossfire#0",
+          "crossfire",
+          "warden"
+        ],
+        "duel": false,
+        "kicker": "現在地",
+        "title": "現在地",
+        "copy": "「旅を続ける」は、保存した戦場の境目、または物語・修練・茶屋の場面から再開します。決闘の途中や手番の途中には戻りません。",
+        "rows": [
+          "場所翠門関",
+          "直前の結果まだなし",
+          "次の行動峠を進み、先鋒を突破せよ"
+        ],
+        "actions": [
+          "続ける"
+        ],
+        "hud": "先鋒を突破せよ",
+        "overlayHidden": false,
+        "overflowX": false,
+        "completedActs": [],
+        "checkpoint": {
+          "encounterIndex": 0,
+          "openField": [],
+          "stage": "combat"
+        }
+      }
+    },
+    "172-upgrade-checkpoint-continue": {
+      "ok": true,
+      "detail": {
+        "mode": "upgrade",
+        "continueLanding": true,
+        "encounterIndex": 1,
+        "encounter": "Run the archers' gauntlet",
+        "vanguardCleared": true,
+        "remainingAreas": [
+          "archer-run",
+          "gate-vanguard#0",
+          "gate-vanguard",
+          "crossfire#0",
+          "crossfire",
+          "warden"
+        ],
+        "duel": false,
+        "kicker": "現在地",
+        "title": "現在地",
+        "copy": "「旅を続ける」は、保存した戦場の境目、または物語・修練・茶屋の場面から再開します。決闘の途中や手番の途中には戻りません。",
+        "rows": [
+          "場所翠門関",
+          "直前の結果先鋒を突破せよ",
+          "次の行動修練を選ぶ"
+        ],
+        "actions": [
+          "続ける"
+        ],
+        "hud": "弓兵の待ち伏せを突破せよ",
+        "overlayHidden": false,
+        "overflowX": false,
+        "completedActs": [],
+        "checkpoint": {
+          "encounterIndex": 1,
+          "openField": [
+            "vanguard#0"
+          ],
+          "stage": "upgrade"
+        }
+      }
+    },
+    "169-desktop": {
+      "ok": false,
+      "detail": {
+        "session1": {
+          "teaCopy": "「旅を続ける」は、保存した戦場の境目、または物語・修練・茶屋の場面から再開します。決闘の途中や手番の途中には戻りません。",
+          "teaChoices": [
+            "場所草庵茶肆",
+            "直前の結果先鋒を突破せよ",
+            "次の行動草庵茶肆で休む"
+          ],
+          "wallet": 450
+        },
+        "tea": {
+          "mode": "waystation",
+          "copy": "所持名声：450。経絡図のツボを打つ——効果は次の物語の旅から適用されます。チェックポイントはここに保存されました。",
+          "choices": [
+            "任脈 · 一点ごとに最大体力＋15",
+            "✓ 気海",
+            "膻中 · 450 名声",
+            "玉堂 · 必要 膻中",
+            "督脈 · 一点ごとに初期気＋10",
+            "✓ 長強",
+            "命門 · 350 名声",
+            "玉枕 · 必要 命門",
+            "帯脈 · 一点ごとにダメージ＋5%",
+            "帯脈穴 · 400 名声",
+            "五枢 · 必要 帯脈穴",
+            "帯刃 · 必要 五枢",
+            "交会のツボ · 条件付きの効果",
+            "丹田 · すべての旅で奥義の気消費が5減る。 · 500 名声",
+            "鳳眼 · 奇妙な品の選択肢が一つ増える。 · 650 名声 · 必要 命門",
+            "竜穴 · 各戦場を回復の茶二壺から始める。 · 800 名声 · 必要 膻中 + 帯脈穴"
+          ],
+          "actions": [
+            "竹林の囁きと渡河へ向かう",
+            "旅の進行",
+            "武器庫",
+            "図鑑",
+            "英雄選択へ戻る"
+          ],
+          "wallet": 450,
+          "overflowX": false,
+          "actionsVisible": true
+        },
+        "teaMatch": false,
+        "people": true,
+        "codex": {
+          "choices": [
+            "英雄 · 1/36 記録済み",
+            "趙雲 — 白龍趙雲",
+            "敵 · 3/52 記録済み",
+            "関羽 — 青龍",
+            "峠の弓兵 — 交差する矢",
+            "灰旗の守将 — 翠門関の番人",
+            "奇妙な品 · 1/10 記録済み",
+            "玉佩 — 各決闘で最初の防御は体力も6回復する。",
+            "武器 · 0/15 記録済み"
+          ],
+          "overflowX": false,
+          "closeVisible": true
+        },
+        "maybeLanding": {
+          "mode": "waystation",
+          "continueLanding": true,
+          "encounterIndex": 0,
+          "encounter": "Break the vanguard",
+          "vanguardCleared": false,
+          "remainingAreas": [
+            "vanguard#0",
+            "archer-run",
+            "gate-vanguard#0",
+            "gate-vanguard",
+            "crossfire#0",
+            "crossfire",
+            "warden"
+          ],
+          "duel": false,
+          "kicker": "現在地",
+          "title": "現在地",
+          "copy": "「旅を続ける」は、保存した戦場の境目、または物語・修練・茶屋の場面から再開します。決闘の途中や手番の途中には戻りません。",
+          "rows": [
+            "場所草庵茶肆",
+            "直前の結果先鋒を突破せよ",
+            "次の行動草庵茶肆で休む"
+          ],
+          "actions": [
+            "続ける"
+          ],
+          "hud": "",
+          "overlayHidden": false,
+          "overflowX": false,
+          "completedActs": [],
+          "checkpoint": {
+            "encounterIndex": 0,
+            "openField": [],
+            "stage": "waystation"
+          }
+        }
+      }
+    },
+    "169-phone": {
+      "ok": false,
+      "detail": {
+        "session1": {
+          "teaCopy": "「旅を続ける」は、保存した戦場の境目、または物語・修練・茶屋の場面から再開します。決闘の途中や手番の途中には戻りません。",
+          "teaChoices": [
+            "場所草庵茶肆",
+            "直前の結果先鋒を突破せよ",
+            "次の行動草庵茶肆で休む"
+          ],
+          "wallet": 450
+        },
+        "tea": {
+          "mode": "waystation",
+          "copy": "所持名声：450。経絡図のツボを打つ——効果は次の物語の旅から適用されます。チェックポイントはここに保存されました。",
+          "choices": [
+            "任脈 · 一点ごとに最大体力＋15",
+            "✓ 気海",
+            "膻中 · 450 名声",
+            "玉堂 · 必要 膻中",
+            "督脈 · 一点ごとに初期気＋10",
+            "✓ 長強",
+            "命門 · 350 名声",
+            "玉枕 · 必要 命門",
+            "帯脈 · 一点ごとにダメージ＋5%",
+            "帯脈穴 · 400 名声",
+            "五枢 · 必要 帯脈穴",
+            "帯刃 · 必要 五枢",
+            "交会のツボ · 条件付きの効果",
+            "丹田 · すべての旅で奥義の気消費が5減る。 · 500 名声",
+            "鳳眼 · 奇妙な品の選択肢が一つ増える。 · 650 名声 · 必要 命門",
+            "竜穴 · 各戦場を回復の茶二壺から始める。 · 800 名声 · 必要 膻中 + 帯脈穴"
+          ],
+          "actions": [
+            "竹林の囁きと渡河へ向かう",
+            "旅の進行",
+            "武器庫",
+            "図鑑",
+            "英雄選択へ戻る"
+          ],
+          "wallet": 450,
+          "overflowX": false,
+          "actionsVisible": true
+        },
+        "teaMatch": false,
+        "people": true,
+        "codex": {
+          "choices": [
+            "英雄 · 1/36 記録済み",
+            "趙雲 — 白龍趙雲",
+            "敵 · 3/52 記録済み",
+            "関羽 — 青龍",
+            "峠の弓兵 — 交差する矢",
+            "灰旗の守将 — 翠門関の番人",
+            "奇妙な品 · 1/10 記録済み",
+            "玉佩 — 各決闘で最初の防御は体力も6回復する。",
+            "武器 · 0/15 記録済み"
+          ],
+          "overflowX": false,
+          "closeVisible": true
+        },
+        "maybeLanding": {
+          "mode": "waystation",
+          "continueLanding": true,
+          "encounterIndex": 0,
+          "encounter": "Break the vanguard",
+          "vanguardCleared": false,
+          "remainingAreas": [
+            "vanguard#0",
+            "archer-run",
+            "gate-vanguard#0",
+            "gate-vanguard",
+            "crossfire#0",
+            "crossfire",
+            "warden"
+          ],
+          "duel": false,
+          "kicker": "現在地",
+          "title": "現在地",
+          "copy": "「旅を続ける」は、保存した戦場の境目、または物語・修練・茶屋の場面から再開します。決闘の途中や手番の途中には戻りません。",
+          "rows": [
+            "場所草庵茶肆",
+            "直前の結果先鋒を突破せよ",
+            "次の行動草庵茶肆で休む"
+          ],
+          "actions": [
+            "続ける"
+          ],
+          "hud": "",
+          "overlayHidden": false,
+          "overflowX": false,
+          "completedActs": [],
+          "checkpoint": {
+            "encounterIndex": 0,
+            "openField": [],
+            "stage": "waystation"
+          }
+        }
+      }
+    },
+    "170-desktop": {
+      "ok": true,
+      "detail": {
+        "menuRecapVisible": true,
+        "menuRecap": {
+          "mode": "menu",
+          "continueLanding": false,
+          "encounterIndex": null,
+          "encounter": "Break the vanguard",
+          "vanguardCleared": false,
+          "remainingAreas": [],
+          "duel": false,
+          "kicker": "前回の決闘",
+          "title": "勝利 · 関羽",
+          "copy": "あなたの攻撃が関羽を倒し、勝利した。",
+          "rows": [
+            "直近の決闘結果",
+            "対戦相手：関羽",
+            "結果：勝利",
+            "決着の理由：あなたの攻撃が関羽を倒し、勝利した。",
+            "場所：翠門関 · 1ターン経過"
+          ],
+          "actions": [
+            "閉じる"
+          ],
+          "hud": "",
+          "overlayHidden": false,
+          "overflowX": false,
+          "completedActs": [],
+          "checkpoint": {
+            "encounterIndex": 0,
+            "openField": [],
+            "stage": "combat"
+          }
+        },
+        "recap": {
+          "mode": "paused",
+          "continueLanding": false,
+          "encounterIndex": 0,
+          "encounter": "Break the vanguard",
+          "vanguardCleared": false,
+          "remainingAreas": [
+            "vanguard#0",
+            "archer-run",
+            "gate-vanguard#0",
+            "gate-vanguard",
+            "crossfire#0",
+            "crossfire",
+            "warden"
+          ],
+          "duel": false,
+          "kicker": "前回の決闘",
+          "title": "勝利 · 関羽",
+          "copy": "あなたの攻撃が関羽を倒し、勝利した。",
+          "rows": [
+            "直近の決闘結果",
+            "対戦相手：関羽",
+            "結果：勝利",
+            "決着の理由：あなたの攻撃が関羽を倒し、勝利した。",
+            "場所：翠門関 · 1ターン経過"
+          ],
+          "actions": [
+            "閉じる"
+          ],
+          "hud": "先鋒を突破せよ",
+          "overlayHidden": false,
+          "overflowX": false,
+          "completedActs": [],
+          "checkpoint": {
+            "encounterIndex": 0,
+            "openField": [],
+            "stage": "combat"
+          }
+        },
+        "closeVisible": true,
+        "landing": {
+          "mode": "exploring",
+          "continueLanding": true,
+          "encounterIndex": 0,
+          "encounter": "Break the vanguard",
+          "vanguardCleared": false,
+          "remainingAreas": [
+            "vanguard#0",
+            "archer-run",
+            "gate-vanguard#0",
+            "gate-vanguard",
+            "crossfire#0",
+            "crossfire",
+            "warden"
+          ],
+          "duel": false,
+          "kicker": "現在地",
+          "title": "現在地",
+          "copy": "「旅を続ける」は、保存した戦場の境目、または物語・修練・茶屋の場面から再開します。決闘の途中や手番の途中には戻りません。",
+          "rows": [
+            "場所翠門関",
+            "直前の結果まだなし",
+            "次の行動峠を進み、先鋒を突破せよ"
+          ],
+          "actions": [
+            "続ける"
+          ],
+          "hud": "先鋒を突破せよ",
+          "overlayHidden": false,
+          "overflowX": false,
+          "completedActs": [],
+          "checkpoint": {
+            "encounterIndex": 0,
+            "openField": [],
+            "stage": "combat"
+          }
+        }
+      }
+    },
+    "170-phone": {
+      "ok": true,
+      "detail": {
+        "menuRecapVisible": true,
+        "menuRecap": {
+          "mode": "menu",
+          "continueLanding": false,
+          "encounterIndex": null,
+          "encounter": "Break the vanguard",
+          "vanguardCleared": false,
+          "remainingAreas": [],
+          "duel": false,
+          "kicker": "前回の決闘",
+          "title": "勝利 · 関羽",
+          "copy": "あなたの攻撃が関羽を倒し、勝利した。",
+          "rows": [
+            "直近の決闘結果",
+            "対戦相手：関羽",
+            "結果：勝利",
+            "決着の理由：あなたの攻撃が関羽を倒し、勝利した。",
+            "場所：翠門関 · 1ターン経過"
+          ],
+          "actions": [
+            "閉じる"
+          ],
+          "hud": "",
+          "overlayHidden": false,
+          "overflowX": false,
+          "completedActs": [],
+          "checkpoint": {
+            "encounterIndex": 0,
+            "openField": [],
+            "stage": "combat"
+          }
+        },
+        "recap": {
+          "mode": "paused",
+          "continueLanding": false,
+          "encounterIndex": 0,
+          "encounter": "Break the vanguard",
+          "vanguardCleared": false,
+          "remainingAreas": [
+            "vanguard#0",
+            "archer-run",
+            "gate-vanguard#0",
+            "gate-vanguard",
+            "crossfire#0",
+            "crossfire",
+            "warden"
+          ],
+          "duel": false,
+          "kicker": "前回の決闘",
+          "title": "勝利 · 関羽",
+          "copy": "あなたの攻撃が関羽を倒し、勝利した。",
+          "rows": [
+            "直近の決闘結果",
+            "対戦相手：関羽",
+            "結果：勝利",
+            "決着の理由：あなたの攻撃が関羽を倒し、勝利した。",
+            "場所：翠門関 · 1ターン経過"
+          ],
+          "actions": [
+            "閉じる"
+          ],
+          "hud": "先鋒を突破せよ",
+          "overlayHidden": false,
+          "overflowX": false,
+          "completedActs": [],
+          "checkpoint": {
+            "encounterIndex": 0,
+            "openField": [],
+            "stage": "combat"
+          }
+        },
+        "closeVisible": true,
+        "landing": {
+          "mode": "exploring",
+          "continueLanding": true,
+          "encounterIndex": 0,
+          "encounter": "Break the vanguard",
+          "vanguardCleared": false,
+          "remainingAreas": [
+            "vanguard#0",
+            "archer-run",
+            "gate-vanguard#0",
+            "gate-vanguard",
+            "crossfire#0",
+            "crossfire",
+            "warden"
+          ],
+          "duel": false,
+          "kicker": "現在地",
+          "title": "現在地",
+          "copy": "「旅を続ける」は、保存した戦場の境目、または物語・修練・茶屋の場面から再開します。決闘の途中や手番の途中には戻りません。",
+          "rows": [
+            "場所翠門関",
+            "直前の結果まだなし",
+            "次の行動峠を進み、先鋒を突破せよ"
+          ],
+          "actions": [
+            "続ける"
+          ],
+          "hud": "先鋒を突破せよ",
+          "overlayHidden": false,
+          "overflowX": true,
+          "completedActs": [],
+          "checkpoint": {
+            "encounterIndex": 0,
+            "openField": [],
+            "stage": "combat"
+          }
+        }
+      }
+    },
+    "171-desktop": {
+      "ok": true,
+      "detail": {
+        "catalog": {
+          "title": "従者一覧",
+          "copy": "名簿のみ：従者は先頭と共に峠を歩みますが、決闘用の個別体力は持ちません。",
+          "rows": [
+            "先頭の英雄",
+            "趙雲 — 白龍 · 青釭剣 · 精密 · 守護 · 一騎打ちで戦う先頭。",
+            "従者（名簿のみ） · 2",
+            "扈三娘 — 紅月 · 双刀 · 技巧 · 回復 · 名簿のみ · 決闘用の個別体力なし",
+            "魯智深 — 花和尚 · 鉄の禅杖 · 耐久 · 気絶 · 名簿のみ · 決闘用の個別体力なし"
+          ],
+          "actions": [
+            "閉じる"
+          ],
+          "inventedHp": false,
+          "hasAssist": false,
+          "overflowX": false,
+          "closeVisible": true
+        },
+        "returnMenu": {
+          "btnText": "従者一覧 2",
+          "title": "従者一覧",
+          "copy": "名簿のみ：記憶されているクイックプレイの同行者です。決闘用の個別体力は持ちません。",
+          "rows": [
+            "先頭の英雄",
+            "趙雲 — 白龍 · 青釭剣 · 精密 · 守護 · 一騎打ちで戦う先頭。",
+            "従者（名簿のみ） · 2",
+            "扈三娘 — 紅月 · 双刀 · 技巧 · 回復 · 名簿のみ · 決闘用の個別体力なし",
+            "魯智深 — 花和尚 · 鉄の禅杖 · 耐久 · 気絶 · 名簿のみ · 決闘用の個別体力なし"
+          ],
+          "actions": [
+            "閉じる"
+          ],
+          "inventedHp": false,
+          "hasAssist": false
+        }
+      }
+    },
+    "171-phone": {
+      "ok": true,
+      "detail": {
+        "catalog": {
+          "title": "従者一覧",
+          "copy": "名簿のみ：従者は先頭と共に峠を歩みますが、決闘用の個別体力は持ちません。",
+          "rows": [
+            "先頭の英雄",
+            "趙雲 — 白龍 · 青釭剣 · 精密 · 守護 · 一騎打ちで戦う先頭。",
+            "従者（名簿のみ） · 2",
+            "扈三娘 — 紅月 · 双刀 · 技巧 · 回復 · 名簿のみ · 決闘用の個別体力なし",
+            "魯智深 — 花和尚 · 鉄の禅杖 · 耐久 · 気絶 · 名簿のみ · 決闘用の個別体力なし"
+          ],
+          "actions": [
+            "閉じる"
+          ],
+          "inventedHp": false,
+          "hasAssist": false,
+          "overflowX": false,
+          "closeVisible": true
+        },
+        "returnMenu": {
+          "btnText": "従者一覧 2",
+          "title": "従者一覧",
+          "copy": "名簿のみ：記憶されているクイックプレイの同行者です。決闘用の個別体力は持ちません。",
+          "rows": [
+            "先頭の英雄",
+            "趙雲 — 白龍 · 青釭剣 · 精密 · 守護 · 一騎打ちで戦う先頭。",
+            "従者（名簿のみ） · 2",
+            "扈三娘 — 紅月 · 双刀 · 技巧 · 回復 · 名簿のみ · 決闘用の個別体力なし",
+            "魯智深 — 花和尚 · 鉄の禅杖 · 耐久 · 気絶 · 名簿のみ · 決闘用の個別体力なし"
+          ],
+          "actions": [
+            "閉じる"
+          ],
+          "inventedHp": false,
+          "hasAssist": false
+        }
+      }
+    },
+    "173-desktop-loss": {
+      "ok": true,
+      "detail": {
+        "mode": "defeat",
+        "encounter": "Run the archers' gauntlet",
+        "encounterIndex": 1,
+        "kicker": "伝説は何度でも始まる",
+        "title": "立ち上がり、再び挑め。",
+        "copy": "毒使いの毒針を受け、あなたは敗れた。 再挑戦はこの戦場の最初からやり直します。新しい章は解放されません。",
+        "rows": [
+          "場所：翠門関 · 弓兵の待ち伏せを突破せよ",
+          "趙雲 · 名声340 · 撃破2人 · 3ターン。"
+        ],
+        "actions": [
+          "この戦場から再挑戦",
+          "もう一度挑む",
+          "別の英雄を選ぶ"
+        ],
+        "completedActs": [],
+        "overflowX": false,
+        "actionsVisible": true
+      }
+    },
+    "173-desktop-retry-hud": {
+      "ok": true,
+      "detail": {
+        "mode": "exploring",
+        "continueLanding": false,
+        "encounterIndex": 1,
+        "encounter": "Run the archers' gauntlet",
+        "vanguardCleared": true,
+        "remainingAreas": [
+          "archer-run",
+          "gate-vanguard#0",
+          "gate-vanguard",
+          "crossfire#0",
+          "crossfire",
+          "warden"
+        ],
+        "duel": false,
+        "kicker": "伝説は何度でも始まる",
+        "title": "立ち上がり、再び挑め。",
+        "copy": "毒使いの毒針を受け、あなたは敗れた。 再挑戦はこの戦場の最初からやり直します。新しい章は解放されません。",
+        "rows": [
+          "場所：翠門関 · 弓兵の待ち伏せを突破せよ",
+          "趙雲 · 名声340 · 撃破2人 · 3ターン。"
+        ],
+        "actions": [
+          "この戦場から再挑戦",
+          "もう一度挑む",
+          "別の英雄を選ぶ"
+        ],
+        "hud": "弓兵の待ち伏せを突破せよ",
+        "overlayHidden": true,
+        "overflowX": false,
+        "completedActs": [],
+        "checkpoint": {
+          "encounterIndex": 1,
+          "openField": [
+            "vanguard#0"
+          ],
+          "stage": "combat"
+        }
+      }
+    },
+    "173-phone-loss": {
+      "ok": true,
+      "detail": {
+        "mode": "defeat",
+        "encounter": "Run the archers' gauntlet",
+        "encounterIndex": 1,
+        "kicker": "伝説は何度でも始まる",
+        "title": "立ち上がり、再び挑め。",
+        "copy": "毒使いの毒針を受け、あなたは敗れた。 再挑戦はこの戦場の最初からやり直します。新しい章は解放されません。",
+        "rows": [
+          "場所：翠門関 · 弓兵の待ち伏せを突破せよ",
+          "趙雲 · 名声340 · 撃破2人 · 3ターン。"
+        ],
+        "actions": [
+          "この戦場から再挑戦",
+          "もう一度挑む",
+          "別の英雄を選ぶ"
+        ],
+        "completedActs": [],
+        "overflowX": false,
+        "actionsVisible": true
+      }
+    },
+    "173-phone-retry-hud": {
+      "ok": true,
+      "detail": {
+        "mode": "exploring",
+        "continueLanding": false,
+        "encounterIndex": 1,
+        "encounter": "Run the archers' gauntlet",
+        "vanguardCleared": true,
+        "remainingAreas": [
+          "archer-run",
+          "gate-vanguard#0",
+          "gate-vanguard",
+          "crossfire#0",
+          "crossfire",
+          "warden"
+        ],
+        "duel": false,
+        "kicker": "伝説は何度でも始まる",
+        "title": "立ち上がり、再び挑め。",
+        "copy": "毒使いの毒針を受け、あなたは敗れた。 再挑戦はこの戦場の最初からやり直します。新しい章は解放されません。",
+        "rows": [
+          "場所：翠門関 · 弓兵の待ち伏せを突破せよ",
+          "趙雲 · 名声340 · 撃破2人 · 3ターン。"
+        ],
+        "actions": [
+          "この戦場から再挑戦",
+          "もう一度挑む",
+          "別の英雄を選ぶ"
+        ],
+        "hud": "弓兵の待ち伏せを突破せよ",
+        "overlayHidden": true,
+        "overflowX": true,
+        "completedActs": [],
+        "checkpoint": {
+          "encounterIndex": 1,
+          "openField": [
+            "vanguard#0"
+          ],
+          "stage": "combat"
+        }
+      }
+    }
+  },
+  "notes": [],
+  "devtools": {
+    "pageErrors": [],
+    "consoleErrors": [],
+    "httpErrors": [],
+    "rawConsole": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:40183/favicon.ico",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:40183/favicon.ico",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:40183/favicon.ico",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:40183/favicon.ico",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:40183/favicon.ico",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:40183/favicon.ico",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:40183/favicon.ico",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:40183/favicon.ico",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:40183/favicon.ico",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:40183/favicon.ico",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:40183/favicon.ico",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:40183/favicon.ico",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:40183/favicon.ico",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:40183/favicon.ico",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:40183/favicon.ico",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:40183/favicon.ico",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:40183/favicon.ico"
+    ],
+    "rawHttp": []
+  }
+}
