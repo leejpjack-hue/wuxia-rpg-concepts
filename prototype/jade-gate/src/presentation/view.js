@@ -913,8 +913,9 @@ export class GameView {
     }
     this.$("choices").appendChild(picker);
     const table = this.el("table", "loadout-compare");
+    table.setAttribute?.("aria-label", this.t("Compare combat stances"));
     const thead = this.el("thead"), hrow = this.el("tr", "loadout-head-row");
-    const corner = this.el("th", "loadout-corner"); corner.setAttribute?.("scope", "col");
+    const corner = this.el("td", "loadout-corner"); corner.setAttribute?.("aria-hidden", "true");
     hrow.appendChild?.(corner);
     for (const [key, badge, p] of [["current", "Active", cmp.current], ["candidate", "Candidate", cmp.candidate]]) {
       const th = this.el("th", "loadout-col-head");
@@ -959,7 +960,7 @@ export class GameView {
         if (curTd.dataset) Object.assign(curTd.dataset, { metricKey: row.key, diff: "same" });
         curTd.appendChild?.(this.el("span", "loadout-val", this.t(row.currentValue)));
         const candTd = this.el("td", "loadout-cell loadout-cell-candidate");
-        if (candTd.dataset) Object.assign(candTd.dataset, { metricKey: row.key, diff: row.direction });
+        if (candTd.dataset) Object.assign(candTd.dataset, { metricKey: row.key, diff: row.iconKey });
         const icon = this.el("span", "loadout-diff-icon");
         if (icon.dataset) icon.dataset.diffIcon = row.iconKey;
         icon.setAttribute?.("role", "img"); icon.setAttribute?.("aria-label", this.t(diffWord[row.iconKey] || "Changed"));

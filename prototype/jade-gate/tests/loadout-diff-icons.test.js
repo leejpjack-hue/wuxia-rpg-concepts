@@ -73,6 +73,26 @@ test("issue #236: GameView marks differing values with SVG icons, renders shared
   const sameCell = allNodes.find((n) => n.className.includes("loadout-cell-same"));
   assert.equal(sameCell.getAttribute("colspan"), "2");
 
+  // Accessibility & underlying card-data match: corner cell is hidden <td> (no empty <th>), rendered DOM values match COMBAT_STANCES.
+  const cornerCell = allNodes.find((n) => n.className === "loadout-corner");
+  assert.equal(cornerCell.tagName, "TD");
+  assert.equal(cornerCell.getAttribute("aria-hidden"), "true");
+  assert.ok(texts.includes(`Steady · ${Math.round((0.8 + COMBAT_STANCES.jade.guardBonus) * 100)}% block`));
+  assert.ok(texts.includes(`Lighter · ${Math.round((0.8 + COMBAT_STANCES.gale.guardBonus) * 100)}% block`));
+  assert.ok(texts.includes(`Fast burst · +${COMBAT_STANCES.gale.flowBonus} Flow, +${Math.round(COMBAT_STANCES.gale.damageMult * 100) - 100}% hit`));
+
+  // Switching candidate to Mirror Ward: all 3 rows differ and display SVG icons + exact COMBAT_STANCES values, with zero repeated labels.
+  en.nodes.choices.children[0].children.find((b) => b.dataset.loadoutCandidate === "mirror").onclick();
+  const mirrorNodes = walk(en.nodes.choices);
+  const mirrorTexts = mirrorNodes.map((n) => n.textContent).filter(Boolean);
+  assert.deepEqual(mirrorNodes.filter((n) => n.className === "loadout-diff-icon").map((n) => n.dataset.diffIcon), ["higher", "higher", "higher"]);
+  assert.equal(mirrorNodes.filter((n) => n.className.includes("loadout-cell-same")).length, 0);
+  assert.ok(mirrorTexts.includes(`Ironclad · ${Math.round((0.8 + COMBAT_STANCES.mirror.guardBonus) * 100)}% block`));
+  assert.ok(mirrorTexts.includes(`Sharp riposte · +${Math.round(COMBAT_STANCES.mirror.counterMult * 100) - 100}% counter`));
+  for (const label of ["Guard strength", "Burst window", "Counter focus"]) {
+    assert.equal(mirrorTexts.filter((t) => t === label).length, 1);
+  }
+
   // Selecting the same stance collapses ALL 3 rows to single shared values (no repeated values).
   en.nodes.choices.children[0].children.find((b) => b.dataset.loadoutCandidate === "jade").onclick();
   const sameNodes = walk(en.nodes.choices);
