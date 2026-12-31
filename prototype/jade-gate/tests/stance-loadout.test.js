@@ -95,16 +95,20 @@ test("issue #219: GameView pre-duel comparison works on Menu, Pass, and Pause, c
   const storage = memoryStorage(), en = mountDom(storage, "en");
   assert.equal(en.nodes["open-loadout"].textContent, "Stance loadout · Jade Balance");
   en.nodes["open-loadout"].onclick();
-  const [picker, grid, tradeoffs] = en.nodes.choices.children;
-  assert.equal(grid.children.length, 2);
-  assert.equal(grid.children[0].dataset.stanceId, "jade");
-  assert.equal(grid.children[1].dataset.stanceId, "gale");
+  const [picker, table, , tradeoffs] = en.nodes.choices.children;
+  const cols = table.children[0].children[0].children.slice(1);
+  assert.equal(cols.length, 2);
+  assert.equal(cols[0].dataset.stanceId, "jade");
+  assert.equal(cols[1].dataset.stanceId, "gale");
   assert.ok(textOf(tradeoffs).some((t) => /Gain:/.test(t) && /burst|Flow/i.test(t)));
 
   picker.children.find((b) => b.dataset.loadoutCandidate === "mirror").onclick();
-  assert.equal(en.nodes.choices.children[1].children[1].dataset.stanceId, "mirror");
-  assert.equal(en.nodes.choices.children[1].children[1].children[1].children[1].dataset.diff, "higher");
-  assert.ok(textOf(en.nodes.choices.children[2]).some((t) => /Gain:/.test(t) && /Faster Flow/.test(t)));
+  const updatedTable = en.nodes.choices.children[1];
+  const updatedCols = updatedTable.children[0].children[0].children.slice(1);
+  const burstRow = updatedTable.children[1].children.find((r) => r.dataset.metricKey === "burst");
+  assert.equal(updatedCols[1].dataset.stanceId, "mirror");
+  assert.equal(burstRow.children[2].dataset.diff, "higher");
+  assert.ok(textOf(en.nodes.choices.children[3]).some((t) => /Gain:/.test(t) && /Faster Flow/.test(t)));
   assert.equal(en.nodes["modal-actions"].children[0].textContent, "Use Mirror Ward");
   en.nodes["modal-actions"].children[0].onclick();
   assert.equal(en.game.profile.preferredStance, "mirror");
