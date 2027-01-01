@@ -89,6 +89,7 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
       log: [],
       lastAction: null,
       lastExchange: null,
+      exchangeHistory: [],
       lastDamage: 0,
       lastIncoming: 0,
       strikes: 0,
@@ -493,6 +494,8 @@ export function createCardCombat(g, bus, { encounter, roster: explicitRoster } =
         cardDeltas,
         replyDeltas,
       });
+      const prior = Array.isArray(d.exchangeHistory) ? d.exchangeHistory : [];
+      d.exchangeHistory = Object.freeze([...prior, d.lastExchange]);
     };
     const resolveRivalOutcome = (wasStunned, wasOpeningStun) => {
       if (wasStunned) return "stunned";
