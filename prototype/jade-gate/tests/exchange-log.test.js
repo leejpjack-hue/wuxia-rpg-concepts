@@ -32,6 +32,7 @@ function makeNode(id = "", tagName = "DIV") {
     },
     setAttribute(k, v) { attrs.set(k, String(v)); },
     getAttribute(k) { return attrs.get(k) ?? null; },
+    removeAttribute(k) { attrs.delete(k); },
     addEventListener() {},
     removeEventListener() {},
     replaceChildren(...items) { this.children = items; },
@@ -41,7 +42,8 @@ function makeNode(id = "", tagName = "DIV") {
     querySelectorAll() { return []; },
     focus() {},
     scrollIntoView() {},
-    set innerHTML(v) { this.children = []; },
+    set innerHTML(v) { this._html = v; if (v === "") this.children = []; },
+    get innerHTML() { return this._html || ""; },
   };
 }
 
@@ -201,6 +203,11 @@ test("issue #217: last-exchange line updates every card resolution, expands to t
   assert.equal(game.g.duel.lastExchange, null);
   assert.deepEqual(game.g.duel.exchangeHistory, []);
   assert.equal(nodes["duel-exchange-log"].hidden, true);
+  assert.equal(nodes["duel-exchange-icon"].hidden, true);
+  assert.equal(nodes["duel-exchange-icon"].dataset.actionIcon, undefined);
+  assert.equal(nodes["duel-exchange-icon"].getAttribute("role"), null);
+  assert.equal(nodes["duel-exchange-icon"].getAttribute("aria-label"), null);
+  assert.equal(nodes["duel-exchange-icon"].innerHTML, "");
   assert.equal(nodes["duel-exchange-history"].hidden, true);
   assert.equal(duel._exchangeLogOpen, false);
 

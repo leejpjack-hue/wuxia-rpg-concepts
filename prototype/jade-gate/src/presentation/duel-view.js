@@ -1099,6 +1099,29 @@ export class DuelView {
     const history = this.$("duel-exchange-history");
     const model = this.session.mode === "playing" ? buildExchangeLog(this.session.g?.duel) : null;
     if (!root) return;
+    const clearIcon = (el) => {
+      if (!el) return;
+      el.hidden = true;
+      el.innerHTML = "";
+      if (el.dataset) delete el.dataset.actionIcon;
+      el.removeAttribute?.("role");
+      el.removeAttribute?.("aria-label");
+      el.removeAttribute?.("title");
+    };
+    const applyIcon = (el, iconKey, labelKey, svg) => {
+      if (!el) return;
+      if (!iconKey || !svg) {
+        clearIcon(el);
+        return;
+      }
+      const label = this.t(labelKey || "");
+      el.hidden = false;
+      if (el.dataset) el.dataset.actionIcon = iconKey;
+      el.setAttribute?.("role", "img");
+      el.setAttribute?.("aria-label", label);
+      el.setAttribute?.("title", label);
+      el.innerHTML = svg;
+    };
     if (!model) {
       this._exchangeLogOpen = false;
       root.hidden = true;
@@ -1107,22 +1130,12 @@ export class DuelView {
         history.hidden = true;
         history.replaceChildren?.();
       }
-      if (iconEl) {
-        iconEl.hidden = true;
-        iconEl.innerHTML = "";
-        iconEl.removeAttribute?.("aria-label");
-      }
+      clearIcon(iconEl);
       if (line) line.textContent = "";
       return;
     }
     root.hidden = false;
-    if (iconEl) {
-      iconEl.hidden = false;
-      if (iconEl.dataset) iconEl.dataset.actionIcon = model.lastActionIcon;
-      iconEl.setAttribute?.("role", "img");
-      iconEl.setAttribute?.("aria-label", this.t(model.lastActionLabel));
-      iconEl.innerHTML = model.lastIconSvg;
-    }
+    applyIcon(iconEl, model.lastActionIcon, model.lastActionLabel, model.lastIconSvg);
     if (line) line.textContent = this.t(model.lastShortLine);
     const open = !!this._exchangeLogOpen;
     if (toggle) {
@@ -1138,16 +1151,13 @@ export class DuelView {
     }
     const items = model.history.map((entry) => {
       const li = this.document.createElement("li");
-      if (li.dataset) li.dataset.actionIcon = entry.actionIcon;
+      if (li.dataset && entry.actionIcon) li.dataset.actionIcon = entry.actionIcon;
       const num = this.document.createElement("em");
       num.className = "duel-exchange-turn";
       num.textContent = String(entry.turn);
       const badge = this.document.createElement("span");
       badge.className = "duel-exchange-icon";
-      if (badge.dataset) badge.dataset.actionIcon = entry.actionIcon;
-      badge.setAttribute?.("role", "img");
-      badge.setAttribute?.("aria-label", this.t(entry.actionLabel));
-      badge.innerHTML = entry.iconSvg;
+      applyIcon(badge, entry.actionIcon, entry.actionLabel, entry.iconSvg);
       const text = this.document.createElement("span");
       text.className = "duel-exchange-text";
       text.textContent = this.t(entry.shortLine);

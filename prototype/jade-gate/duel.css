@@ -910,7 +910,7 @@ html[lang="ja"] .duel-actions button[data-tier="tactical"]::after { content: "æˆ
 }
 .duel-exchange-history li {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 7px;
   padding: 4px 0;
   border-bottom: 1px solid #34413a70;
@@ -919,9 +919,15 @@ html[lang="ja"] .duel-actions button[data-tier="tactical"]::after { content: "æˆ
 .duel-exchange-turn {
   flex: 0 0 auto;
   min-width: 1.2em;
+  line-height: 20px;
   font-style: normal;
   font-weight: 700;
   color: #9ec8c0;
+}
+.duel-exchange-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  line-height: 1.45;
 }
 @media (max-width: 700px) {
   .duel-exchange-toggle { flex-wrap: wrap; }

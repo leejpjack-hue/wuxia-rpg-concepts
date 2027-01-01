@@ -28,10 +28,11 @@ export const EXCHANGE_ACTION_LABELS = Object.freeze({
 
 /** Classify a resolved exchange into its turn-log action icon key (#230). */
 export function exchangeActionIconKey(exchange) {
-  if (!exchange || typeof exchange !== "object") return "strike";
+  if (!exchange || typeof exchange !== "object") return null;
   const card = exchange.heroCard || "";
   const action = exchange.heroAction || "";
-  if (card === "Stunned") return "stunned";
+  if (!card && !action) return null;
+  if (card === "Stunned" || action === "stunned") return "stunned";
   if (action === "tea" || card === "Healing tea") return "tea";
   if (action === "guard" || card === "Guard") return "guard";
   if (action === "attack" || card === "Strike") return "strike";
@@ -137,15 +138,23 @@ export function formatExchangeLine(exchange, outcome = null) {
 
 /**
  * Shorten an existing exchange line ONLY by removing the repeated leading action
- * name already shown by the row's action icon (#230). Preserves #173 why wording.
+ * name already shown by the row's action icon (#230). Preserves #173 why wording
+ * and never strips words from named hero techniques or special arts.
  */
 export function formatShortExchangeLine(exchange, outcome = null) {
   const full = formatExchangeLine(exchange, outcome);
   if (!full) return "";
   if (/^(You win:|You lose:|You were stunned\b)/.test(full)) return full;
-  const trimmed = full
-    .replace(/^(Your Strike|Your Guard|Your Technique|Healing tea)\s+/, "")
-    .replace(/^Your\s+/, "");
+  const icon = exchangeActionIconKey(exchange);
+  const card = exchange?.heroCard || "";
+  let prefix = "";
+  if (icon === "strike" && full.startsWith("Your Strike ")) prefix = "Your Strike ";
+  else if (icon === "guard" && full.startsWith("Your Guard ")) prefix = "Your Guard ";
+  else if (icon === "tea" && full.startsWith("Healing tea ")) prefix = "Healing tea ";
+  else if (icon === "technique" && card === "Technique" && full.startsWith("Your Technique ")) prefix = "Your Technique ";
+  else if (full.startsWith("Your ")) prefix = "Your ";
+  if (!prefix) return full;
+  const trimmed = full.slice(prefix.length);
   return trimmed ? trimmed[0].toUpperCase() + trimmed.slice(1) : full;
 }
 
