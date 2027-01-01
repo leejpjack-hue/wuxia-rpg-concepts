@@ -645,6 +645,11 @@ html[lang="ja"] .duel-actions button[data-tier="tactical"]::after { content: "æˆ
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  .duel-exchange-log { margin: 4px 0 6px; }
+  .duel-exchange-toggle { padding: 5px 8px; gap: 6px; flex-wrap: wrap; }
+  .duel-exchange-kicker { font-size: 9px; }
+  .duel-exchange-line { font-size: 11px; white-space: normal; }
+  .duel-exchange-history { max-height: 88px; font-size: 11px; }
 
   /* Compact 1-line intent alert pill (tap to expand full detail & next move) */
   .intent-badge,
@@ -830,6 +835,83 @@ html[lang="ja"] .duel-actions button[data-tier="tactical"]::after { content: "æˆ
   .duel-table.duel-live-stage .duel-stage-canvas { height: 138px; }
   .duel-actions button { min-height: 54px; padding: 6px 8px; }
   .duel-actions button span { font-size: 13px; }
+}
+
+/* WU-CARD-176 (#217): compact expandable last-exchange line in the turn panel */
+.duel-exchange-log {
+  margin: 8px 0 10px;
+  padding: 0;
+  position: static;
+  z-index: auto;
+}
+.duel-exchange-toggle {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 6px 10px;
+  text-align: left;
+  border-radius: 5px;
+  border: 1px solid #d7b26966;
+  background: #132124;
+  color: #f3d997;
+  cursor: pointer;
+}
+.duel-exchange-kicker {
+  flex: 0 0 auto;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #e7c27a;
+}
+.duel-exchange-line {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #f5ebd6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.duel-exchange-log[data-expanded="true"] .duel-exchange-line {
+  white-space: normal;
+}
+.duel-exchange-history {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 6px 10px;
+  max-height: 132px;
+  overflow: auto;
+  border-radius: 5px;
+  border: 1px solid #3c5350;
+  background: #0f1b1d;
+  font-size: 12px;
+  color: #d5e0d8;
+}
+.duel-exchange-history li {
+  display: flex;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid #34413a70;
+}
+.duel-exchange-history li:last-child { border-bottom: 0; color: var(--gold); }
+.duel-exchange-turn {
+  flex: 0 0 auto;
+  min-width: 1.2em;
+  font-style: normal;
+  font-weight: 700;
+  color: #9ec8c0;
+}
+@media (max-width: 700px) {
+  .duel-exchange-toggle { flex-wrap: wrap; }
+  .duel-exchange-line {
+    flex: 1 1 100%;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+  }
 }
 
 /* WU-REPLAY-01 (#222): compact <3s last-exchange motion strip */

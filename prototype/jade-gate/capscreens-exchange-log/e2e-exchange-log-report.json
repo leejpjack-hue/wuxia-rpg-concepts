@@ -1,0 +1,95 @@
+{
+  "ok": true,
+  "dStart": {
+    "hiddenBefore": true,
+    "lastExchange": null
+  },
+  "dTurn1": {
+    "line": "Your Guard blocked Guan Yu's Heavy strike — took 6 HP, +20 Flow.",
+    "hidden": false,
+    "historyLen": 1,
+    "lastCard": "Guard",
+    "rival": "Guan Yu"
+  },
+  "dTurn2": {
+    "line": "Your Strike hit Guan Yu's Iron guard — they took 14 HP, +12 Flow.",
+    "hidden": false,
+    "historyLen": 2,
+    "lastCard": "Strike",
+    "rival": "Guan Yu"
+  },
+  "desktop": {
+    "logVisible": true,
+    "line": "Your Strike hit Guan Yu's Iron guard — they took 14 HP, +12 Flow.",
+    "belowPortraits": true,
+    "aboveActions": true,
+    "overlapsHero": false,
+    "overlapsEnemy": false,
+    "overlapsFilm": false,
+    "coveredButtons": [],
+    "overflowX": false,
+    "historyHidden": false,
+    "historyCount": 2
+  },
+  "desktopExpanded": {
+    "expanded": "true",
+    "historyCount": 2,
+    "lines": [
+      "Your Guard blocked Guan Yu's Heavy strike — took 6 HP, +20 Flow.",
+      "Your Strike hit Guan Yu's Iron guard — they took 14 HP, +12 Flow."
+    ]
+  },
+  "desktopCutin": {
+    "filmVisible": true,
+    "logVisible": true,
+    "belowPortraits": true,
+    "overlapsFilm": false
+  },
+  "desktopReset": {
+    "hidden": true,
+    "historyLen": 0,
+    "lastExchange": null
+  },
+  "mStart": {
+    "hiddenBefore": true,
+    "lastExchange": null
+  },
+  "mTurn1": {
+    "line": "Your Guard blocked Guan Yu's Heavy strike — took 6 HP, +20 Flow.",
+    "hidden": false,
+    "historyLen": 1,
+    "lastCard": "Guard",
+    "rival": "Guan Yu"
+  },
+  "phone": {
+    "logVisible": true,
+    "line": "Your Guard blocked Guan Yu's Heavy strike — took 6 HP, +20 Flow.",
+    "belowPortraits": true,
+    "aboveActions": true,
+    "overlapsHero": false,
+    "overlapsEnemy": false,
+    "overlapsFilm": false,
+    "coveredButtons": [],
+    "overflowX": false,
+    "historyHidden": true,
+    "historyCount": 0
+  },
+  "phoneExpanded": {
+    "logVisible": true,
+    "line": "Your Strike hit Guan Yu's Iron guard — they took 14 HP, +12 Flow.",
+    "belowPortraits": true,
+    "aboveActions": true,
+    "overlapsHero": false,
+    "overlapsEnemy": false,
+    "overlapsFilm": false,
+    "coveredButtons": [],
+    "overflowX": false,
+    "historyHidden": false,
+    "historyCount": 2
+  },
+  "devtools": {
+    "pageErrors": [],
+    "consoleErrors": [],
+    "httpErrors": []
+  }
+}

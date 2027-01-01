@@ -10,6 +10,7 @@ import {
   replayStepState,
   stepNumericBadges,
 } from "../domain/exchange-replay.js";
+import { buildExchangeLog } from "../domain/exchange-log.js";
 import { previewEndMark, simulateCardOutcome } from "../domain/action-preview.js";
 import {
   STATUS_ICON_SVG,
@@ -101,6 +102,7 @@ export class DuelView {
     this._swipeOrigin = null;
     this._replayTimer = 0;
     this._replayState = null;
+    this._exchangeLogOpen = false;
     this._selectedAction = null;
     this._statusGlyphs = { hero: [], enemy: [] };
     this._statusKey = { hero: "", enemy: "" };
@@ -140,6 +142,8 @@ export class DuelView {
     };
     const replayStrip = this.$("duel-replay-strip");
     if (replayStrip) replayStrip.onclick = () => this.skipReplay();
+    const exchangeToggle = this.$("duel-exchange-toggle");
+    if (exchangeToggle) exchangeToggle.onclick = () => this.toggleExchangeLog();
     const intentBadge = this.$("intent-badge");
     if (intentBadge) {
       intentBadge.onclick = () => {
@@ -845,6 +849,7 @@ export class DuelView {
       this.clearStatusDetails();
       this.resetStatusMotion();
       this.renderReplay();
+      this.renderExchangeLog();
       return;
     }
     const p = g.p, d = g.duel, enemy = g.enemies[0];
@@ -1073,6 +1078,63 @@ export class DuelView {
     this.renderFirstDuelResult(d);
     this.renderActionPreview();
     this.renderReplay();
+    this.renderExchangeLog();
+  }
+
+  /** Expand or collapse the current duel's turn history without spending a turn (#217). */
+  toggleExchangeLog() {
+    const model = buildExchangeLog(this.session.g?.duel);
+    if (!model) return false;
+    this._exchangeLogOpen = !this._exchangeLogOpen;
+    this.renderExchangeLog();
+    return true;
+  }
+
+  /** Compact last-exchange line plus expandable current-duel history (#217). */
+  renderExchangeLog() {
+    const root = this.$("duel-exchange-log");
+    const toggle = this.$("duel-exchange-toggle");
+    const line = this.$("duel-exchange-line");
+    const history = this.$("duel-exchange-history");
+    const model = this.session.mode === "playing" ? buildExchangeLog(this.session.g?.duel) : null;
+    if (!root) return;
+    if (!model) {
+      this._exchangeLogOpen = false;
+      root.hidden = true;
+      if (toggle) toggle.setAttribute?.("aria-expanded", "false");
+      if (history) {
+        history.hidden = true;
+        history.replaceChildren?.();
+      }
+      if (line) line.textContent = "";
+      return;
+    }
+    root.hidden = false;
+    if (line) line.textContent = this.t(model.lastLine);
+    const open = !!this._exchangeLogOpen;
+    if (toggle) {
+      toggle.setAttribute?.("aria-expanded", String(open));
+      toggle.setAttribute?.("aria-controls", "duel-exchange-history");
+    }
+    if (root.dataset) root.dataset.expanded = open ? "true" : "false";
+    if (!history) return;
+    history.hidden = !open;
+    if (!open) {
+      history.replaceChildren?.();
+      return;
+    }
+    const items = model.history.map((entry) => {
+      const li = this.document.createElement("li");
+      const num = this.document.createElement("em");
+      num.className = "duel-exchange-turn";
+      num.textContent = String(entry.turn);
+      const text = this.document.createElement("span");
+      text.textContent = this.t(entry.line);
+      li.appendChild(num);
+      li.appendChild(text);
+      return li;
+    });
+    history.replaceChildren(...items);
   }
 
   /** Play the last resolved exchange as a <3s motion strip without mutating game state (#222). */
