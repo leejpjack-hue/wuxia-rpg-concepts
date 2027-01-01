@@ -9,6 +9,35 @@
  */
 import { formatSignedDelta } from "./exchange-replay.js";
 
+/** Inline SVG action icons for the turn log (#230 / WU-LOG-02). */
+export const EXCHANGE_ACTION_ICONS = Object.freeze({
+  strike: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M13 2.5 L6.2 9.3 M4.2 7.8 L8.2 11.8 M5.5 10.5 L3 13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  guard: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 2 L13 4.2 V8.1 C13 11.1 10.8 13.2 8 14.2 C5.2 13.2 3 11.1 3 8.1 V4.2 Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+  technique: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M9.4 1.8 L3.6 9 H7.8 L6.6 14.2 L12.4 7 H8.2 Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+  tea: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3 7 H11 V10.2 C11 12.1 9.5 13.4 7 13.4 C4.5 13.4 3 12.1 3 10.2 Z M11 7.8 H12.4 C13.2 7.8 13.7 8.4 13.7 9.1 C13.7 9.8 13.2 10.4 12.4 10.4 H11 M5.6 4.8 C5.6 3.7 6.5 3.6 6.5 2.5 M8.4 4.8 C8.4 3.7 9.3 3.6 9.3 2.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  stunned: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 2.2 L9.5 6 L13.5 6.4 L10.4 9 L11.3 13 L8 10.9 L4.7 13 L5.6 9 L2.5 6.4 L6.5 6 Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+});
+
+export const EXCHANGE_ACTION_LABELS = Object.freeze({
+  strike: "Strike",
+  guard: "Guard",
+  technique: "Technique",
+  tea: "Healing tea",
+  stunned: "Stunned",
+});
+
+/** Classify a resolved exchange into its turn-log action icon key (#230). */
+export function exchangeActionIconKey(exchange) {
+  if (!exchange || typeof exchange !== "object") return "strike";
+  const card = exchange.heroCard || "";
+  const action = exchange.heroAction || "";
+  if (card === "Stunned") return "stunned";
+  if (action === "tea" || card === "Healing tea") return "tea";
+  if (action === "guard" || card === "Guard") return "guard";
+  if (action === "attack" || card === "Strike") return "strike";
+  return "technique";
+}
+
 function trunc(value) {
   return Math.trunc(Number(value) || 0);
 }
@@ -107,6 +136,20 @@ export function formatExchangeLine(exchange, outcome = null) {
 }
 
 /**
+ * Shorten an existing exchange line ONLY by removing the repeated leading action
+ * name already shown by the row's action icon (#230). Preserves #173 why wording.
+ */
+export function formatShortExchangeLine(exchange, outcome = null) {
+  const full = formatExchangeLine(exchange, outcome);
+  if (!full) return "";
+  if (/^(You win:|You lose:|You were stunned\b)/.test(full)) return full;
+  const trimmed = full
+    .replace(/^(Your Strike|Your Guard|Your Technique|Healing tea)\s+/, "")
+    .replace(/^Your\s+/, "");
+  return trimmed ? trimmed[0].toUpperCase() + trimmed.slice(1) : full;
+}
+
+/**
  * Compact last-exchange model for the current duel.
  * Returns null before the first card resolution.
  */
@@ -117,12 +160,25 @@ export function buildExchangeLog(duel) {
   if (!last) return null;
   const historySource = recorded.length ? recorded : [last];
   const outcome = duel.outcome || null;
-  const history = historySource.map((exchange, index) => Object.freeze({
-    turn: exchange.turn || index + 1,
-    line: formatExchangeLine(exchange, index === historySource.length - 1 ? outcome : null),
-  }));
+  const history = historySource.map((exchange, index) => {
+    const isLast = index === historySource.length - 1;
+    const actionIcon = exchangeActionIconKey(exchange);
+    return Object.freeze({
+      turn: exchange.turn || index + 1,
+      actionIcon,
+      actionLabel: EXCHANGE_ACTION_LABELS[actionIcon],
+      iconSvg: EXCHANGE_ACTION_ICONS[actionIcon],
+      line: formatExchangeLine(exchange, isLast ? outcome : null),
+      shortLine: formatShortExchangeLine(exchange, isLast ? outcome : null),
+    });
+  });
+  const lastIcon = exchangeActionIconKey(last);
   return Object.freeze({
+    lastActionIcon: lastIcon,
+    lastActionLabel: EXCHANGE_ACTION_LABELS[lastIcon],
+    lastIconSvg: EXCHANGE_ACTION_ICONS[lastIcon],
     lastLine: formatExchangeLine(last, outcome),
+    lastShortLine: formatShortExchangeLine(last, outcome),
     history: Object.freeze(history),
   });
 }
