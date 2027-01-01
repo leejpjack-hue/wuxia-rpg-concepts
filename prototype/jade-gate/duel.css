@@ -846,7 +846,7 @@ html[lang="ja"] .duel-actions button[data-tier="tactical"]::after { content: "æˆ
 }
 .duel-exchange-toggle {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
   width: 100%;
   margin: 0;
@@ -858,6 +858,24 @@ html[lang="ja"] .duel-actions button[data-tier="tactical"]::after { content: "æˆ
   color: #f3d997;
   cursor: pointer;
 }
+.duel-exchange-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  border: 1px solid #3f5954;
+  background: #182a2e;
+  color: #f3d997;
+}
+.duel-exchange-icon[hidden] { display: none; }
+.duel-exchange-icon[data-action-icon="strike"] { color: #f7c27d; border-color: #f7c27d66; }
+.duel-exchange-icon[data-action-icon="guard"] { color: #8fd8f2; border-color: #8fd8f266; }
+.duel-exchange-icon[data-action-icon="technique"] { color: #c8a8ff; border-color: #c8a8ff66; }
+.duel-exchange-icon[data-action-icon="tea"] { color: #8ff5cb; border-color: #8ff5cb66; }
+.duel-exchange-icon[data-action-icon="stunned"] { color: #f5a673; border-color: #f5a67366; }
 .duel-exchange-kicker {
   flex: 0 0 auto;
   font-size: 10px;
@@ -892,7 +910,8 @@ html[lang="ja"] .duel-actions button[data-tier="tactical"]::after { content: "æˆ
 }
 .duel-exchange-history li {
   display: flex;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 7px;
   padding: 4px 0;
   border-bottom: 1px solid #34413a70;
 }
@@ -900,9 +919,15 @@ html[lang="ja"] .duel-actions button[data-tier="tactical"]::after { content: "æˆ
 .duel-exchange-turn {
   flex: 0 0 auto;
   min-width: 1.2em;
+  line-height: 20px;
   font-style: normal;
   font-weight: 700;
   color: #9ec8c0;
+}
+.duel-exchange-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  line-height: 1.45;
 }
 @media (max-width: 700px) {
   .duel-exchange-toggle { flex-wrap: wrap; }
