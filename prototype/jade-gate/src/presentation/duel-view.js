@@ -1104,54 +1104,49 @@ export class DuelView {
     const history = this.$("duel-exchange-history");
     const model = this.session.mode === "playing" ? buildExchangeLog(this.session.g?.duel) : null;
     if (!root) return;
-    const clearIcon = (el, dataKey = "actionIcon") => {
+    const clearIcon = (el, key = "actionIcon") => {
       if (!el) return;
       el.hidden = true;
       el.innerHTML = "";
-      if (el.dataset) delete el.dataset[dataKey];
+      if (el.dataset) delete el.dataset[key];
       el.removeAttribute?.("role");
       el.removeAttribute?.("aria-label");
       el.removeAttribute?.("title");
     };
-    const applyIcon = (el, iconKey, labelKey, svg, dataKey = "actionIcon") => {
+    const applyIcon = (el, iconKey, labelKey, svg, key = "actionIcon") => {
       if (!el) return;
-      if (!iconKey || !svg) {
-        clearIcon(el, dataKey);
-        return;
-      }
+      if (!iconKey || !svg) { clearIcon(el, key); return; }
       const label = this.t(labelKey || "");
       el.hidden = false;
-      if (el.dataset) el.dataset[dataKey] = iconKey;
+      if (el.dataset) el.dataset[key] = iconKey;
       el.setAttribute?.("role", "img");
       el.setAttribute?.("aria-label", label);
       el.setAttribute?.("title", label);
       el.innerHTML = svg;
     };
     const joinSideText = (side) => (side?.texts?.length ? side.texts : side?.text ? [side.text] : []).map((t) => this.t(t)).join(" / ");
+    const setHead = (el, show, text) => { if (el) { el.hidden = !show; if (text !== undefined) el.textContent = text; } };
     if (!model) {
       this._exchangeLogOpen = false;
       root.hidden = true;
-      if (toggle) toggle.setAttribute?.("aria-expanded", "false");
-      if (history) {
-        history.hidden = true;
-        history.replaceChildren?.();
-      }
-      if (roundEl) { roundEl.hidden = true; roundEl.textContent = ""; }
-      clearIcon(iconEl, "actionIcon");
+      toggle?.setAttribute?.("aria-expanded", "false");
+      if (history) { history.hidden = true; history.replaceChildren?.(); }
+      setHead(roundEl, false, "");
+      clearIcon(iconEl);
       if (line) line.textContent = "";
-      if (sepEl) sepEl.hidden = true;
-      if (rivalWrap) rivalWrap.hidden = true;
+      setHead(sepEl, false);
+      setHead(rivalWrap, false);
       clearIcon(rivalIconEl, "rivalIcon");
       if (rivalLine) rivalLine.textContent = "";
       return;
     }
     root.hidden = false;
     const latest = model.lastRound;
-    if (roundEl) { roundEl.hidden = false; roundEl.textContent = this.t(`Round ${latest.round}`); }
-    applyIcon(iconEl, latest.player.actionIcon, latest.player.actionLabel, latest.player.iconSvg, "actionIcon");
+    setHead(roundEl, true, this.t(`Round ${latest.round}`));
+    applyIcon(iconEl, latest.player.actionIcon, latest.player.actionLabel, latest.player.iconSvg);
     if (line) line.textContent = joinSideText(latest.player);
-    if (sepEl) sepEl.hidden = false;
-    if (rivalWrap) rivalWrap.hidden = false;
+    setHead(sepEl, true);
+    setHead(rivalWrap, true);
     applyIcon(rivalIconEl, latest.rival.actionIcon, latest.rival.actionLabel, latest.rival.iconSvg, "rivalIcon");
     if (rivalLine) rivalLine.textContent = joinSideText(latest.rival);
     const open = !!this._exchangeLogOpen;

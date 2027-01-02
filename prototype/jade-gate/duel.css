@@ -960,10 +960,10 @@ html[lang="ja"] .duel-actions button[data-tier="tactical"]::after { content: "æˆ
 @media (max-width: 700px) {
   .duel-exchange-toggle { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 5px 6px; }
   .duel-exchange-kicker { grid-column: 1 / 3; align-self: center; }
-  .duel-exchange-round { grid-column: 3 / 4; justify-self: end; align-self: center; }
-  .duel-exchange-toggle .duel-exchange-player { grid-column: 1 / 2; align-items: flex-start; }
-  .duel-exchange-toggle .duel-exchange-sep { grid-column: 2 / 3; line-height: 20px; }
-  .duel-exchange-toggle .duel-exchange-rival { grid-column: 3 / 4; align-items: flex-start; }
+  .duel-exchange-round { grid-column: 3; justify-self: end; align-self: center; }
+  .duel-exchange-toggle .duel-exchange-player { grid-column: 1; align-items: flex-start; }
+  .duel-exchange-toggle .duel-exchange-sep { grid-column: 2; line-height: 20px; }
+  .duel-exchange-toggle .duel-exchange-rival { grid-column: 3; align-items: flex-start; }
   .duel-exchange-line, .duel-exchange-rival-line { font-size: 11px; white-space: normal; overflow: visible; text-overflow: unset; }
   .duel-exchange-history { padding: 5px 8px; font-size: 11px; }
   .duel-exchange-history li { column-gap: 5px; }
