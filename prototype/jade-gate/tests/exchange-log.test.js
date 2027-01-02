@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { ACTS } from "../src/content/campaign.js";
-import { buildExchangeLog, formatExchangeLine, formatShortExchangeLine } from "../src/domain/exchange-log.js";
+import { buildExchangeLog, formatExchangeLine, formatPlayerSide, formatRivalSide } from "../src/domain/exchange-log.js";
 import { translate } from "../src/locales/i18n.js";
 import { DuelView } from "../src/presentation/duel-view.js";
 import { session } from "./helpers.js";
@@ -145,21 +145,21 @@ test("issue #217: last-exchange line updates every card resolution, expands to t
   assert.equal(nodes["duel-exchange-log"].hidden, true);
   assert.equal(duel.toggleExchangeLog(), false);
 
-  const rival = game.g.enemies[0].name;
   const firstMove = game.combat.intent().name;
   assert.equal(game.combat.act("guard"), true);
   const first = game.g.duel.lastExchange;
   assert.equal(game.g.duel.exchangeHistory.length, 1);
   assert.equal(nodes["duel-exchange-log"].hidden, false);
   const firstLine = nodes["duel-exchange-line"].textContent;
-  assert.equal(firstLine, formatShortExchangeLine(first));
+  const firstRival = nodes["duel-exchange-rival-line"].textContent;
+  assert.equal(firstLine, formatPlayerSide(first));
+  assert.equal(firstRival, formatRivalSide(first));
   assert.equal(nodes["duel-exchange-icon"].getAttribute("aria-label"), "Guard");
-  assert.match(firstLine, new RegExp(rival));
-  assert.match(firstLine, /HP/);
+  assert.match(`${firstLine} ${firstRival}`, /HP/);
   assert.match(firstLine, /Flow/);
   if (first.rivalOutcome === "replied") {
     assert.match(firstLine, /Blocked/i);
-    assert.match(firstLine, new RegExp(firstMove));
+    assert.match(firstRival, new RegExp(firstMove));
   }
   assert.equal(nodes["duel-exchange-toggle"].getAttribute("aria-expanded"), "false");
   assert.equal(nodes["duel-exchange-history"].hidden, true);
@@ -168,26 +168,32 @@ test("issue #217: last-exchange line updates every card resolution, expands to t
   const second = game.g.duel.lastExchange;
   assert.equal(game.g.duel.exchangeHistory.length, 2);
   const secondLine = nodes["duel-exchange-line"].textContent;
-  assert.equal(secondLine, formatShortExchangeLine(second, game.g.duel.outcome));
+  const secondRival = nodes["duel-exchange-rival-line"].textContent;
+  assert.equal(secondLine, formatPlayerSide(second, game.g.duel.outcome));
+  assert.equal(secondRival, formatRivalSide(second, game.g.duel.outcome));
   assert.notEqual(secondLine, firstLine);
   assert.equal(nodes["duel-exchange-icon"].getAttribute("aria-label"), "Strike");
-  assert.match(secondLine, /Hit|You win:/);
+  assert.match(secondLine, /Dealt|You win:/);
 
   nodes["duel-exchange-toggle"].onclick();
   assert.equal(nodes["duel-exchange-toggle"].getAttribute("aria-expanded"), "true");
   assert.equal(nodes["duel-exchange-history"].hidden, false);
   assert.equal(nodes["duel-exchange-history"].children.length, 2);
-  assert.equal(nodes["duel-exchange-history"].children[0].children[2].textContent, firstLine);
-  assert.equal(nodes["duel-exchange-history"].children[1].children[2].textContent, secondLine);
+  assert.equal(nodes["duel-exchange-history"].children[0].children[1].children[1].textContent, firstLine);
+  assert.equal(nodes["duel-exchange-history"].children[0].children[3].children[1].textContent, firstRival);
+  assert.equal(nodes["duel-exchange-history"].children[1].children[1].children[1].textContent, secondLine);
+  assert.equal(nodes["duel-exchange-history"].children[1].children[3].children[1].textContent, secondRival);
   assert.equal(game.g.p.hp !== undefined, true);
   assert.equal(game.mode, "playing");
 
   game.setSetting("language", "ja");
   const jaLine = nodes["duel-exchange-line"].textContent;
+  const jaRival = nodes["duel-exchange-rival-line"].textContent;
   assert.equal(jaLine, translate(secondLine, "ja"));
-  assert.doesNotMatch(jaLine, /[A-Za-z]{3,}/, `JA last-exchange leaked English: ${jaLine}`);
+  assert.equal(jaRival, translate(secondRival, "ja"));
+  assert.doesNotMatch(`${jaLine} ${jaRival}`, /[A-Za-z]{3,}/, `JA last-exchange leaked English: ${jaLine} | ${jaRival}`);
   for (const li of nodes["duel-exchange-history"].children) {
-    const text = li.children[2].textContent;
+    const text = `${li.children[1].children[1].textContent} ${li.children[3].children[1].textContent}`;
     assert.doesNotMatch(text, /[A-Za-z]{3,}/, `JA history leaked English: ${text}`);
   }
   game.setSetting("language", "en");
@@ -227,11 +233,12 @@ test("issue #217: tea, technique, stun, and lethal lines stay readable and histo
   assert.equal(game.combat.act("technique"), true);
   assert.equal(game.g.duel.exchangeHistory.length, 2);
   assert.equal(nodes["duel-exchange-icon"].getAttribute("aria-label"), "Technique");
-  assert.equal(nodes["duel-exchange-line"].textContent, formatShortExchangeLine(game.g.duel.lastExchange, game.g.duel.outcome));
+  assert.equal(nodes["duel-exchange-line"].textContent, formatPlayerSide(game.g.duel.lastExchange, game.g.duel.outcome));
 
   const model = buildExchangeLog(game.g.duel);
   assert.equal(model.history.length, 2);
-  assert.equal(model.lastShortLine, nodes["duel-exchange-line"].textContent);
+  assert.equal(model.lastRound.player.text, nodes["duel-exchange-line"].textContent);
+  assert.equal(model.lastRound.rival.text, nodes["duel-exchange-rival-line"].textContent);
 
   game.g.duel.status.hero.stunned = true;
   if (game.mode === "playing" && game.g.enemies[0]?.hp > 0 && game.g.p.hp > 0) {

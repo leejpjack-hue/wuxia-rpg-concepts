@@ -1,13 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { ACTS } from "../src/content/campaign.js";
 import {
   EXCHANGE_ACTION_ICONS,
   EXCHANGE_ACTION_LABELS,
+  EXCHANGE_RIVAL_ICONS,
   buildExchangeLog,
   exchangeActionIconKey,
   formatExchangeLine,
+  formatPlayerSide,
+  formatRivalSide,
   formatShortExchangeLine,
+  groupExchangeRounds,
+  rivalResponseIconKey,
 } from "../src/domain/exchange-log.js";
 import { translate } from "../src/locales/i18n.js";
 import { DuelView } from "../src/presentation/duel-view.js";
@@ -106,21 +112,22 @@ test("issue #230: DuelView renders one accessible SVG icon per log entry across 
   assert.equal(nodes["duel-exchange-icon"].getAttribute("title"), "Technique");
   assert.match(nodes["duel-exchange-icon"].innerHTML, /^<svg[\s\S]*<\/svg>$/);
 
-  // Expanded history shows exactly one accessible SVG icon per entry in order: guard, strike, tea, technique.
+  // Expanded history shows one accessible player SVG icon per round row in order: guard, strike, tea, technique.
   nodes["duel-exchange-toggle"].onclick();
   const rows = nodes["duel-exchange-history"].children;
+  const pIcon = (li) => li.children[1].children[0], pText = (li) => li.children[1].children[1].textContent;
   assert.equal(rows.length, 4);
-  assert.deepEqual(rows.map((li) => li.children[1].dataset.actionIcon), ["guard", "strike", "tea", "technique"]);
-  assert.deepEqual(rows.map((li) => li.children[1].getAttribute("aria-label")), ["Guard", "Strike", "Healing tea", "Technique"]);
-  assert.deepEqual(rows.map((li) => li.children[1].getAttribute("title")), ["Guard", "Strike", "Healing tea", "Technique"]);
+  assert.deepEqual(rows.map((li) => pIcon(li).dataset.actionIcon), ["guard", "strike", "tea", "technique"]);
+  assert.deepEqual(rows.map((li) => pIcon(li).getAttribute("aria-label")), ["Guard", "Strike", "Healing tea", "Technique"]);
+  assert.deepEqual(rows.map((li) => pIcon(li).getAttribute("title")), ["Guard", "Strike", "Healing tea", "Technique"]);
   for (const li of rows) {
-    assert.equal(li.children.filter((c) => c.className === "duel-exchange-icon").length, 1);
-    assert.equal(li.children[1].getAttribute("role"), "img");
-    assert.match(li.children[1].innerHTML, /^<svg[\s\S]*<\/svg>$/);
+    assert.equal(li.children[1].children.filter((c) => c.className === "duel-exchange-icon").length, 1);
+    assert.equal(pIcon(li).getAttribute("role"), "img");
+    assert.match(pIcon(li).innerHTML, /^<svg[\s\S]*<\/svg>$/);
   }
-  assert.doesNotMatch(rows[0].children[2].textContent, /^Your Guard\b/);
-  assert.doesNotMatch(rows[1].children[2].textContent, /^Your Strike\b/);
-  assert.doesNotMatch(rows[2].children[2].textContent, /^Healing tea\b/);
+  assert.doesNotMatch(pText(rows[0]), /^Your Guard\b/);
+  assert.doesNotMatch(pText(rows[1]), /^Your Strike\b/);
+  assert.doesNotMatch(pText(rows[2]), /^Healing tea\b/);
 
   // Japanese localization: icon aria-labels, tooltips, AND shortened lines leak zero English.
   game.setSetting("language", "ja");
@@ -128,14 +135,33 @@ test("issue #230: DuelView renders one accessible SVG icon per log entry across 
   assert.equal(nodes["duel-exchange-icon"].getAttribute("title"), "奥義");
   assert.doesNotMatch(nodes["duel-exchange-line"].textContent, /[A-Za-z]{3,}/);
   const jaRows = nodes["duel-exchange-history"].children;
-  assert.deepEqual(jaRows.map((li) => li.children[1].getAttribute("aria-label")), ["防御", "攻撃", "回復の茶", "奥義"]);
-  assert.deepEqual(jaRows.map((li) => li.children[1].getAttribute("title")), ["防御", "攻撃", "回復の茶", "奥義"]);
+  assert.deepEqual(jaRows.map((li) => pIcon(li).getAttribute("aria-label")), ["防御", "攻撃", "回復の茶", "奥義"]);
+  assert.deepEqual(jaRows.map((li) => pIcon(li).getAttribute("title")), ["防御", "攻撃", "回復の茶", "奥義"]);
   for (const li of jaRows) {
-    assert.doesNotMatch(li.children[1].getAttribute("aria-label"), /[A-Za-z]{3,}/);
-    assert.doesNotMatch(li.children[2].textContent, /[A-Za-z]{3,}/);
+    assert.doesNotMatch(pIcon(li).getAttribute("aria-label"), /[A-Za-z]{3,}/);
+    assert.doesNotMatch(pText(li), /[A-Za-z]{3,}/);
   }
   assert.equal(buildExchangeLog(game.g.duel).history.length, 4);
 
+  // #231 round grouping: both sides in resolution order (player -> rival) in JA & EN, and clean duel reset.
+  assert.equal(nodes["duel-exchange-round"].textContent, "第4手");
+  assert.doesNotMatch(nodes["duel-exchange-rival-line"].textContent, /[A-Za-z]{3,}/);
+  for (const li of jaRows) {
+    assert.deepEqual([li.children[1].dataset.side, li.children[2].textContent, li.children[3].dataset.side], ["player", "→", "rival"]);
+    assert.doesNotMatch(`${li.children[0].getAttribute("aria-label")} ${li.children[3].children[0].getAttribute("aria-label")} ${li.children[3].children[1].textContent}`, /[A-Za-z]{3,}/);
+  }
+  game.setSetting("language", "en");
+  const enRows = nodes["duel-exchange-history"].children, model = buildExchangeLog(game.g.duel);
+  assert.equal(nodes["duel-exchange-round"].textContent, "Round 4");
+  assert.equal(nodes["duel-exchange-rival-icon"].getAttribute("role"), "img");
+  assert.match(nodes["duel-exchange-rival-icon"].innerHTML, /^<svg[\s\S]*<\/svg>$/);
+  assert.deepEqual(enRows.map((li) => [li.dataset.round, li.children[0].getAttribute("aria-label")]), [["1", "Round 1"], ["2", "Round 2"], ["3", "Round 3"], ["4", "Round 4"]]);
+  enRows.forEach((li, i) => {
+    assert.deepEqual([li.children[1].children[1].textContent, li.children[3].children[1].textContent], [model.rounds[i].player.text, model.rounds[i].rival.text]);
+    assert.match(li.children[3].children[0].innerHTML, /^<svg[\s\S]*<\/svg>$/);
+  });
+
+  const actsBefore = ACTS.map((a) => [a.id, a.available]);
   // Finish the duel and enter a fresh duel: icon attributes, dataset, and SVG reset cleanly.
   game.g.enemies[0].hp = 1;
   assert.equal(game.combat.act("attack"), true);
@@ -149,4 +175,34 @@ test("issue #230: DuelView renders one accessible SVG icon per log entry across 
   assert.equal(nodes["duel-exchange-icon"].getAttribute("aria-label"), null);
   assert.equal(nodes["duel-exchange-icon"].getAttribute("title"), null);
   assert.equal(nodes["duel-exchange-icon"].innerHTML, "");
+  assert.deepEqual([nodes["duel-exchange-round"].hidden, nodes["duel-exchange-rival"].hidden, nodes["duel-exchange-rival-icon"].dataset.rivalIcon, nodes["duel-exchange-rival-icon"].getAttribute("role")], [true, true, undefined, null]);
+  assert.deepEqual(ACTS.map((a) => [a.id, a.available]), actsBefore);
+});
+
+test("issue #231: groupExchangeRounds groups one row per round with both sides in exact resolution order", () => {
+  assert.equal(rivalResponseIconKey(null), null);
+  assert.equal(rivalResponseIconKey({}), null);
+  assert.deepEqual(groupExchangeRounds([]), []);
+  for (const k of ["replied", "guarded", "mended", "stunned", "defeated"]) assert.match(EXCHANGE_RIVAL_ICONS[k], /^<svg[\s\S]*<\/svg>$/);
+  const ex = (round, heroCard, heroAction, rivalMove, rivalOutcome, extra = {}) => ({ round, heroCard, heroAction, rivalName: "Guan Yu", rivalMove, rivalOutcome, heroHpAfter: 90, rivalHpAfter: 200, heroFlowDelta: 12, ...extra });
+  const rounds = groupExchangeRounds([
+    ex(1, "Guard", "guard", "Heavy strike", "replied", { heroFlowDelta: 20, replyDeltas: { heroHpDelta: -6 } }),
+    ex(2, "Strike", "attack", "Iron guard", "guarded", { rivalHpDelta: -14 }),
+    ex(2, "White-Dragon Breath", "awaken", "Ashen resolve", "mended", { cardDeltas: { heroHpDelta: 10 }, heroFlowDelta: 35 }),
+    ex(3, "Healing tea", "tea", null, "stunned", { cardDeltas: { heroHpDelta: 30 }, heroFlowDelta: 0 }),
+    ex(4, "Dragon Rush", "technique", null, "defeated", { rivalHpAfter: 0, rivalHpDelta: -200, heroFlowDelta: -40 }),
+  ], { won: true, reason: "You win: your Dragon Rush dropped Guan Yu." });
+  assert.deepEqual(rounds.map((r) => r.round), [1, 2, 3, 4]);
+  assert.deepEqual([rounds[0].player.text, rounds[0].rival.text], ["Blocked · +20 Flow", "Heavy strike · -6 HP"]);
+  assert.deepEqual(rounds[1].player.texts, ["Dealt 14 HP, +12 Flow", "White-Dragon Breath (+10 HP, +35 Flow)"]);
+  assert.deepEqual(rounds[1].rival.texts, ["Iron guard", "Ashen resolve"]);
+  assert.deepEqual([rounds[2].player.text, rounds[2].rival.text], ["Restored 30 HP", "Could not reply"]);
+  assert.deepEqual([rounds[3].player.text, rounds[3].rival.text], ["You win: your Dragon Rush dropped Guan Yu.", "Defeated"]);
+  const lossEx = ex(1, "Guard", "guard", "Heavy strike", "replied", { heroHpAfter: 0, heroFlowDelta: 20 });
+  assert.deepEqual([formatPlayerSide(lossEx, { won: false, reason: "You lose: Guan Yu's Heavy strike dropped you." }), formatRivalSide(lossEx, { won: false, reason: "You lose: Guan Yu's Heavy strike dropped you." })], ["Blocked · +20 Flow", "You lose: Guan Yu's Heavy strike dropped you."]);
+  for (const r of rounds) {
+    assert.doesNotMatch(`${translate(`Round ${r.round}`, "ja")} ${translate(r.rival.actionLabel, "ja")}`, /[A-Za-z]{3,}/);
+    for (const s of r.steps) assert.doesNotMatch(`${translate(s.player.text, "ja")} ${translate(s.rival.text, "ja")}`, /[A-Za-z]{3,}/);
+  }
+  assert.doesNotMatch(html, /id="duel-exchange-rival-icon"[^>]*role="img"/);
 });

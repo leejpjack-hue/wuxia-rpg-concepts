@@ -26,6 +26,27 @@ export const EXCHANGE_ACTION_LABELS = Object.freeze({
   stunned: "Stunned",
 });
 
+const rivalSvg = (d) => `<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">${d}</svg>`;
+export const EXCHANGE_RIVAL_ICONS = Object.freeze({
+  replied: rivalSvg('<path d="M3 2.5 L9.8 9.3 M11.8 7.8 L7.8 11.8 M10.5 10.5 L13 13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'),
+  guarded: EXCHANGE_ACTION_ICONS.guard,
+  mended: rivalSvg('<path d="M8 3 V13 M3 8 H13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'),
+  stunned: EXCHANGE_ACTION_ICONS.stunned,
+  defeated: rivalSvg('<path d="M4 4 L12 12 M12 4 L4 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'),
+});
+export const EXCHANGE_RIVAL_LABELS = Object.freeze({ replied: "Response", guarded: "Held guard", mended: "Mended", stunned: "Stunned", ambushed: "Reeling", defeated: "Defeated" });
+const isHeroDown = (ex) => typeof ex?.heroHpAfter === "number" && trunc(ex.heroHpAfter) <= 0;
+const isRivalDown = (ex) => ex?.rivalOutcome === "defeated" || (typeof ex?.rivalHpAfter === "number" && trunc(ex.rivalHpAfter) <= 0);
+
+/** Classify the rival's response in a resolved exchange (#231). */
+export function rivalResponseIconKey(ex) {
+  if (!ex || typeof ex !== "object" || (!ex.heroCard && !ex.rivalOutcome && !ex.rivalMove)) return null;
+  if (isRivalDown(ex)) return "defeated";
+  if (ex.rivalOutcome === "guarded" || ex.rivalOutcome === "mended") return ex.rivalOutcome;
+  return (ex.rivalOutcome === "stunned" || ex.rivalOutcome === "ambushed" || !ex.rivalMove) ? "stunned" : "replied";
+}
+const rivalResponseLabel = (ex, k) => (k === "stunned" && ex?.rivalOutcome === "ambushed" ? EXCHANGE_RIVAL_LABELS.ambushed : EXCHANGE_RIVAL_LABELS[k] || EXCHANGE_RIVAL_LABELS.replied);
+
 /** Classify a resolved exchange into its turn-log action icon key (#230). */
 export function exchangeActionIconKey(exchange) {
   if (!exchange || typeof exchange !== "object") return null;
@@ -158,8 +179,63 @@ export function formatShortExchangeLine(exchange, outcome = null) {
   return trimmed ? trimmed[0].toUpperCase() + trimmed.slice(1) : full;
 }
 
+/** Compact player-side summary for a grouped round row (#231). */
+export function formatPlayerSide(ex, outcome = null) {
+  if (!ex || typeof ex !== "object" || !ex.heroCard) return "";
+  const rival = ex.rivalName || "the rival", card = ex.heroCard, icon = exchangeActionIconKey(ex);
+  const dealt = rivalHpTaken(ex), healed = heroHealed(ex), flow = flowPhrase(ex);
+  if (!isHeroDown(ex) && isRivalDown(ex)) return outcome?.won === true && outcome.reason?.trim() ? outcome.reason.trim() : `You win: your ${card} dropped ${rival}.`;
+  if (icon === "stunned") return "You were stunned";
+  if (icon === "tea") return `Restored ${healed} HP`;
+  if (icon === "guard") return `${ex.rivalOutcome === "replied" ? "Blocked" : "Held"} · ${healed > 0 ? `+${healed} HP, ` : ""}${flow} Flow`;
+  if (icon === "strike" || card === "Technique") return `Dealt ${dealt} HP, ${flow} Flow`;
+  return dealt > 0 ? `${card} · ${dealt} HP, ${flow} Flow` : healed > 0 ? `${card} (+${healed} HP, ${flow} Flow)` : `${card} (${flow} Flow)`;
+}
+
+/** Compact rival-side response summary for a grouped round row (#231). */
+export function formatRivalSide(ex, outcome = null) {
+  if (!ex || typeof ex !== "object" || !ex.heroCard) return "";
+  const rival = ex.rivalName || "the rival", move = ex.rivalMove || "", taken = heroHpTaken(ex);
+  if (isHeroDown(ex)) return outcome?.won === false && outcome.reason?.trim() ? outcome.reason.trim() : move ? `You lose: ${rival}'s ${move} dropped you.` : "You lose: your opponent dropped you.";
+  if (isRivalDown(ex)) return "Defeated";
+  if (ex.rivalOutcome === "stunned" || ex.rivalOutcome === "ambushed" || !move) return "Could not reply";
+  if (ex.rivalOutcome === "guarded" || ex.rivalOutcome === "mended") return move;
+  return taken > 0 ? `${move} · -${taken} HP` : `${move} · 0 HP`;
+}
+
+/** Group resolved exchanges into one row per round in exact resolution order (#231). */
+export function groupExchangeRounds(exchanges, outcome = null) {
+  const valid = Array.isArray(exchanges) ? exchanges.filter((ex) => ex?.heroCard) : [];
+  if (!valid.length) return Object.freeze([]);
+  const byRound = new Map();
+  valid.forEach((ex, i) => {
+    const round = Number.isInteger(ex.round) && ex.round > 0 ? ex.round : i + 1;
+    const actionIcon = exchangeActionIconKey(ex), rivalIcon = rivalResponseIconKey(ex);
+    const out = i === valid.length - 1 ? outcome : null;
+    const step = Object.freeze({
+      turn: ex.turn || i + 1, round,
+      player: Object.freeze({ side: "player", actionIcon, actionLabel: EXCHANGE_ACTION_LABELS[actionIcon], iconSvg: EXCHANGE_ACTION_ICONS[actionIcon], text: formatPlayerSide(ex, out) }),
+      rival: Object.freeze({ side: "rival", actionIcon: rivalIcon, actionLabel: rivalResponseLabel(ex, rivalIcon), iconSvg: EXCHANGE_RIVAL_ICONS[rivalIcon], text: formatRivalSide(ex, out) }),
+      line: formatExchangeLine(ex, out), shortLine: formatShortExchangeLine(ex, out),
+    });
+    if (!byRound.has(round)) byRound.set(round, []);
+    byRound.get(round).push(step);
+  });
+  return Object.freeze([...byRound.entries()].map(([round, steps]) => {
+    const first = steps[0], last = steps[steps.length - 1];
+    const p = Object.freeze({ ...first.player, texts: Object.freeze(steps.map((s) => s.player.text).filter(Boolean)) });
+    const r = Object.freeze({ ...last.rival, texts: Object.freeze(steps.map((s) => s.rival.text).filter(Boolean)) });
+    return Object.freeze({
+      round, turn: last.turn, steps: Object.freeze(steps), player: p, rival: r,
+      actionIcon: p.actionIcon, actionLabel: p.actionLabel, iconSvg: p.iconSvg,
+      rivalIcon: r.actionIcon, rivalLabel: r.actionLabel, rivalIconSvg: r.iconSvg,
+      line: last.line, shortLine: last.shortLine,
+    });
+  }));
+}
+
 /**
- * Compact last-exchange model for the current duel.
+ * Compact last-exchange model for the current duel, grouped one row per round (#217 / #230 / #231).
  * Returns null before the first card resolution.
  */
 export function buildExchangeLog(duel) {
@@ -167,27 +243,11 @@ export function buildExchangeLog(duel) {
   const recorded = Array.isArray(duel.exchangeHistory) ? duel.exchangeHistory.filter((ex) => ex?.heroCard) : [];
   const last = duel.lastExchange?.heroCard ? duel.lastExchange : recorded[recorded.length - 1] || null;
   if (!last) return null;
-  const historySource = recorded.length ? recorded : [last];
-  const outcome = duel.outcome || null;
-  const history = historySource.map((exchange, index) => {
-    const isLast = index === historySource.length - 1;
-    const actionIcon = exchangeActionIconKey(exchange);
-    return Object.freeze({
-      turn: exchange.turn || index + 1,
-      actionIcon,
-      actionLabel: EXCHANGE_ACTION_LABELS[actionIcon],
-      iconSvg: EXCHANGE_ACTION_ICONS[actionIcon],
-      line: formatExchangeLine(exchange, isLast ? outcome : null),
-      shortLine: formatShortExchangeLine(exchange, isLast ? outcome : null),
-    });
-  });
+  const rounds = groupExchangeRounds(recorded.length ? recorded : [last], duel.outcome || null);
   const lastIcon = exchangeActionIconKey(last);
   return Object.freeze({
-    lastActionIcon: lastIcon,
-    lastActionLabel: EXCHANGE_ACTION_LABELS[lastIcon],
-    lastIconSvg: EXCHANGE_ACTION_ICONS[lastIcon],
-    lastLine: formatExchangeLine(last, outcome),
-    lastShortLine: formatShortExchangeLine(last, outcome),
-    history: Object.freeze(history),
+    lastActionIcon: lastIcon, lastActionLabel: EXCHANGE_ACTION_LABELS[lastIcon], lastIconSvg: EXCHANGE_ACTION_ICONS[lastIcon],
+    lastLine: formatExchangeLine(last, duel.outcome || null), lastShortLine: formatShortExchangeLine(last, duel.outcome || null),
+    lastRound: rounds[rounds.length - 1], rounds, history: rounds,
   });
 }

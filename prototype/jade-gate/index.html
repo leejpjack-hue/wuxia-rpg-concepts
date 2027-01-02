@@ -227,8 +227,16 @@
         <section id="duel-exchange-log" class="duel-exchange-log" hidden aria-label="直前の攻防" data-i18n-aria="Last exchange">
           <button type="button" id="duel-exchange-toggle" class="duel-exchange-toggle" aria-expanded="false" aria-controls="duel-exchange-history">
             <span class="duel-exchange-kicker" data-i18n="LAST EXCHANGE">直前の攻防</span>
-            <span id="duel-exchange-icon" class="duel-exchange-icon" hidden></span>
-            <span id="duel-exchange-line" class="duel-exchange-line"></span>
+            <span id="duel-exchange-round" class="duel-exchange-round" hidden></span>
+            <span class="duel-exchange-side duel-exchange-player" data-side="player">
+              <span id="duel-exchange-icon" class="duel-exchange-icon" hidden></span>
+              <span id="duel-exchange-line" class="duel-exchange-line"></span>
+            </span>
+            <span id="duel-exchange-sep" class="duel-exchange-sep" aria-hidden="true" hidden>→</span>
+            <span id="duel-exchange-rival" class="duel-exchange-side duel-exchange-rival" data-side="rival" hidden>
+              <span id="duel-exchange-rival-icon" class="duel-exchange-rival-icon" hidden></span>
+              <span id="duel-exchange-rival-line" class="duel-exchange-rival-line"></span>
+            </span>
           </button>
           <ol id="duel-exchange-history" class="duel-exchange-history" hidden></ol>
         </section>
