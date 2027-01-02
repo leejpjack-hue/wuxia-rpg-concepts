@@ -1090,38 +1090,44 @@ export class DuelView {
     return true;
   }
 
-  /** Compact last-exchange line plus expandable current-duel history with action icons (#217 / #230). */
+  /** Compact last-exchange round row plus expandable round-grouped history (#217 / #230 / #231). */
   renderExchangeLog() {
     const root = this.$("duel-exchange-log");
     const toggle = this.$("duel-exchange-toggle");
+    const roundEl = this.$("duel-exchange-round");
     const iconEl = this.$("duel-exchange-icon");
     const line = this.$("duel-exchange-line");
+    const sepEl = this.$("duel-exchange-sep");
+    const rivalWrap = this.$("duel-exchange-rival");
+    const rivalIconEl = this.$("duel-exchange-rival-icon");
+    const rivalLine = this.$("duel-exchange-rival-line");
     const history = this.$("duel-exchange-history");
     const model = this.session.mode === "playing" ? buildExchangeLog(this.session.g?.duel) : null;
     if (!root) return;
-    const clearIcon = (el) => {
+    const clearIcon = (el, dataKey = "actionIcon") => {
       if (!el) return;
       el.hidden = true;
       el.innerHTML = "";
-      if (el.dataset) delete el.dataset.actionIcon;
+      if (el.dataset) delete el.dataset[dataKey];
       el.removeAttribute?.("role");
       el.removeAttribute?.("aria-label");
       el.removeAttribute?.("title");
     };
-    const applyIcon = (el, iconKey, labelKey, svg) => {
+    const applyIcon = (el, iconKey, labelKey, svg, dataKey = "actionIcon") => {
       if (!el) return;
       if (!iconKey || !svg) {
-        clearIcon(el);
+        clearIcon(el, dataKey);
         return;
       }
       const label = this.t(labelKey || "");
       el.hidden = false;
-      if (el.dataset) el.dataset.actionIcon = iconKey;
+      if (el.dataset) el.dataset[dataKey] = iconKey;
       el.setAttribute?.("role", "img");
       el.setAttribute?.("aria-label", label);
       el.setAttribute?.("title", label);
       el.innerHTML = svg;
     };
+    const joinSideText = (side) => (side?.texts?.length ? side.texts : side?.text ? [side.text] : []).map((t) => this.t(t)).join(" / ");
     if (!model) {
       this._exchangeLogOpen = false;
       root.hidden = true;
@@ -1130,13 +1136,24 @@ export class DuelView {
         history.hidden = true;
         history.replaceChildren?.();
       }
-      clearIcon(iconEl);
+      if (roundEl) { roundEl.hidden = true; roundEl.textContent = ""; }
+      clearIcon(iconEl, "actionIcon");
       if (line) line.textContent = "";
+      if (sepEl) sepEl.hidden = true;
+      if (rivalWrap) rivalWrap.hidden = true;
+      clearIcon(rivalIconEl, "rivalIcon");
+      if (rivalLine) rivalLine.textContent = "";
       return;
     }
     root.hidden = false;
-    applyIcon(iconEl, model.lastActionIcon, model.lastActionLabel, model.lastIconSvg);
-    if (line) line.textContent = this.t(model.lastShortLine);
+    const latest = model.lastRound;
+    if (roundEl) { roundEl.hidden = false; roundEl.textContent = this.t(`Round ${latest.round}`); }
+    applyIcon(iconEl, latest.player.actionIcon, latest.player.actionLabel, latest.player.iconSvg, "actionIcon");
+    if (line) line.textContent = joinSideText(latest.player);
+    if (sepEl) sepEl.hidden = false;
+    if (rivalWrap) rivalWrap.hidden = false;
+    applyIcon(rivalIconEl, latest.rival.actionIcon, latest.rival.actionLabel, latest.rival.iconSvg, "rivalIcon");
+    if (rivalLine) rivalLine.textContent = joinSideText(latest.rival);
     const open = !!this._exchangeLogOpen;
     if (toggle) {
       toggle.setAttribute?.("aria-expanded", String(open));
@@ -1149,21 +1166,42 @@ export class DuelView {
       history.replaceChildren?.();
       return;
     }
-    const items = model.history.map((entry) => {
+    const makeSide = (sideKey, side, iconCls, dataKey, textCls) => {
+      const wrap = this.document.createElement("span");
+      wrap.className = `duel-exchange-side duel-exchange-${sideKey}`;
+      if (wrap.dataset) wrap.dataset.side = sideKey;
+      const badge = this.document.createElement("span");
+      badge.className = iconCls;
+      applyIcon(badge, side.actionIcon, side.actionLabel, side.iconSvg, dataKey);
+      const text = this.document.createElement("span");
+      text.className = textCls;
+      text.textContent = joinSideText(side);
+      wrap.appendChild(badge);
+      wrap.appendChild(text);
+      return wrap;
+    };
+    const items = model.rounds.map((entry) => {
       const li = this.document.createElement("li");
-      if (li.dataset && entry.actionIcon) li.dataset.actionIcon = entry.actionIcon;
+      li.className = "duel-exchange-row";
+      if (li.dataset) {
+        li.dataset.round = String(entry.round);
+        if (entry.actionIcon) li.dataset.actionIcon = entry.actionIcon;
+        if (entry.rivalIcon) li.dataset.rivalIcon = entry.rivalIcon;
+      }
       const num = this.document.createElement("em");
       num.className = "duel-exchange-turn";
-      num.textContent = String(entry.turn);
-      const badge = this.document.createElement("span");
-      badge.className = "duel-exchange-icon";
-      applyIcon(badge, entry.actionIcon, entry.actionLabel, entry.iconSvg);
-      const text = this.document.createElement("span");
-      text.className = "duel-exchange-text";
-      text.textContent = this.t(entry.shortLine);
+      const roundLabel = this.t(`Round ${entry.round}`);
+      num.textContent = String(entry.round);
+      num.setAttribute?.("aria-label", roundLabel);
+      num.setAttribute?.("title", roundLabel);
+      const sep = this.document.createElement("span");
+      sep.className = "duel-exchange-sep";
+      sep.setAttribute?.("aria-hidden", "true");
+      sep.textContent = "→";
       li.appendChild(num);
-      li.appendChild(badge);
-      li.appendChild(text);
+      li.appendChild(makeSide("player", entry.player, "duel-exchange-icon", "actionIcon", "duel-exchange-text"));
+      li.appendChild(sep);
+      li.appendChild(makeSide("rival", entry.rival, "duel-exchange-rival-icon", "rivalIcon", "duel-exchange-rival-text"));
       return li;
     });
     history.replaceChildren(...items);
